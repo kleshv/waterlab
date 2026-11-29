@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261130i">
+<meta name="wl-build" content="20261130j">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -306,9 +306,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261130i"></script>
+<script src="config.js?v=20261130j"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261130i"></script>
+<script src="shim.js?v=20261130j"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc'];
@@ -1826,11 +1826,12 @@ function utilCmpHtml(m){
   const pts=utilPts(m), n1=x=>x==null||x===''?'—':nf1.format(+x), t3=x=>x==null||x===''?'—':String(Math.round(+x*1000)/1000).replace('.',','), money=utilCMode==='money', W=utilCMode==='w';
   let rows='',TA=0,TB=0,TP=0,any=false;
   for(const p of pts){const u=S.util[m+'_'+p.id]||{}, py=S.pay[m+'_'+p.id]||{}, r=S.pm[m+'_'+p.id]||{};
-    const eOnly=/електро/i.test(py.basis||'')&&!/вод/i.test(py.basis||''), acc=u.noCharge?0:Math.round(((eOnly?0:+r.water||0)+(+r.elec||0))*100)/100, bill=py.utilBill!=null?+py.utilBill:null, paid=payRow(m,p.id).utilPaid;
+    const W2=py.waterDue!=null||py.utilPaidW!=null, eOnly=!W2&&/електро/i.test(py.basis||'')&&!/вод/i.test(py.basis||''), acc=u.noCharge?0:Math.round(((eOnly?0:+r.water||0)+(+r.elec||0))*100)/100;
+    const p1=payRow(m,p.id).utilPaid, bill=py.utilBill!=null||py.waterDue!=null?Math.round(((+py.utilBill||0)+(+py.waterDue||0))*100)/100:null, paid=p1!=null||py.utilPaidW!=null?Math.round(((p1||0)+(+py.utilPaidW||0))*100)/100:null;
     if(bill!=null||paid!=null)any=true;
     if(money){TA+=acc;if(bill!=null)TB+=bill;if(paid!=null)TP+=paid;
       const d=bill!=null?Math.round((bill-acc)*100)/100:null, dp=bill!=null&&paid!=null?Math.round((paid-bill)*100)/100:null;
-      rows+=`<tr><td>${esc(p.name)}${py.basis?`<div class="note">${esc(py.basis)}${eOnly?' · вода окремо':''}</div>`:''}</td><td class="num">${f0(acc)}</td><td class="num">${bill!=null?f0(bill):'<span class="mut">—</span>'}</td>
+      rows+=`<tr><td>${esc(p.name)}${py.basis||W2?`<div class="note">${esc(py.basis||'')}${eOnly?' · вода окремо':''}${W2?' · вода '+esc((S.points[p.id]||{}).payee2||'окремо')+': рахунок '+(py.waterDue!=null?f0(py.waterDue):'—')+', сплачено '+(py.utilPaidW!=null?f0(py.utilPaidW):'—'):''}</div>`:''}</td><td class="num">${f0(acc)}</td><td class="num">${bill!=null?f0(bill):'<span class="mut">—</span>'}</td>
         <td class="num ${d!=null&&Math.abs(d)>5?(d>0?'neg':'pos'):'mut'}">${d==null?'—':Math.abs(d)<=5?'✓':(d>0?'+':'')+f0(d)}</td>
         <td class="num">${paid!=null?f0(paid):'<span class="pill open">не сплачено</span>'}${py.utilDate?`<div class="note">${dmy(py.utilDate)}</div>`:''}${dp!=null&&Math.abs(dp)>1?`<div class="note neg">${dp<0?'недоплата '+f0(-dp):'переплата '+f0(dp)}</div>`:''}</td></tr>`}
     else{const a0=W?u.w0:u.e0,a1=W?u.w1:u.e1,b0=W?py.bw0:py.be0,b1=W?py.bw1:py.be1,ta=W?u.wT:u.eT,tb=W?py.bwT:py.beT;
@@ -1840,9 +1841,9 @@ function utilCmpHtml(m){
         <td class="num" style="white-space:nowrap">${ua!=null?nf1.format(Math.round(ua*10)/10):'—'} / <span class="${ua!=null&&ub!=null&&Math.abs(ua-ub)>0.5?'neg':''}">${ub!=null?nf1.format(Math.round(ub*10)/10):'—'}</span></td>
         <td class="num ${ta!=null&&tb!=null&&Math.abs(+ta-+tb)>0.0005?'neg':''}" style="white-space:nowrap">${t3(ta)} / ${t3(tb)}</td></tr>`}}
   if(!any)return '';
-  const head=money?'<th>Точка</th><th class="num">Нараховано на 1-ше</th><th class="num">За актом</th><th class="num">Різниця</th><th class="num">Сплачено</th>'
+  const head=money?'<th>Точка</th><th class="num">У фінрезі</th><th class="num">За рахунками</th><th class="num">Різниця</th><th class="num">Сплачено</th>'
     :`<th>Точка</th><th class="num">Наші показники</th><th class="num">За актом</th><th class="num">Спожито: наше / акт</th><th class="num">Тариф: наш / акт</th>`;
-  return `<section class="card"><div class="shead"><h2>Нараховано, акт і оплата · ${mLabel(m).toLowerCase()}</h2></div>
+  return `<section class="card"><div class="shead"><h2>Нараховано у фінрезі, за рахунками і сплачено · ${mLabel(m).toLowerCase()}</h2></div>
   <div class="seg2 umode" role="tablist" style="margin:2px 0 8px">${[['money','Гроші, ₴'],['e','Світло'],['w','Вода']].map(([x,l])=>`<button type="button" class="${utilCMode===x?'on':''}" data-act="setUtilCMode" data-id="${x}">${l}</button>`).join('')}</div>
   <div class="tbl"><table class="pl ut"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody>
   ${money?`<tfoot><tr class="final"><td>Разом</td><td class="num">${f0(TA)}</td><td class="num">${f0(TB)}</td><td class="num">${(TB-TA>0?'+':'')+f0(TB-TA)}</td><td class="num">${f0(TP)}</td></tr></tfoot>`:''}</table></div></section>`}
