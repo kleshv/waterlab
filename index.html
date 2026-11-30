@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261130s">
+<meta name="wl-build" content="20261130t">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -308,9 +308,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261130s"></script>
+<script src="config.js?v=20261130t"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261130s"></script>
+<script src="shim.js?v=20261130t"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -3365,16 +3365,11 @@ function finDiffAll(kind){const L=[];const ms=monthsList().filter(m=>m>=payStart
     if(kind!=='rent'&&(py.utilBill!=null||py.waterDue!=null)){const doc=Math.round(((+py.utilBill||0)+(p.payee2?(+py.waterDue||0):0))*100)/100, fin=x.utilCalc;
       if(Math.abs(doc-fin)>1)L.push({m,pid:p.id,k:'Комуналка',fin,doc,d:doc-fin,src:[py.basis,py.billAdj?'різниця вже додана в '+mLabel(py.billAdj.to).toLowerCase():''].filter(Boolean).join(' · ')})}}
   return L}
-function finDiffHtml(){if(role!=='owner')return '';const L=finDiffAll(reconKind);if(!L.length)return '';const sg=v=>(v>0?'+':'')+f0(v);let h='',cm='',st=0;const T={r:0,u:0};
-  const close=()=>{if(cm)h+=`<tr><td class="note">Разом за ${mLabel(cm).toLowerCase()}</td><td></td><td></td><td class="num"><b>${sg(st)}</b></td></tr>`};
-  for(const o of L){if(o.m!==cm){close();cm=o.m;st=0;h+=`<tr class="grp"><td colspan="4"><b>${mLabel(o.m)}</b>${isClosed(o.m)?' <span class="note">· закритий</span>':''}</td></tr>`}
-    st+=o.d;T[o.k==='Оренда'?'r':'u']+=o.d;
-    h+=`<tr><td>${esc(S.points[o.pid]?.name||o.pid)} · ${o.k}${o.src?`<div class="note">${esc(o.src)}</div>`:''}</td><td class="num">${f0(o.fin)}</td><td class="num">${f0(o.doc)}</td><td class="num">${sg(o.d)}</td></tr>`}
-  close();
-  return `<section class="card"><div class="shead"><h2>Відмінності від фінрезу · усі точки</h2></div>
-  <p class="note" style="margin-top:0">За договорами, рахунками й актами. Фінрез закритих місяців не змінюється — це лише інформація.</p>
-  <div class="tbl"><table class="pl ut"><thead><tr><th>Точка · що</th><th class="num">У фінрезі</th><th class="num">За документами</th><th class="num">Різниця</th></tr></thead><tbody>${h}</tbody>
-  <tfoot>${reconKind!=='util'?`<tr><td>Оренда разом</td><td></td><td></td><td class="num">${sg(T.r)}</td></tr>`:''}${reconKind!=='rent'?`<tr><td>Комуналка разом</td><td></td><td></td><td class="num">${sg(T.u)}</td></tr>`:''}<tr class="final"><td>Разом</td><td></td><td></td><td class="num">${sg(T.r+T.u)}</td></tr></tfoot></table></div></section>`}
+function finDiffHtml(){if(role!=='owner')return '';const L=finDiffAll(reconKind);if(!L.length)return '';const sg=v=>(v>0?'+':'')+f0(v);const t=L.reduce((a,o)=>a+o.d,0);
+  return `<section class="card"><div class="shead"><h2>Зміни до фінрезу</h2><span class="note">${sg(t)} грн</span></div>
+  <div class="tbl"><table class="pl ut"><tbody>${L.map(o=>`<tr><td><span class="note">${mShort(o.m)} ${o.m.slice(0,4)}</span> ${esc(S.points[o.pid]?.name||o.pid)} · ${o.k==='Оренда'?'оренда':'комуналка'}</td><td class="num">${sg(o.d)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr class="final"><td>Разом</td><td class="num">${sg(t)}</td></tr></tfoot></table></div>
+  <p class="note" style="margin-bottom:0">Фінрез закритих місяців не змінюється — це лише інформація.</p></section>`}
 function viewRecon(){
   const d=reconData(); let bal=d.open, tA=0,tP=0, body='';
   const multi=d.pids.length>1;
@@ -3402,11 +3397,6 @@ function viewRecon(){
   <div class="tbl" style="margin-top:10px"><table class="pl ut"><thead><tr><th>Дата / документ</th><th class="num">Нараховано, ₴</th><th class="num">Сплачено, ₴</th><th class="num">Сальдо, ₴</th></tr></thead>
   <tbody><tr><td><span class="note">${dmy(reconFrom)}</span><div>Сальдо на початок періоду</div></td><td></td><td></td><td class="num"><b>${f0(d.open)}</b></td></tr>${body||`<tr><td colspan="4" class="note">За період операцій немає.</td></tr>`}</tbody>
   <tfoot><tr class="final"><td>Разом за період</td><td class="num">${f0(tA)}</td><td class="num">${f0(tP)}</td><td class="num">${f0(bal)}</td></tr></tfoot></table></div>
-  ${FI.length&&role==='owner'?`<div class="sub" style="margin-top:14px">Відмінності від фінрезу</div>
-  <div class="tbl"><table class="pl ut"><thead><tr><th>Документ</th><th class="num">У фінрезі</th><th class="num">За звіркою</th><th class="num">Різниця</th></tr></thead><tbody>
-  ${FI.map(o=>`<tr><td><span class="note">${mLabel(o.r.m)}${o.cl?' · закритий':''}</span><div>${esc(o.r.doc)}</div>${multi?`<div class="note">${esc(S.points[o.r.pid]?.name||o.r.pid)}</div>`:''}</td><td class="num">${o.r.k==='a'?'—':f0(o.r.fin)}</td><td class="num">${f0(o.docV)}</td><td class="num"><b>${o.d>0?'+':''}${f0(o.d)}</b></td></tr>`).join('')}</tbody>
-  <tfoot><tr class="final"><td>Разом</td><td></td><td></td><td class="num">${(()=>{const t=FI.reduce((a,o)=>a+o.d,0);return (t>0?'+':'')+f0(t)})()}</td></tr></tfoot></table></div>
-  <p class="note">Фінрез закритих місяців не змінюється — це лише інформація.</p>`:''}
   </section>${finDiffHtml()}`;
 }
 async function reconXlsx(){
