@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261201c">
+<meta name="wl-build" content="20261201d">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -308,9 +308,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261201c"></script>
+<script src="shim.js?v=20261201d"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -483,13 +483,16 @@ function utilEst(pid,m){const u=S.util[m+'_'+pid];if(u&&(u.noCharge||+u.wSum||+u
   for(const pm of monthsList().filter(x=>x<m).sort().reverse().slice(0,3)){const r=S.pm[pm+'_'+pid];if(!r)continue;if((S.util[pm+'_'+pid]||{}).noCharge)return null;const w=+r.water||0,e=+r.elec||0;if(w+e<=0)continue;
     const k=(+r.liters>0&&L>0)?L/(+r.liters):1;return {w:Math.round(w*k*100)/100,e:Math.round(e*k*100)/100,from:pm}}
   return null}
+function utilEstInfo(m){const c=calc(m);const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;let h='';
+  for(const r of c.rows){const v=(r.wEst||0)+(r.eEst||0);if(v<0.5)continue;const e=utilEst(r.point,m);h+=kv(esc(S.points[r.point]?.name||r.point)+`<div class="note">за ${e?mLabel(e.from).toLowerCase():''}: вартість літра × ${nf1.format(+r.liters||0)} л</div>`,'≈ '+f0(v))}
+  infoSheet('Комуналка · прогноз',mLabel(m)+' · у фінрезі, поки немає показників',h+kv('<b>Разом</b>','≈ '+f0(c.uEst))+'<p class="note">Це не витрата місяця: щойно внесуть показники, прогноз по точці зміниться на фактичне нарахування.</p>')}
 function monthTable(c){
   const R=Math.round, cols=['liters','revenue','rent','water','elec','other'];
   const rc={};for(const k of cols) rc[k]=roundTo(c.rows.map(r=>(+r[k]||0)+(k==='water'?(r.wEst||0):k==='elec'?(r.eEst||0):0)));
   const rows=c.rows.map((r,i)=>{const o={id:r.id,point:r.point,L:rc.liters[i],rv:rc.revenue[i],rn:rc.rent[i],wa:rc.water[i],el:rc.elec[i],ot:rc.other[i],est:(r.wEst||0)+(r.eEst||0)>0};o.ex=o.rn+o.wa+o.el+o.ot;o.res=o.rv-o.ex;return o});
   const T={L:0,rv:0,rn:0,wa:0,el:0,ot:0,ex:0,res:0};for(const o of rows)for(const k in T)T[k]+=o[k];
   const capex=R(c.capex), net=R(c.net), op=net+capex, opex=T.rv-op, central=opex-T.ex;
-  return {rows,T,central,opex,op,capex,net};
+  return {rows,T,central,opex,op,capex,net,uEst:c.uEst||0};
 }
 
 function pmInfo(v){
@@ -554,7 +557,7 @@ function viewMonth(m){
   <tr class="key"><td>Операційний прибуток</td><td class="num hide-sm">${f0(T.L)}</td><td class="num">${f0(T.rv)}</td><td class="num hide-sm">${f0(T.rn)}</td><td class="num hide-sm">${f0(T.wa)}</td><td class="num hide-sm">${f0(T.el)}</td><td class="num hide-sm">${f0(T.ot+t.central)}</td><td class="num">${f0(t.opex)}</td><td class="num ${sgn(t.op)}">${f0(t.op)}</td></tr>
   <tr class="tsub"><td>Капвкладення</td>${e}<td class="num"></td>${e}${e}${e}${e}<td class="num ${t.capex?'tap':''}" ${t.capex?`data-act="capexInfo" data-id="${m}"`:''}>${n(t.capex)}</td><td class="num ${t.capex?'neg':''}">${t.capex?f0(-t.capex):dash}</td></tr>
   <tr class="final"><td>До розподілу</td>${e}<td class="num"></td>${e}${e}${e}${e}<td class="num"></td><td class="num">${f0(t.net)}</td></tr>
-  </tfoot></table></div>
+  </tfoot></table></div>${t.uEst>0.5?`<p class="note tap" data-act="utilEstInfo" data-id="${m}" style="margin:6px 0 0">≈ — у воді й світлі є прогноз комуналки <b>${f0(t.uEst)} грн</b> по точках без показників ▸</p>`:''}
 </section>`;
 
   // expenses
@@ -918,11 +921,11 @@ function viewExp(m){
 function setFilter(v){expFilter=v;render()}
 const EXPG=a=>(a==='Банк 1,3% еквайринг'||a===feeCfg().article)?'Інше':['Єдиний податок','Військовий збір','Банк і РКО','Checkbox'].includes(a)?'Податки, банк, Checkbox':a;
 function expTiles(m,c){const G={};for(const e of c.exps){if(e.cat==='Розвиток'||e.credit)continue;const g=e.payer==='Сервіс'?'Сервіс · Анатолій':EXPG(e.article);G[g]=(G[g]||0)+(+e.amount||0)}
-  const fixed=[['Оренда',c.rent,'rent'],['Комуналка',c.water+c.elec+(c.uEst||0),'util']];
+  const fixed=[['Оренда',c.rent,'rent'],['Комуналка',c.water+c.elec,'util']];
   const top=Object.entries(G).filter(([g])=>g!=='Інше').sort((a,b)=>b[1]-a[1]), keep=top.slice(0,5), rest=top.slice(5).concat(G['Інше']?[['Інше',G['Інше']]]:[]), oth=rest.reduce((a,[,v])=>a+v,0);
   const t=(l,v,act,id,sub='')=>`<button class="tile tapt" type="button" data-act="${act}" data-id="${esc(id)}"><div class="l">${esc(l)}</div><div class="v">${f0(v)}</div>${sub?`<div class="s">${sub}</div>`:''}</button>`;
   const dev=devRows().filter(r=>(r.d||'').slice(0,7)===m).reduce((a,r)=>a+r.a,0);
-  return fixed.filter(([,v])=>v>0.5).map(([l,v,k])=>t(l+' →',v,'goTab',k,k==='util'&&c.uEst>0.5?'≈ '+f0(c.uEst)+' прогноз до показників':'')).join('')+keep.map(([g,v])=>t(g,v,'expGrpSheet',m+'|'+g)).join('')+(oth>0.5?t('Інше',oth,'expGrpSheet',m+'|__rest|'+rest.map(([g])=>g).join('~'),rest.length+' статей'):'')}
+  return fixed.filter(([,v])=>v>0.5).map(([l,v,k])=>t(l+' →',v,'goTab',k)).join('')+(c.uEst>0.5?t('Комуналка · прогноз ≈',c.uEst,'utilEstInfo',m,'поки немає показників'):'')+keep.map(([g,v])=>t(g,v,'expGrpSheet',m+'|'+g)).join('')+(oth>0.5?t('Інше',oth,'expGrpSheet',m+'|__rest|'+rest.map(([g])=>g).join('~'),rest.length+' статей'):'')}
 function ddsHtml(m){if(role!=='owner'||!m)return '';
   const st=balState(), rb=(st.bank||[]).find(r=>r.m===m), rc=(st.cash||[]).find(r=>r.m===m), md=S.months[m]||{}, inM=d=>(d||'').slice(0,7)===m, D={};balD=D;balT={};
   const A=['bank','cash','vlad','dan'], Z=()=>({bank:0,cash:0,vlad:0,dan:0}), R=[], AN={bank:'ФОП',cash:'готівка',vlad:'Влад',dan:'Даниїл',ext:'зовні'};
@@ -1706,7 +1709,7 @@ function viewHome(m){
   h+=`<section class="card"><div class="shead"><h2>${mLabel(m)}</h2><span class="pill ${md.closed?'closed':'open'}">${md.closed?'закритий':'відкритий'}</span></div>
   <div class="tiles t4">
     ${(()=>{const inn=`<div class="l">Виручка${md.gwThru&&md.gwThru<monthEnd(m)?` <span class="gwd">по ${dmy(md.gwThru).slice(0,5)}</span>`:''}</div><div class="v">${f0(mt.T.rv)}</div><div class="s">${nf1.format(Math.round(mt.T.L))} л продано</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}</div>`;return ed&&m===cur?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
-    <div class="tile"><div class="l">Опер. прибуток</div><div class="v">${f0(mt.op)}</div><div class="s">витрати ${f0(mt.opex)}</div></div>
+    <div class="tile"><div class="l">Опер. прибуток</div><div class="v">${f0(mt.op)}</div><div class="s">витрати ${f0(mt.opex)}</div>${c.uEst>0.5?`<div class="s tap" data-act="utilEstInfo" data-id="${m}">з них прогноз комуналки ≈ ${f0(c.uEst)}</div>`:''}</div>
     <div class="tile"><div class="l">Прибуток, %</div><div class="v ${sgn(mt.op)}">${pct(mt.op,mt.T.rv)}</div><div class="s">до розподілу ${pct(mt.net,mt.T.rv)}</div></div>
     <div class="tile main"><div class="l">До розподілу</div><div class="v">${f0(mt.net)}</div><div class="s">по ${f0(mt.net/2)} кожному</div></div>
   </div>
@@ -3496,7 +3499,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
