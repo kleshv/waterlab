@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261202a">
+<meta name="wl-build" content="20261202b">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -308,9 +308,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261202a"></script>
+<script src="config.js?v=20261202b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261202a"></script>
+<script src="shim.js?v=20261202b"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1407,12 +1407,25 @@ function newMonth(){
     async fd=>{
       if(S.months[nm])return 'Такий місяць уже є';
       $('#saveBtn').disabled=true;$('#saveBtn').textContent='Створюю…';
-      const nmDoc={bank:0,cash:0,checkbox:0,closed:false,note:''};
-      if(!await w(()=>db.doc('months/'+nm).set(nmDoc)))return 'Не збереглося';
-      if(!S.months[nm]) S.months={...S.months,[nm]:nmDoc};
-      for(const p of pts) await w(()=>db.doc(`pm/${nm}_${p.id}`).set({month:nm,point:p.id,liters:0,revenue:0,rent:rentOf(p.id,nm),water:0,elec:0}));
+      if(!await createMonth(nm))return 'Не збереглося';
       cur=nm;tab='home';render();toast('Місяць створено');
     });
+}
+async function createMonth(nm){
+  const pts=pointsList().filter(p=>p.active!==false), nmDoc={bank:0,cash:0,checkbox:0,closed:false,note:''};
+  if(!await w(()=>db.doc('months/'+nm).set(nmDoc)))return false;
+  if(!S.months[nm]) S.months={...S.months,[nm]:nmDoc};
+  for(const p of pts) if(!S.pm[`${nm}_${p.id}`]) await w(()=>db.doc(`pm/${nm}_${p.id}`).set({month:nm,point:p.id,liters:0,revenue:0,rent:rentOf(p.id,nm),water:0,elec:0}));
+  return true;
+}
+/* новий календарний місяць (за київським часом) створюється сам при першому відкритті */
+let autoMonthDone=false;
+async function autoMonth(){
+  if(autoMonthDone||role==='accountant'||role==='tech'||!canWrite||!Object.keys(S.points).length)return;autoMonthDone=true;
+  const now=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Kyiv'}).slice(0,7);let ms=monthsList(), last=ms[ms.length-1];if(!last)return;
+  const wasLast=cur===last;let made='';
+  while(last<now){const nm=nextMonth(last);if(S.months[nm]){last=nm;continue}if(!await createMonth(nm))break;made=nm;last=nm}
+  if(made){if(wasLast||!cur)cur=made;render();toast(mLabel(made)+': місяць створено автоматично')}
 }
 
 /* ---------- year → month pickers ---------- */
@@ -3559,7 +3572,7 @@ $('#newMonthBtn').addEventListener('click',newMonth);
     for(const c of COLS){
       db.collection(c).onSnapshot(snap=>{
         const o={};snap.docs.forEach(d=>{o[d.id]=d.data()});S[c]=o;
-        if(!snap.metadata.fromCache){loaded.add(c);if(loaded.size===COLS.length)clearTimeout(timer)}
+        if(!snap.metadata.fromCache){loaded.add(c);if(loaded.size===COLS.length){clearTimeout(timer);setTimeout(()=>autoMonth().catch(()=>{}),1500)}}
         else if(Object.keys(o).length)loaded.add(c);
         render();
       },err=>{loaded.add(c);if(err.code==='revoked'||err.code==='not_granted')fatal='Доступ до бази закрито.';render()});
