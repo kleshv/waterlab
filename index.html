@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261201p">
+<meta name="wl-build" content="20261201q">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -308,9 +308,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261201p"></script>
+<script src="config.js?v=20261201q"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261201p"></script>
+<script src="shim.js?v=20261201q"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2768,10 +2768,14 @@ function viewStmt(){const L=bankSts(), cov=L.length?{from:L[0].from,to:L[L.lengt
   /* 1. розібрати */
   h+=`<section class="card"><div class="shead"><h2>Розібрати</h2><span class="note">${todo.length||'✓'}</span></div>${todo.length?tbl(todo.map(x=>row(x,true,x.bank??x.base)).join('')):'<p class="note">Усі операції виписки розподілені.</p>'}</section>`;
   /* 2. доходи: картка CRM vs банк */
-  {const crm=cards.reduce((a,x)=>a+(x.base||0),0), bk=cards.reduce((a,x)=>a+(x.bank||0),0), rf=cards.reduce((a,x)=>a+(typeof x.ref==='number'?x.ref:0),0), bad=cards.filter(x=>x.st!=='ok'), d=Math.round((bk-crm)*100)/100;
+  {const sm=k=>cards.reduce((a,x)=>a+(typeof x[k]==='number'?x[k]:0),0), crm=sm('base'), G=sm('gross'), fee=sm('cfee'), rf=sm('ref'), net=sm('net'), bad=cards.filter(x=>x.st!=='ok'), d=Math.round((G-crm)*100)/100;
+   const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`;
    h+=`<section class="card"><div class="shead"><h2>Доходи · картка</h2><span class="note">${bad.length?bad.length+' дн. не сходиться':'✓'}</span></div>
-   <div class="kv"><span>За CRM (продажі карткою)</span><b>${f0(crm)}</b></div><div class="kv"><span>Надійшло в банк <span class="note">до комісії</span></span><b>${f0(bk+rf)}</b></div>${rf>0.5?`<div class="kv"><span>− Повернення покупцям</span><b>${f0(-rf)}</b></div><div class="kv"><span>= Надійшло за мінусом повернень</span><b>${f0(bk)}</b></div>`:''}<div class="kv final"><span>Різниця з CRM</span><b>${Math.abs(d)<=1?'✓':(d>0?'+':'')+f0(d)}</b></div>
-   ${bad.length?tbl(bad.map(x=>`<tr><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}<div class="note">${esc(x.note||'')}</div></td><td class="num">${x.base!=null?f0(x.base):'—'} / ${x.bank!=null?f0(x.bank):'—'}</td></tr>`).join('')):''}</section>`}
+   ${kv('Продажі карткою за CRM',f0(crm))}${kv('Оборот карткою в банку <span class="note">за днями продажу</span>',f0(G))}
+   ${kv('Різниця банк − CRM',Math.abs(d)<=1?'✓ 0':(d>0?'+':'')+f0(d),Math.abs(d)>1?'final':'')}
+   <div class="sub" style="margin-top:10px">Що дійшло на рахунок</div>
+   ${kv('Оборот у банку',f0(G))}${kv('− Комісія банку'+(G?' <span class="note">'+nf2.format(fee/G*100)+'%</span>':''),f0(-fee))}${rf>0.5?kv('− Повернення покупцям',f0(-rf)):''}${kv('= Зараховано на рахунок',f0(net),'final')}
+   ${bad.length?tbl(bad.map(x=>`<tr><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}<div class="note">CRM ${x.base!=null?f0(x.base):'—'} · банк ${x.gross!=null?f0(x.gross):'—'}</div></td><td class="num">${x.gross!=null&&x.base!=null?((x.gross-x.base>0?'+':'')+f0(x.gross-x.base)):'—'}</td></tr>`).join('')):''}</section>`}
   /* 3. внесено, але немає у виписці */
   if(miss.length)h+=`<section class="card"><div class="shead"><h2>Внесено, але немає у виписці</h2><span class="note">${miss.length}</span></div>${tbl(miss.map(x=>row(x,false,x.base)).join(''))}</section>`;
   /* 4. розібрано — згорнуто */
