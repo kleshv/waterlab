@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261203p">
+<meta name="wl-build" content="20261203q">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261203p"></script>
+<script src="config.js?v=20261203q"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261203p"></script>
+<script src="shim.js?v=20261203q"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1432,6 +1432,7 @@ function closeChecks(m){const C=[];
   const pts=monthPts(m), noU=pts.filter(p=>{const x=payRow(m,p.id);return x.py.utilBill==null&&x.utilPaid==null&&!(x.u&&x.u.w1!=null)});C.push([!noU.length,'Комуналка внесена по всіх точках',noU.length?'немає: '+noU.map(p=>p.name).join(', '):'']);
   const noR=pts.filter(p=>{const x=payRow(m,p.id);return x.rentDue>0.5&&!x.rentPaid});C.push([!noR.length,'Оренда сплачена по всіх точках',noR.length?'не сплачено: '+noR.map(p=>p.name).join(', '):'']);
   const md=S.months[m]||{}, gwOk=!md.gwThru||md.gwThru>=me_;C.push([gwOk,'Продажі Gwaters по кінець місяця',gwOk?'':'є лише по '+dmy(md.gwThru)]);
+  {const k=crmCheck(m);C.push([!!k&&!k.bad.length,'Продажі звірено з місячним звітом CRM',!k?'звірки ще не було':k.bad.length?'не збігається: '+k.bad.map(b=>((S.points[b.pid]||{}).name||b.pid)+' '+f0(b.dr)+' грн / '+nf1.format(b.dl)+' л').join(', '):'']);}
   return C}
 async function toggleClose(){const md=S.months[cur];if(!(role==='owner'&&window.WL_NAME==='Влад')){toast('Закриває місяць Влад');return}
   if(md.closed){if(await w(()=>db.doc('months/'+cur).set({...md,closed:false})))toast('Місяць відкрито');return}
@@ -1469,7 +1470,24 @@ async function autoMonth(){
   if(made){if(wasLast||!cur)cur=made;render();toast(mLabel(made)+': місяць створено автоматично')}
   /* якщо створення перервалось (закрили сторінку) — додаємо точки, яких бракує в поточному місяці */
   else if(S.months[now]&&pointsList().some(p=>p.active!==false&&!S.pm[now+'_'+p.id])){await createMonth(now);render()}
+  await salesSync().catch(()=>{});
 }
+/* ЄДИНЕ ДЖЕРЕЛО ПРОДАЖІВ: денні дані Gwaters (sales). Літри/виручка по точках і банк/готівка місяця у відкритих місяцях
+   завжди перераховуються з них — розбіжностей між «днями» і «місяцем» бути не може. Закриті місяці не чіпаємо. */
+function salesSums(m){const P={};let bank=0,cash=0,n=0;for(const g of Object.values(S.sales||{})){if(g.month!==m||!g.d)continue;n++;const o=P[g.point]||(P[g.point]={l:0,r:0});
+  for(const v of Object.values(g.d)){const k=+v[1]||0,c=+v[2]||0;o.l+=+v[0]||0;o.r+=k+c;bank+=k;cash+=c}}
+  const r2=x=>Math.round(x*100)/100;for(const o of Object.values(P)){o.l=Math.round(o.l*10)/10;o.r=r2(o.r)}return n?{P,bank:r2(bank),cash:r2(cash)}:null}
+async function salesSync(){let ch=0;
+  for(const m of monthsList()){const md=S.months[m];if(!md||md.closed)continue;const ss=salesSums(m);if(!ss)continue;
+    for(const [id,g] of Object.entries(S.sales))if(g.month===m&&g.d){let bad=false;const d={};for(const [dd,v] of Object.entries(g.d)){const t=Math.round(((+v[1]||0)+(+v[2]||0))*100)/100;d[dd]=v.slice();if(Math.abs((+v[3]||0)-t)>0.005){d[dd][3]=t;bad=true}}
+      if(bad){const nd={...g,d};delete nd.id;await w(()=>db.doc('sales/'+id).set(nd));ch++}}
+    for(const [pid,o] of Object.entries(ss.P)){const k=m+'_'+pid, pm=S.pm[k];if(!pm)continue;
+      if(Math.abs((+pm.liters||0)-o.l)>0.05||Math.abs((+pm.revenue||0)-o.r)>0.005){const n2={...pm,liters:o.l,revenue:o.r};delete n2.id;await w(()=>db.doc('pm/'+k).set(n2));ch++}}
+    if(Math.abs((+md.bank||0)-ss.bank)>0.005||Math.abs((+md.cash||0)-ss.cash)>0.005){const n3={...md,bank:ss.bank,cash:ss.cash};delete n3.id;await w(()=>db.doc('months/'+m).set(n3));await syncBankFee(m,ss.bank);ch++}}
+  if(ch)render()}
+function crmCheck(m){const G=((S.meta||{}).gwmon||{})[m];if(!G||!G.pts)return null;const ss=salesSums(m)||{P:{}};const bad=[];
+  for(const [pid,x] of Object.entries(G.pts)){const o=ss.P[pid]||{l:0,r:0};const dl=o.l-(+x[0]||0), dr=o.r-((+x[1]||0)+(+x[2]||0));if(Math.abs(dl)>0.05||Math.abs(dr)>0.5)bad.push({pid,dl,dr})}
+  for(const pid of Object.keys(ss.P))if(!G.pts[pid]&&ss.P[pid].r>0.5)bad.push({pid,dl:ss.P[pid].l,dr:ss.P[pid].r});return {at:G.at,bad}}
 
 /* ---------- year → month pickers ---------- */
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -1803,7 +1821,7 @@ function viewHome(m){
   let h=bkDue()?`<section class="card bkdue"><div class="shead"><div><b>Пора зробити резервну копію</b><div class="note">${bkLast()?'Остання — '+dmy(bkLast().date)+'. ':''}${GD_CID()?'Раз на тиждень — на Google Диск.':'Раз на тиждень.'}</div></div><button class="btn sm pri" data-act="backupJson" type="button" id="bkBtn2">${GD_CID()?'Зберегти в Google Диск':'Зберегти копію'}</button></div></section>`:'';
   h+=`<section class="card"><div class="shead"><h2>${mLabel(m)}</h2><span class="pill ${md.closed?'closed':'open'}">${md.closed?'закритий':'відкритий'}</span></div>
   <div class="tiles t4">
-    ${(()=>{const inn=`<div class="l">Виручка${md.gwThru&&md.gwThru<monthEnd(m)?` <span class="gwd">по ${dmy(md.gwThru).slice(0,5)}</span>`:''}</div><div class="v">${f0(mt.T.rv)}</div><div class="s">${nf1.format(Math.round(mt.T.L))} л продано</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}</div>`;return ed&&m===cur?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
+    ${(()=>{const inn=`<div class="l">Виручка${md.gwThru&&md.gwThru<monthEnd(m)?` <span class="gwd">по ${dmy(md.gwThru).slice(0,5)}</span>`:''}</div><div class="v">${f0(mt.T.rv)}</div><div class="s">${nf1.format(Math.round(mt.T.L))} л продано</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}</div>${(()=>{const k=crmCheck(m);return k?(k.bad.length?`<div class="s neg">≠ CRM: ${k.bad.length} точк.</div>`:`<div class="s">✓ звірено з CRM ${dmy(k.at.slice(0,10)).slice(0,5)}</div>`):''})()}`;return ed&&m===cur?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
     <div class="tile"><div class="l">Опер. прибуток</div><div class="v">${f0(mt.op)}</div><div class="s">витрати ${f0(mt.opex)}</div>${c.uEst>0.5?`<div class="s tap" data-act="utilEstInfo" data-id="${m}">з них прогноз комуналки ≈ ${f0(c.uEst)}</div>`:''}</div>
     <div class="tile"><div class="l">Прибуток, %</div><div class="v ${sgn(mt.op)}">${pct(mt.op,mt.T.rv)}</div><div class="s">до розподілу ${pct(mt.net,mt.T.rv)}</div></div>
     <div class="tile main"><div class="l">До розподілу</div><div class="v">${f0(mt.net)}</div><div class="s">по ${f0(mt.net/2)} кожному</div></div>
