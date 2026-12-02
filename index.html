@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261202x">
+<meta name="wl-build" content="20261202y">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261202x"></script>
+<script src="config.js?v=20261202y"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261202x"></script>
+<script src="shim.js?v=20261202y"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -459,11 +459,10 @@ function render(){
   if(tab==='settle'){tab='exp';expSub='settle'}
   if(tab==='month'||tab==='trend'){repSub=tab==='month'?'fin':tab;tab='reports'}
   const noMonth=`<section class="card"><h2>Місяців поки немає</h2><p class="note">Додайте точки у вкладці «Точки», потім натисніть «+ Місяць».</p></section>`;
-  if(tab==='stmt'){tab='home';homeSub='stmt'}
-  if(tab==='home'){if(role==='owner'&&!dan)h+=`<div class="seg2 rep" role="tablist">${[['main','Головна'],['stmt','Виписка']].map(([k,l])=>`<button type="button" class="${homeSub===k?'on':''}" data-act="setHomeSub" data-id="${k}">${l}</button>`).join('')}</div>`;
-    h+=(homeSub==='stmt'&&role==='owner'&&!dan)?viewStmt():(cur?viewHome(cur):noMonth)}
-  if(tab==='reports'){h+=`<div class="seg2 rep" role="tablist">${[['fin','Фінрез по точках'],['trend','Динаміка'],['price','Ціни'],['bal','Баланс']].filter(([k])=>!(isDan()&&k==='bal')).map(([k,l])=>`<button type="button" class="${repSub===k?'on':''}" data-act="setRep" data-id="${k}">${l}</button>`).join('')}</div>`;
-    if(repSub==='fin') h+=cur?viewMonth(cur):noMonth; if(repSub==='trend') h+=viewTrend(); if(repSub==='price') h+=viewPrices(); if(repSub==='bal') h+=viewBal();}
+  if(tab==='stmt'){tab='reports';repSub='close'}
+  if(tab==='home'){h+=cur?viewHome(cur):noMonth}
+  if(tab==='reports'){h+=`<div class="seg2 rep" role="tablist">${[['fin','Фінрез по точках'],['trend','Динаміка'],['price','Ціни'],['bal','Баланс'],['close','Закриття місяця']].filter(([k])=>!(isDan()&&k==='bal')&&!(k==='close'&&!(role==='owner'&&!dan))).map(([k,l])=>`<button type="button" class="${repSub===k?'on':''}" data-act="setRep" data-id="${k}">${l}</button>`).join('')}</div>`;
+    if(repSub==='fin') h+=cur?viewMonth(cur):noMonth; if(repSub==='trend') h+=viewTrend(); if(repSub==='price') h+=viewPrices(); if(repSub==='bal') h+=viewBal(); if(repSub==='close') h+=(role==='owner'&&!dan)?(cur?viewClose(cur):noMonth):'';}
   if(tab==='exp'){h+=`<div class="seg2 rep" role="tablist">${[['list','Витрати'],['settle','Взаєморозрахунки']].map(([k,l])=>`<button type="button" class="${expSub===k?'on':''}" data-act="setExpSub" data-id="${k}">${l}</button>`).join('')}</div>`;h+=expSub==='settle'?viewSettle():(cur?viewExp(cur):'');}
   if(tab==='util'){if(tech||mrView){h+=(tech?'':'<p style="margin:0 0 8px"><button type="button" class="btn sm" data-act="mrBack">← Комуналка</button></p>')+(mrqN?`<p class="note" style="margin:0 0 8px;color:var(--bad)">На цьому телефоні чекають відправки показників: ${mrqN}. Відправляться самі, коли буде інтернет — не закривайте сайт надовго.</p>`:'')+viewMeters(true);setTimeout(mrHydrate,0)}
     else{const T=mrT||mrDefault(), pts=mrPts(T), dn=pts.filter(p=>{const r=S.mread[T+'_'+p.id];return r&&r.w!=null&&r.e!=null}).length, nw=Object.values(S.mread).filter(r=>r.month===T&&r.st==='new').length;
@@ -1490,7 +1489,7 @@ function yearTable(m){
 }
 function setInv(v){invSub=['pct','loc'].includes(v)?v:'dep';render()}
 function setHomeSub(v){homeSub=v==='stmt'?'stmt':'main';render()}
-function setRep(v){if(v==='settle'){tab='exp';expSub='settle';render();return}repSub=['fin','trend','price','bal'].includes(v)?v:'fin';render()}
+function setRep(v){if(v==='settle'){tab='exp';expSub='settle';render();return}repSub=['fin','trend','price','bal','close'].includes(v)?v:'fin';render()}
 function setExpSub(v){expSub=v==='settle'?'settle':'list';render()}
 function goTab(v){if(v==='rep:settle'){tab='exp';expSub='settle'}else if(v==='svc:job'){tab='svc';svcSub='job'}else if(v==='inv:loc'){tab='inv';invSub='loc'}else if(v.startsWith('rep:')){tab='reports';repSub=v.slice(4)}else tab=v;render();window.scrollTo(0,0)}
 /* ---------- Показники лічильників з фото (усі логіни) ---------- */
@@ -2854,6 +2853,62 @@ function cardBridge(m,rows){
    ${kv('= Різниця',sg(d3),'final '+bad(d3))}</div>`}
 let flowRange=null, stF='', stT='';
 function stmtSet(v){if(v==='this'){stF=cur+'-01';stT=monthEnd(cur)}else if(v==='prev'){const p=mPrev(cur);stF=p+'-01';stT=monthEnd(p)}else if(v==='all'){const L=bankSts();stF=L.length?L[0].from:balStart()+'-01';stT=L.length?L[L.length-1].to:todayISO2()}else{const a=$('#stF').value,b=$('#stT').value;if(a&&b){stF=a<=b?a:b;stT=a<=b?b:a}}render()}
+/* ---------- закриття місяця: звірка фінрезу з випискою ---------- */
+function viewClose(M){
+  const sts=bankSts(), lastTo=sts.length?sts[sts.length-1].to:'', M1=addDays(monthEnd(M),1).slice(0,7), M2=addDays(monthEnd(M1),1).slice(0,7);
+  const fr=m=>{try{return S.months[m]||m<=M2?flowRows(m):[]}catch(e){return []}};
+  const RM=fr(M), R1=fr(M1), R2=fr(M2), ALL=[...RM,...R1,...R2];
+  const pn=id=>(S.points[id]||{}).name||id, cut=t=>{t=String(t||'');return t.length>80?t.slice(0,78)+'…':t};
+  const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`;
+  /* статус у виписці за посиланням на запис бази */
+  const byRef={};for(const x of ALL)if(x.ref){const k=String(x.ref).split('#')[0];(byRef[k]=byRef[k]||[]).push(x)}
+  const stOf=ref=>{const L=byRef[ref]||[];if(!L.length)return null;if(L.some(x=>x.st==='base'))return {st:'base'};if(L.some(x=>x.st==='diff'))return {st:'diff',d:L[0].date};if(L.every(x=>x.st==='wait'))return {st:'wait'};return {st:'ok',d:L.map(x=>x.date).sort().pop()}};
+  let issues=0;const P=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+  const tag=(st,paid)=>{if(!paid)return [P('bad','не сплачено'),1];if(!st)return [P('','без виписки'),0];
+    if(st.st==='ok')return [P('ok','з рахунку '+dmy(st.d).slice(0,5)),0];if(st.st==='wait')return [P('','виписки ще немає'),1];if(st.st==='diff')return [P('open','≠ сума у виписці'),1];return [P('bad','немає у виписці'),1]};
+  const sec=(t,head,body,bad)=>`<section class="card"><div class="shead"><h2>${t}</h2><span class="note">${bad?'<b style="color:var(--neg,#c2412d)">'+bad+' '+(bad===1?'питання':'питань')+'</b>':'✓'}</span></div>${head||''}${body}</section>`;
+  const tbl=rows=>`<div class="tbl"><table class="pl ut"><tbody>${rows}</tbody></table></div>`;
+  let H='';
+  /* 1. доходи карткою за дні місяця M */
+  {const C=ALL.filter(x=>x.card&&x.sd&&x.sd.slice(0,7)===M), crm=C.reduce((a,x)=>a+(x.base||0),0), bank=C.reduce((a,x)=>a+(x.bank!=null?x.bank:0),0), wait=C.filter(x=>x.bank==null&&x.base), bad=C.filter(x=>x.st==='diff'||x.st==='base'||(x.st==='bank'&&!x.base));
+   const d=Math.round((bank-crm)*100)/100, okk=Math.abs(d)<=Math.max(5,crm*0.003)&&!wait.length;const n=okk?0:1;issues+=n;
+   H+=sec('1. Доходи карткою','',kv('Продажі карткою за CRM',f0(crm))+kv('Надійшло в банк (до комісії, мінус повернення)',f0(bank))+kv('Різниця',okk?'✓':(d>0?'+':'')+nf2.format(d),'final '+(okk?'':'neg'))+
+     (wait.length?`<p class="note">Ще не зараховано банком: ${wait.map(x=>dmy(x.sd).slice(0,5)).join(', ')} — потрібна виписка до ${dmy(addDays(wait.map(x=>x.sd).sort().pop(),2))}.</p>`:'')+
+     (bad.length&&!okk?tbl(bad.slice(0,10).map(x=>`<tr><td><span class="mut">${dmy(x.sd).slice(0,5)}</span> CRM ${x.base!=null?f0(x.base):'—'} · банк ${x.bank!=null?f0(x.bank):'—'}</td><td class="num">${x.bank!=null&&x.base!=null?nf2.format(x.bank-x.base):'—'}</td></tr>`).join('')):''),n)}
+  /* 2. оренда */
+  {const L=[];let bad=0,acc=0,paidT=0;
+   for(const p of pointsList().filter(p=>p.id!=='p00')){const pm=S.pm[M+'_'+p.id];if(!pm)continue;const py=Object.entries(S.pay).find(([,x])=>x.month===M&&x.point===p.id)||[];const [pid0,py0]=py;
+     const due=py0&&py0.rentDue!=null?+py0.rentDue:+pm.rent||0;if(!due)continue;const paid=py0?(+py0.rentPaid||0)+rentX(py0).reduce((a,x)=>a+(+x.a||0),0):0;acc+=due;paidT+=paid;
+     const cash=py0&&+py0.rentCash>0;let [t,b]=tag(pid0?stOf('pay/'+pid0):null,paid>0.5);if(paid>0.5&&Math.abs(paid-due)>1){t+=' '+P('open','сплачено '+f0(paid)+' з '+f0(due));b=1}
+     if(cash&&paid>0.5)t+=' <span class="note">частина готівкою '+f0(py0.rentCash)+'</span>';
+     bad+=b;L.push({b,h:`<tr><td>${esc(pn(p.id))}<div>${t}</div></td><td class="num">${f0(due)}</td></tr>`})}
+   issues+=bad;H+=sec('2. Оренда',kv('Нараховано / сплачено',f0(acc)+' / '+f0(paidT)),L.length?tbl(L.sort((a,b)=>b.b-a.b).map(x=>x.h).join('')):'<p class="note">Немає нарахувань.</p>',bad)}
+  /* 3. комуналка */
+  {const L=[];let bad=0,acc=0,paidT=0;
+   for(const p of pointsList().filter(p=>p.id!=='p00')){const pm=S.pm[M+'_'+p.id];if(!pm)continue;const u=S.util[M+'_'+p.id]||{};if(u.noCharge)continue;const due=(+pm.water||0)+(+pm.elec||0);
+     const py=Object.entries(S.pay).find(([,x])=>x.month===M&&x.point===p.id)||[];const [pid0,py0]=py;const paid=py0?(+py0.utilPaid||0)+(+py0.utilPaidW||0)+utilX(py0).reduce((a,x)=>a+(+x.a||0),0):0;
+     if(!due&&!paid){bad++;L.push({b:1,h:`<tr><td>${esc(pn(p.id))}<div>${P('bad','не нараховано')}</div></td><td class="num">—</td></tr>`});continue}
+     acc+=due;paidT+=paid;let [t,b]=tag(pid0?stOf('pay/'+pid0):null,paid>0.5);if(paid>0.5&&Math.abs(paid-due)>1)t+=' '+P('','сплачено '+f0(paid));
+     bad+=b;L.push({b,h:`<tr><td>${esc(pn(p.id))}<div>${t}</div></td><td class="num">${f0(due)}</td></tr>`})}
+   issues+=bad;H+=sec('3. Комуналка',kv('Нараховано / сплачено',f0(acc)+' / '+f0(paidT))+'<p class="note" style="margin:0 0 6px">Комуналку часто платять наступного місяця за рахунком — «не сплачено» тут не завжди помилка.</p>',L.length?tbl(L.sort((a,b)=>b.b-a.b).map(x=>x.h).join('')):'',bad)}
+  /* 4. інші витрати місяця */
+  {const E=Object.entries(S.exp).filter(([,e])=>e.month===M&&e.payer!=='Сервіс').map(([id,e])=>({id,...e}));let bad=0;const L=[];let nb=0,no=0;
+   for(const e of E){const src=expSrc(e);let t,b=0;if(src==='bank'){const st=stOf('exp/'+e.id);[t,b]=tag(st||{st:'base'},true);nb++}else{t=P('',src==='cash'?'готівка':src==='card'?'картка '+esc(payerOf(e)||''):'без виписки');no++}
+     bad+=b;L.push({b,h:`<tr class="${canWrite?'click':''}" ${canWrite?`data-act="flowOpen" data-id="exp/${e.id}"`:''}><td><span class="mut">${e.date?dmy(e.date).slice(0,5):''}</span> ${esc(e.article)}${e.cp?' · '+esc(cut(e.cp)):''}${e.point?' · '+esc(pn(e.point)):''}<div>${t}</div></td><td class="num">${nf2.format(+e.amount||0)}</td></tr>`})}
+   issues+=bad;const okL=L.filter(x=>!x.b), badL=L.filter(x=>x.b);
+   H+=sec('4. Інші витрати',kv('Усього '+E.length,`з рахунку ${nb} · без виписки ${no}`),(badL.length?tbl(badL.map(x=>x.h).join('')):'')+(okL.length?`<details><summary class="note" style="cursor:pointer;margin-top:6px">Без питань · ${okL.length}</summary>${tbl(okL.map(x=>x.h).join(''))}</details>`:''),bad)}
+  /* 5. не розібрано у виписці за місяць */
+  {const todo=RM.filter(x=>(x.st==='bank'||x.st==='diff')&&!(x.card&&x.sd&&x.sd.slice(0,7)===M));
+   const btns=x=>{if(!canWrite)return '';const find=x.op?` <button class="btn sm" type="button" data-act="flowFind" data-id="${esc(x.op)}">Знайти серед внесених</button>`:'';
+     const a=x.feeGroup?`<button class="btn sm" type="button" data-act="flowAddFees" data-id="${x.feeGroup}">+ Внести як «Банк і РКО»</button>`:x.own?ownBtns(x.op):(x.bank<0&&!x.fee&&x.op)?`<button class="btn sm" type="button" data-act="flowAddExp" data-id="${esc(x.op)}">+ Внести витрату</button>`:'';
+     return (a||find)?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${a}${x.st==='bank'?find:''}</div>`:''};
+   issues+=todo.length;
+   H+=sec('5. Не розібрано у виписці',`<p class="note" style="margin:0 0 6px">Операції рахунку за ${mLabel(M).toLowerCase()}, яких немає в базі.</p>`,todo.length?tbl(todo.map(x=>`<tr><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}${x.note&&x.st==='diff'?`<div class="note">${esc(x.note)}</div>`:''}${btns(x)}</td><td class="num">${nf2.format(x.bank??x.base)}</td></tr>`).join('')):'<p class="note">Усі операції розподілені ✓</p>',todo.length)}
+  const need=addDays(monthEnd(M),10), cov=lastTo&&lastTo>=need;
+  return `<section class="card"><div class="shead"><h2>Закриття · ${mLabel(M)}</h2>${canWrite?`<label class="btn sm pri" style="cursor:pointer">Завантажити виписку<input type="file" accept=".xls,.xlsx" data-bankup="1" hidden></label>`:''}</div>
+    ${kv('Виписка в базі',lastTo?'до '+dmy(lastTo)+(cov?' ✓':''):'немає',cov?'':'neg')}
+    ${!cov?`<p class="note">Для закриття ${mGen(M)} потрібна виписка хоча б до ${dmy(need)} — оренду й комуналку часто платять на початку наступного місяця.</p>`:''}
+    <div class="kv final ${issues?'neg':''}"><span>${issues?'Питань до закриття':'Можна закривати'}</span><b>${issues||'✓'}</b></div>${isClosed(M)?'<p class="note">Місяць уже закрито — тут лише перевірка.</p>':''}</section>`+H}
 function viewStmt(){const L=bankSts(), cov=L.length?{from:L[0].from,to:L[L.length-1].to}:null;
   if(!stF){stF=cur+'-01';stT=cov&&cov.to>monthEnd(cur)?cov.to:monthEnd(cur)}
   const ms=[];for(let m=stF.slice(0,7);m<=stT.slice(0,7);m=addDays(monthEnd(m),1).slice(0,7))if(m>=balStart())ms.push(m);
