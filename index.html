@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261202y">
+<meta name="wl-build" content="20261202z">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261202y"></script>
+<script src="config.js?v=20261202z"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261202y"></script>
+<script src="shim.js?v=20261202z"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2872,7 +2872,7 @@ function viewClose(M){
   /* 1. доходи карткою за дні місяця M */
   {const C=ALL.filter(x=>x.card&&x.sd&&x.sd.slice(0,7)===M), crm=C.reduce((a,x)=>a+(x.base||0),0), bank=C.reduce((a,x)=>a+(x.bank!=null?x.bank:0),0), wait=C.filter(x=>x.bank==null&&x.base), bad=C.filter(x=>x.st==='diff'||x.st==='base'||(x.st==='bank'&&!x.base));
    const d=Math.round((bank-crm)*100)/100, okk=Math.abs(d)<=Math.max(5,crm*0.003)&&!wait.length;const n=okk?0:1;issues+=n;
-   H+=sec('1. Доходи карткою','',kv('Продажі карткою за CRM',f0(crm))+kv('Надійшло в банк (до комісії, мінус повернення)',f0(bank))+kv('Різниця',okk?'✓':(d>0?'+':'')+nf2.format(d),'final '+(okk?'':'neg'))+
+   H+=sec('1. Доходи карткою','',kv('Продажі карткою за CRM',f0(crm))+kv('Надійшло в банк (до комісії, мінус повернення)',f0(bank))+kv('Різниця',(Math.abs(d)<0.5?'0':(d>0?'+':'')+nf2.format(d))+(okk?' ✓'+(Math.abs(d)>=0.5?' <span class="note">у межах 0,3% (межі днів)</span>':''):''),'final '+(okk?'':'neg'))+
      (wait.length?`<p class="note">Ще не зараховано банком: ${wait.map(x=>dmy(x.sd).slice(0,5)).join(', ')} — потрібна виписка до ${dmy(addDays(wait.map(x=>x.sd).sort().pop(),2))}.</p>`:'')+
      (bad.length&&!okk?tbl(bad.slice(0,10).map(x=>`<tr><td><span class="mut">${dmy(x.sd).slice(0,5)}</span> CRM ${x.base!=null?f0(x.base):'—'} · банк ${x.bank!=null?f0(x.bank):'—'}</td><td class="num">${x.bank!=null&&x.base!=null?nf2.format(x.bank-x.base):'—'}</td></tr>`).join('')):''),n)}
   /* 2. оренда */
@@ -2888,17 +2888,21 @@ function viewClose(M){
    for(const p of pointsList().filter(p=>p.id!=='p00')){const pm=S.pm[M+'_'+p.id];if(!pm)continue;const u=S.util[M+'_'+p.id]||{};if(u.noCharge)continue;const due=(+pm.water||0)+(+pm.elec||0);
      const py=Object.entries(S.pay).find(([,x])=>x.month===M&&x.point===p.id)||[];const [pid0,py0]=py;const paid=py0?(+py0.utilPaid||0)+(+py0.utilPaidW||0)+utilX(py0).reduce((a,x)=>a+(+x.a||0),0):0;
      if(!due&&!paid){bad++;L.push({b:1,h:`<tr><td>${esc(pn(p.id))}<div>${P('bad','не нараховано')}</div></td><td class="num">—</td></tr>`});continue}
-     acc+=due;paidT+=paid;let [t,b]=tag(pid0?stOf('pay/'+pid0):null,paid>0.5);if(paid>0.5&&Math.abs(paid-due)>1)t+=' '+P('','сплачено '+f0(paid));
+     acc+=due;paidT+=paid;let [t,b]=tag(pid0?stOf('pay/'+pid0):null,paid>0.5);if(paid<=0.5){t=P('','ще не сплачено');b=0}if(paid>0.5&&Math.abs(paid-due)>1)t+=' '+P('','сплачено '+f0(paid));
      bad+=b;L.push({b,h:`<tr><td>${esc(pn(p.id))}<div>${t}</div></td><td class="num">${f0(due)}</td></tr>`})}
    issues+=bad;H+=sec('3. Комуналка',kv('Нараховано / сплачено',f0(acc)+' / '+f0(paidT))+'<p class="note" style="margin:0 0 6px">Комуналку часто платять наступного місяця за рахунком — «не сплачено» тут не завжди помилка.</p>',L.length?tbl(L.sort((a,b)=>b.b-a.b).map(x=>x.h).join('')):'',bad)}
   /* 4. інші витрати місяця */
   {const E=Object.entries(S.exp).filter(([,e])=>e.month===M&&e.payer!=='Сервіс').map(([id,e])=>({id,...e}));let bad=0;const L=[];let nb=0,no=0;
-   for(const e of E){const src=expSrc(e);let t,b=0;if(src==='bank'){const st=stOf('exp/'+e.id);[t,b]=tag(st||{st:'base'},true);nb++}else{t=P('',src==='cash'?'готівка':src==='card'?'картка '+esc(payerOf(e)||''):'без виписки');no++}
+   const acqR=[...RM,...R1].filter(x=>x.label&&x.st!=='bank'&&x.base!=null&&/1,3%/.test(x.label)&&!x.ref);
+   for(const e of E){const src=expSrc(e);let t,b=0;
+     if(e.auto==='bank13'){t=P('ok','утримано банком з еквайрингу');nb++}
+     else if(/^Коригування/i.test(e.article||'')||/^tar_/.test(e.id)){t=P('','коригування нарахування');no++}
+     else if(src==='bank'){const st=stOf('exp/'+e.id);[t,b]=tag(st||{st:'base'},true);nb++}else{t=P('',src==='cash'?'готівка':src==='card'?'картка '+esc(payerOf(e)||''):'без виписки');no++}
      bad+=b;L.push({b,h:`<tr class="${canWrite?'click':''}" ${canWrite?`data-act="flowOpen" data-id="exp/${e.id}"`:''}><td><span class="mut">${e.date?dmy(e.date).slice(0,5):''}</span> ${esc(e.article)}${e.cp?' · '+esc(cut(e.cp)):''}${e.point?' · '+esc(pn(e.point)):''}<div>${t}</div></td><td class="num">${nf2.format(+e.amount||0)}</td></tr>`})}
    issues+=bad;const okL=L.filter(x=>!x.b), badL=L.filter(x=>x.b);
    H+=sec('4. Інші витрати',kv('Усього '+E.length,`з рахунку ${nb} · без виписки ${no}`),(badL.length?tbl(badL.map(x=>x.h).join('')):'')+(okL.length?`<details><summary class="note" style="cursor:pointer;margin-top:6px">Без питань · ${okL.length}</summary>${tbl(okL.map(x=>x.h).join(''))}</details>`:''),bad)}
   /* 5. не розібрано у виписці за місяць */
-  {const todo=RM.filter(x=>(x.st==='bank'||x.st==='diff')&&!(x.card&&x.sd&&x.sd.slice(0,7)===M));
+  {const todo=RM.filter(x=>(x.st==='bank'||x.st==='diff')&&!(x.card&&x.sd&&x.sd.slice(0,7)===M)&&!/1,3%|Комісія еквайрингу/.test(x.label||''));
    const btns=x=>{if(!canWrite)return '';const find=x.op?` <button class="btn sm" type="button" data-act="flowFind" data-id="${esc(x.op)}">Знайти серед внесених</button>`:'';
      const a=x.feeGroup?`<button class="btn sm" type="button" data-act="flowAddFees" data-id="${x.feeGroup}">+ Внести як «Банк і РКО»</button>`:x.own?ownBtns(x.op):(x.bank<0&&!x.fee&&x.op)?`<button class="btn sm" type="button" data-act="flowAddExp" data-id="${esc(x.op)}">+ Внести витрату</button>`:'';
      return (a||find)?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${a}${x.st==='bank'?find:''}</div>`:''};
