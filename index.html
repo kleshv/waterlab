@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261204y">
+<meta name="wl-build" content="20261204z">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -343,9 +343,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261204y"></script>
+<script src="config.js?v=20261204z"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261204y"></script>
+<script src="shim.js?v=20261204z"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -589,6 +589,19 @@ const css_frz=`<style>.frz table{border-collapse:separate;border-spacing:0}.frz 
 .frz td.cx,.frz th.cx{border-left:2px solid var(--line)}.frz td.rs,.frz th.rs{border-left:2px solid var(--line)}
 .frz tfoot tr.key td{font-weight:700;border-top:2px solid var(--link)}.frz tfoot tr.tsub td{background:transparent;font-weight:500;border-top:0}
 .cfl tbody tr td{vertical-align:top}.cfl tbody tr:not(.final) td:first-child b{font-size:15px}.cfl .final td{border-top:2px solid var(--fg);font-weight:700}.cfl .sumx{margin-top:10px;padding:10px 12px;background:#f6f8fb;border-radius:10px}.cfl .sumx .kv{padding:4px 0;display:flex;justify-content:space-between;gap:12px}.cfl .sumx .kv.final{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}</style>`;
+/* розшифровка витрат у Cash flow — по групах */
+function cfInfo(v){const [m,who]=v.split('|'), c=calc(m);
+  const E=c.exps.filter(e=>who==='all'?true:who==='vlad'?isVlad(e.payer):(e.payer==='Даниїл'||e.payer==='Сервіс'));
+  const G=[['ТОіР','Обслуговування і ремонт'],['ФА','Податки, банк, адмін'],['Розвиток','Капвкладення']];
+  const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`, grp=(t,v)=>`<div class="kv" style="margin-top:10px;border-bottom:2px solid var(--line)"><span style="color:var(--fg);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em">${t}</span><b>${f0(v)}</b></div>`, it=(t,v)=>`<div class="kv" style="padding-left:12px"><span>${t}</span><b style="font-weight:500">${f0(v)}</b></div>`;
+  let h='',tot=0;
+  if(who!=='dan'){h+=grp('Оренда',c.rent);h+=grp('Комуналка',c.water+c.elec);h+=it('Вода',c.water);h+=it('Світло',c.elec);tot+=c.rent+c.water+c.elec}
+  const known=new Set(G.map(g=>g[0]));for(const [cat,lbl] of G.concat([['__','Інше']])){const L=E.filter(e=>cat==='__'?!known.has(e.cat):e.cat===cat);if(!L.length)continue;
+    const by={};for(const e of L){const k=e.article||'—';(by[k]=by[k]||{a:0,n:0});by[k].a+=+e.amount||0;by[k].n++}
+    const s=L.reduce((a,e)=>a+(+e.amount||0),0);tot+=s;h+=grp(lbl,s);for(const [k,x] of Object.entries(by).sort((a,b)=>b[1].a-a[1].a))h+=it(esc(k)+(x.n>1?` <span class="note">· ${x.n}</span>`:''),x.a)}
+  h+=`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div>`;
+  if(who==='dan')h+=`<p class="note">Сервіс Анатолія рахується у витратах Даниїла.</p>`;
+  infoSheet('Витрати · '+(who==='vlad'?'Влад':who==='dan'?'Даниїл':'разом'),mLabel(m),h)}
 function viewMonth(m){
   const c=calc(m), closed=isClosed(m), ed=editable(m), t=monthTable(c);
   const margin=t.T.rv?t.op/t.T.rv*100:0, gw=(S.months[m]||{}).gwThru, gwL=gw&&gw<monthEnd(m)?` <span class="gwd">по ${dmy(gw).slice(0,5)}</span>`:'';
@@ -626,9 +639,9 @@ function viewMonth(m){
    const td=(v,cls='')=>`<td class="num ${cls}">${f0(v)}</td>`, rd=v=>Math.round(v);
    h+=`<section class="card cfl"><div class="shead"><h2>Cash flow</h2><span class="note">звірка: хто отримав, хто сплатив</span></div>
    <div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Баланс</th><th class="num">P&L ½</th><th class="num">Різниця</th></tr></thead><tbody>
-    <tr><td><b>Влад</b><div class="note">доходи — картка (банк) · ${c.bank+c.cash?Math.round(c.bank/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: оренда ${f0(c.rent)} · комуналка ${f0(c.water+c.elec)} · вкладка «Витрати» ${f0(vE)}</div></td>${td(c.bank)}${td(c.vladExp)}${td(vB)}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
-    <tr><td><b>Даниїл</b><div class="note">доходи — готівка · ${c.bank+c.cash?Math.round(c.cash/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: вкладка «Витрати» ${f0(dE)} (з сервісом)</div></td>${td(c.cash)}${td(c.danExp)}${td(dB)}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
-    <tr class="final"><td>Разом</td>${td(c.bank+c.cash)}${td(c.vladExp+c.danExp)}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>
+    <tr><td><b>Влад</b><div class="note">доходи — картка (банк) · ${c.bank+c.cash?Math.round(c.bank/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: оренда ${f0(c.rent)} · комуналка ${f0(c.water+c.elec)} · вкладка «Витрати» ${f0(vE)}</div></td>${td(c.bank)}<td class="num tap" data-act="cfInfo" data-id="${m}|vlad">${f0(c.vladExp)}</td>${td(vB)}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
+    <tr><td><b>Даниїл</b><div class="note">доходи — готівка · ${c.bank+c.cash?Math.round(c.cash/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: вкладка «Витрати» ${f0(dE)} (з сервісом)</div></td>${td(c.cash)}<td class="num tap" data-act="cfInfo" data-id="${m}|dan">${f0(c.danExp)}</td>${td(dB)}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
+    <tr class="final"><td>Разом</td>${td(c.bank+c.cash)}<td class="num tap" data-act="cfInfo" data-id="${m}|all">${f0(c.vladExp+c.danExp)}</td>${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>
    <p style="margin:8px 0 0">${rd(vB-half)>=0?`Влад → Даниїлу: <b>${f0(vB-half)}</b>`:`Даниїл → Владу: <b>${f0(half-vB)}</b>`} <span class="note">(щоб у кожного було по ${f0(half)})</span></p>
    ${Math.abs(c.bank+c.cash-t.T.rv)>1?`<p class="note neg">Доходи ${f0(c.bank+c.cash)} ≠ виручка у фінрезі ${f0(t.T.rv)}</p>`:''}
    ${Math.abs(diff)>1?`<p class="note ${Math.abs(diff-(-rd(c.uEst)))>1?'neg':''}">Баланс ${f0(vB+dB)} ≠ до розподілу ${f0(t.net)} на ${f0(diff)}${c.uEst>0.5?`: прогноз комуналки ${f0(c.uEst)} ще ніхто не сплатив`:''}${oE?` · витрати інших платників ${f0(oE)}`:''}.</p>`:`<p class="note">✓ Баланс = до розподілу у фінрезі. Витрати = вкладка «Витрати» + оренда + комуналка.</p>`}
@@ -3962,7 +3975,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({incPts,flowSplit,devToFin,devDebtInfo,balAtSet,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({incPts,flowSplit,devToFin,devDebtInfo,balAtSet,cfInfo,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
