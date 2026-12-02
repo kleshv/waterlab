@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261203m">
+<meta name="wl-build" content="20261203n">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261203m"></script>
+<script src="config.js?v=20261203n"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261203m"></script>
+<script src="shim.js?v=20261203n"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -3248,43 +3248,66 @@ function danOwedOp(){const s0=settleState(), openMs=monthsList().filter(m=>m>=s0
   const DSP=Object.values(S.svc).filter(j=>j.type==='pay'&&j.src==='dan'&&oSet.has((j.date||'').slice(0,7)));
   const danExp=Object.values(S.exp).filter(e=>oSet.has(e.month)&&e.payer==='Даниїл'&&!e.ana1).reduce((a,e)=>a+(+e.amount||0),0)+DSP.reduce((a,j)=>a+(+j.amount||0),0);
   return b>0.5?b+danExp:danExp-(b<0?-b:0)}
-/* баланс місяця: гроші, що належать місяцю M, проти того, що з них треба виплатити */
-function viewBalMonth(M){if(!S.months[M])return '';const M1=addDays(monthEnd(M),1).slice(0,7), sts=bankSts(), lastTo=sts.length?sts[sts.length-1].to:'';
-  const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`, sg=v=>(v<0?'−':'')+f0(Math.abs(v));
-  const bank=lastTo?bankBalBefore(addDays(lastTo,1)):null;
-  const IT=incTrips().filter(t=>incMonth(t.date)===M), inc=IT.reduce((a,t)=>a+(t.ft??t.jt??0),0);
-  const gc=(S.meta||{}).gwcash||{}, mach=+gc.total||0;
+/* баланс на дату D (кінець дня): гроші компанії проти того, що з них треба виплатити.
+   Рахунок — з виписки на D; готівка в автоматах відмотується від знімка Gwaters назад (+ інкасації після D − готівкові продажі після D). */
+let balAt='';
+function balAtSet(v){if(v==='end')balAt='';else{const x=$('#balAtD');if(x&&x.value)balAt=x.value}render()}
+function cashSalesAfter(D,T,Tpart){/* готівкові продажі з дня після D до T (T — дата знімка; частковий день з sales.part) */
+  let s=0;for(const g of Object.values(S.sales||{})){for(const [dd,v] of Object.entries(g.d||{})){const d=g.month+'-'+dd;if(d>D&&d<T)s+=+(v&&v[2])||0}
+    if(g.part&&g.month+'-'+g.part.d===T&&T>D)s+=+(g.part.v&&g.part.v[2])||0}return s}
+function incByDay(){/* інкасації по днях (з журналу Gwaters, з розбивкою по точках, якщо є) */const R=[];
+  for(const j of Object.values(S.gwinc||{})){if(j.pts){for(const [pid,x] of Object.entries(j.pts)){const t=String(x.t||'');const m=t.match(/^(\d\d)\.(\d\d)/);const d=m?j.date.slice(0,4)+'-'+m[2]+'-'+m[1]:j.date;R.push({d,a:(+x.b||0)+(+x.c||0),trip:j.date})}}else R.push({d:j.date,a:(+j.bills||0)+(+j.coins||0),trip:j.date})}return R}
+function viewBalMonth(M){
+  const today=todayISO(), dDef=monthEnd(M)<today?monthEnd(M):today, D=balAt&&balAt.slice(0,7)===M?balAt:dDef, DM=D.slice(0,7), D1=addDays(D,1);
+  const sts=bankSts(), lastTo=sts.length?sts[sts.length-1].to:'';
+  const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`, sg=v=>(v<0?'−':'')+f0(Math.abs(v)), dm=d=>dmy(d).slice(0,5), ML=m=>MN[+m.slice(5)-1].toLowerCase();
+  /* гроші */
+  const bankOk=lastTo&&lastTo>=D, bank=bankOk?bankBalBefore(D1):null;
+  let tr=0,trEst=false;{const ops=bankOps().filter(o=>isAcq(o)&&o.date>D&&o.date<=addDays(D,4)&&addDays(o.date,-1)<=D);tr=ops.reduce((a,o)=>a+(+o.amt||0),0);
+    if(!(lastTo>D)){const v=(salesByDay(DM)[D]||{}).card||0;tr=v*0.987;trEst=true}}
+  const G=(S.meta||{}).gwcash||{}, T=(G.at||'').slice(0,10), INC=incByDay();
+  let mach=null;if(T){mach=+G.total||0;if(D<T){mach+=INC.filter(x=>x.d>D&&x.d<=T).reduce((a,x)=>a+x.a,0);mach-=cashSalesAfter(D,T)}}
+  const held=INC.filter(x=>x.d<=D&&!isClosed(incMonth(x.trip))).reduce((a,x)=>a+x.a,0), heldM=[...new Set(INC.filter(x=>x.d<=D&&!isClosed(incMonth(x.trip))).map(x=>incMonth(x.trip)))];
   const DP=pointsList().filter(p=>+p.dep>0&&p.depSt!=='returned'), dep=DP.reduce((a,p)=>a+(+p.dep||0),0);
-  const assets=(bank||0)+inc+mach+dep;
-  const md1=S.months[M1]||{}, inc1=(+md1.bank||0)+(+md1.cash||0);
-  const E1=Object.values(S.exp).filter(e=>e.month===M1&&expSrc(e)==='bank'&&(!lastTo||(e.date||lastTo)<=lastTo||e.auto==='bank13')), exp1=E1.reduce((a,e)=>a+(+e.amount||0),0);
-  const free=assets-inc1+exp1;
-  const c=calc(M), t=monthTable(c), half=t.net/2;
-  const PV=Object.values(S.mov).filter(x=>x.kind==='profit'&&x.for===M).sort((a,b)=>(a.date||'').localeCompare(b.date||'')), pv=PV.reduce((a,x)=>a+(+x.amount||0),0);
-  const dOp=danOwedOp(), dDev=danDevOwed(), dan=Math.max(0,dOp)+Math.max(0,dDev);
-  let rentU=0,utilU=0;for(const p of pointsList()){if(!S.pm[M+'_'+p.id])continue;const x=payRow(M,p.id);rentU+=Math.max(0,x.rentDue-(x.rentPaid||0));utilU+=Math.max(0,x.utilDue-(x.utilPaid||0))}
-  const svc=Math.max(0,svcCo().tot);
-  const obl=(half-pv)+half+dan+rentU+utilU+svc, delta=Math.round(free-obl);
-  return `<section class="card"><div class="shead"><h2>Баланс · ${mLabel(M)}</h2></div>
-   <div class="glabel">Гроші зараз</div>
-   ${kv('Рахунок ФОП'+(lastTo?` <span class="note">за випискою на ${dmy(lastTo).slice(0,5)}</span>`:''),bank!=null?f0(bank):'—')}
-   ${kv('Інкасовано за '+MN[+M.slice(5)-1]+(IT.length?` <span class="note">${IT.map(t=>dmy(t.date).slice(0,5)).join(', ')}</span>`:''),f0(inc))}
-   ${kv('Готівка в автоматах'+(gc.at?` <span class="note">Gwaters ${dmy(gc.at.slice(0,10)).slice(0,5)} ${gc.at.slice(11,16)}</span>`:''),f0(mach))}
-   ${dep?kv('Страхові депозити оренди <span class="note">'+DP.map(p=>esc(p.name.split(' (')[0])).join(', ')+'</span>',f0(dep)):''}
+  const assets=(bank||0)+tr+(mach||0)+held+dep;
+  /* зобов'язання на D */
+  const Ms=monthsList().filter(m=>m>=balStart()&&m<=DM&&!isClosed(m)).sort();
+  let vl=0,dn=0,vpL=[],rentU=0,utilU=0;
+  for(const m of Ms){const c=calc(m), t=monthTable(c), h=t.net/2;const PV=Object.values(S.mov).filter(x=>x.kind==='profit'&&x.for===m&&(x.date||'')<=D);const pv=PV.reduce((a,x)=>a+(+x.amount||0),0);
+    vl+=h-pv;dn+=h;vpL.push(ML(m)+' ½ '+f0(h)+(pv?' − виплачено '+f0(pv):''));
+    for(const p of pointsList()){if(!S.pm[m+'_'+p.id])continue;const py=Object.values(S.pay).find(x=>x.month===m&&x.point===p.id)||{};
+      const rd=m===DM&&monthEnd(m)>D?(c.rows.find(r=>r.point===p.id)||{}).rent||0:(py.rentDue!=null?+py.rentDue:+S.pm[m+'_'+p.id].rent||0);
+      const rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);
+      const r0=c.rows.find(r=>r.point===p.id)||{}, ud=(+r0.water||0)+(+r0.elec||0)+(r0.wEst||0)+(r0.eEst||0);
+      const up=(+py.utilPaid&&(py.utilDate||monthEnd(m))<=D?+py.utilPaid:0)+(+py.utilPaidW&&(py.utilDateW||monthEnd(m))<=D?+py.utilPaidW:0)+utilX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);
+      if(!(S.util[m+'_'+p.id]||{}).noCharge)utilU+=Math.max(0,ud-up)}}
+  /* Даниїлу: його витрати по D мінус отримані перекази (як у «Взаєморозрахунках», але на дату) */
+  let danO=0;{const s0=settleState(), oSet=new Set(monthsList().filter(m=>m>=s0.start&&!isClosed(m)));let b=s0.opening;for(const it of s0.items){if(it.kind==='m'&&it.closed)b+=it.amount;else if(it.kind==='p'&&it.date<=D)b+=it.amount}
+    const de=Object.values(S.exp).filter(e=>oSet.has(e.month)&&e.payer==='Даниїл'&&!e.ana1&&(e.date||monthEnd(e.month))<=D).reduce((a,e)=>a+(+e.amount||0),0)+Object.values(S.svc).filter(j=>j.type==='pay'&&j.src==='dan'&&oSet.has((j.date||'').slice(0,7))&&(j.date||'')<=D).reduce((a,j)=>a+(+j.amount||0),0);
+    danO=b>0.5?b+de:de-(b<0?-b:0)}
+  const dDev=danDevOwed();
+  let svc=0;{const st=svcStart();for(const j of jobsAll()){const d=j.date||'';if(d>D)continue;if(d<st){if(j.type==='work')svc+=+j.amount||0;else if(j.type==='pay')svc-=+j.amount||0}else if(j.type==='work')svc+=(+j.amount||0)+(filtNew(j)?+j.filt:0)}
+    for(const q of Object.values(S.settle||{}))if(q.for==='svc'&&(q.date||'')<=D)svc+=(q.from==='Даниїл'?1:-1)*(+q.amount||0)}
+  const obl=vl+dn+Math.max(0,danO)+Math.max(0,dDev)+rentU+utilU+Math.max(0,svc), delta=Math.round(assets-obl);
+  const isEnd=D===monthEnd(M);
+  return `<section class="card"><div class="shead"><h2>Баланс на ${dmy(D)}</h2><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="balAtD" value="${D}" style="max-width:150px"><button class="btn sm" type="button" data-act="balAtSet" data-id="pick">Показати</button>${!isEnd&&monthEnd(M)<today?`<button class="btn sm" type="button" data-act="balAtSet" data-id="end">кінець ${ML(M)}</button>`:''}</span></div>
+   <div class="glabel">Гроші</div>
+   ${kv('Рахунок ФОП',bank!=null?f0(bank):'<span class="note">виписка лише до '+(lastTo?dm(lastTo):'—')+'</span>')}
+   ${tr>0.5?kv('Оплати карткою в дорозі <span class="note">продажі по '+dm(D)+', банк зарахує '+dm(D1)+(trEst?' · оцінка':'')+'</span>',f0(tr)):''}
+   ${kv('Готівка в автоматах <span class="note">'+(T?(D<T?'відмотано від Gwaters '+dm(T)+' '+G.at.slice(11,16):'Gwaters '+dm(T)+' '+G.at.slice(11,16)):'немає даних')+'</span>',mach!=null?f0(mach):'—')}
+   ${held>0.5?kv('Інкасовано, ще не розподілено <span class="note">за '+heldM.map(ML).join(', ')+'</span>',f0(held)):''}
+   ${dep?kv('Страхові депозити оренди',f0(dep)):''}
    ${kv('Разом',f0(assets),'final')}
-   ${inc1?kv('− Дохід '+MN[+M1.slice(5)-1]+(md1.gwThru?' по '+dmy(md1.gwThru).slice(0,5):'')+' <span class="note">картка '+f0(+md1.bank||0)+' · готівка '+f0(+md1.cash||0)+'</span>',sg(-inc1)):''}
-   ${exp1?kv('+ Витрати '+MN[+M1.slice(5)-1]+', вже списані з рахунку <span class="note">'+E1.map(e=>esc(e.article)+' '+f0(e.amount)).join(' · ')+'</span>',f0(exp1)):''}
-   ${kv('Вільно за '+MN[+M.slice(5)-1],'<b>'+f0(free)+'</b>','final')}
-   <div class="glabel" style="margin-top:10px">Треба виплатити з цих грошей</div>
-   ${kv('Прибуток Влад <span class="note">½ від '+f0(t.net)+(pv?' − виплачено '+f0(pv)+' ('+PV.map(x=>dmy(x.date).slice(0,5)+' '+f0(x.amount)).join(', ')+')':'')+'</span>',f0(half-pv))}
-   ${kv('Прибуток Даниїл <span class="note">½ від '+f0(t.net)+'</span>',f0(half))}
-   ${dan>0.5?kv('Винні Даниїлу <span class="note">його витрати'+(dDev>0.5?' · розвиток '+f0(dDev):'')+'</span>',f0(dan)):''}
-   ${rentU>0.5?kv('Неоплачена оренда за '+MN[+M.slice(5)-1],f0(rentU)):''}
-   ${utilU>0.5?kv('Неоплачена комуналка за '+MN[+M.slice(5)-1],f0(utilU)):''}
+   <div class="glabel" style="margin-top:10px">Треба виплатити</div>
+   ${kv('Прибуток Влад <span class="note">'+vpL.join(' · ')+'</span>',f0(vl))}
+   ${kv('Прибуток Даниїл <span class="note">½ за '+Ms.map(ML).join(', ')+'</span>',f0(dn))}
+   ${danO>0.5?kv('Винні Даниїлу <span class="note">його витрати мінус отримані перекази</span>',f0(danO)):''}
+   ${dDev>0.5?kv('Винні Даниїлу за розвиток',f0(dDev)):''}
+   ${rentU>0.5?kv('Неоплачена оренда',f0(rentU)):''}
+   ${utilU>0.5?kv('Неоплачена комуналка',f0(utilU)):''}
    ${svc>0.5?kv('Сервіс — винні Анатолію',f0(svc)):''}
    ${kv('Разом',f0(obl),'final')}
-   <div class="kv final ${Math.abs(delta)>100?(delta<0?'neg':'pos'):''}"><span>Дельта ${delta<0?'<span class="note">— грошей менше, ніж треба виплатити</span>':delta>0?'<span class="note">— залишок понад виплати</span>':''}</span><b>${sg(delta)}</b></div>
-   <p class="note" style="margin:6px 0 0">Готівкові продажі ${MN[+M1.slice(5)-1].toLowerCase()} після ${md1.gwThru?dmy(md1.gwThru).slice(0,5):'останніх даних'} уже лежать у автоматах та інкасації, але ще не віднято як дохід ${MN[+M1.slice(5)-1].toLowerCase()} — це трохи завищує «Вільно».</p></section>`}
+   <div class="kv final ${Math.abs(delta)>100?(delta<0?'neg':'pos'):''}"><span>Дельта${delta<-100?' <span class="note">— грошей менше, ніж треба виплатити</span>':delta>100?' <span class="note">— залишок понад виплати</span>':''}</span><b>${sg(delta)}</b></div></section>`}
 /* виписка під місяць: усі операції з 1-го числа місяця до кінця завантаженої виписки (наступний місяць теж — там бувають оплати за цей) */
 let bsOpen=false;document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='bsDet')bsOpen=e.target.open},true);
 function viewBalStmt(M){const sts=bankSts(), lastTo=sts.length?sts[sts.length-1].to:'';
@@ -3816,7 +3839,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({incPts,flowSplit,devToFin,devDebtInfo,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({incPts,flowSplit,devToFin,devDebtInfo,balAtSet,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
