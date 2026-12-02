@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261202s">
+<meta name="wl-build" content="20261202t">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261202s"></script>
+<script src="config.js?v=20261202t"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261202s"></script>
+<script src="shim.js?v=20261202t"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -465,7 +465,7 @@ function render(){
   if(tab==='reports'){h+=`<div class="seg2 rep" role="tablist">${[['fin','Фінрез по точках'],['trend','Динаміка'],['price','Ціни'],['bal','Баланс']].filter(([k])=>!(isDan()&&k==='bal')).map(([k,l])=>`<button type="button" class="${repSub===k?'on':''}" data-act="setRep" data-id="${k}">${l}</button>`).join('')}</div>`;
     if(repSub==='fin') h+=cur?viewMonth(cur):noMonth; if(repSub==='trend') h+=viewTrend(); if(repSub==='price') h+=viewPrices(); if(repSub==='bal') h+=viewBal();}
   if(tab==='exp'){h+=`<div class="seg2 rep" role="tablist">${[['list','Витрати'],['settle','Взаєморозрахунки']].map(([k,l])=>`<button type="button" class="${expSub===k?'on':''}" data-act="setExpSub" data-id="${k}">${l}</button>`).join('')}</div>`;h+=expSub==='settle'?viewSettle():(cur?viewExp(cur):'');}
-  if(tab==='util'){if(tech||mrView){h+=(tech?'':'<p style="margin:0 0 8px"><button type="button" class="btn sm" data-act="mrBack">← Комуналка</button></p>')+viewMeters(true);setTimeout(mrHydrate,0)}
+  if(tab==='util'){if(tech||mrView){h+=(tech?'':'<p style="margin:0 0 8px"><button type="button" class="btn sm" data-act="mrBack">← Комуналка</button></p>')+(mrqN?`<p class="note" style="margin:0 0 8px;color:var(--bad)">На цьому телефоні чекають відправки показників: ${mrqN}. Відправляться самі, коли буде інтернет — не закривайте сайт надовго.</p>`:'')+viewMeters(true);setTimeout(mrHydrate,0)}
     else{const T=mrT||mrDefault(), pts=mrPts(T), dn=pts.filter(p=>{const r=S.mread[T+'_'+p.id];return r&&r.w!=null&&r.e!=null}).length, nw=Object.values(S.mread).filter(r=>r.month===T&&r.st==='new').length;
       h+=`<button type="button" class="mrbtn" data-act="mrGo"><span class="mrico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2.2h5.8L16.5 6h2A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.8"/><circle cx="17.6" cy="9" r=".6" fill="currentColor"/></svg></span><span class="mrtx"><b>Показники лічильників</b><span>Фото і цифри на ${d1(T)} · здано ${dn} з ${pts.length}${nw&&mrMgr()?' · нових '+nw:''}</span></span><span class="mrar">›</span></button>`+(cur?viewUtil(cur):'')}}
   if(tab==='rent') h+=cur?viewRent(cur):'';
@@ -1560,7 +1560,7 @@ async function mrCrop(f,L){try{const bm=await createImageBitmap(f), W=bm.width, 
     if(hi-lo>15){const q=255/(hi-lo);for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,(d[i+j]-lo)*q));g.putImageData(im,0,0)}}catch(_){}
   return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',0.92))}catch(_){return null}}
 /* копія фото, повернута на 90° за годинниковою — для лічильників на DIN-рейці з боковим табло (ORNO, Virone) */
-async function mrRot(b){try{const bm=await createImageBitmap(b);const k=Math.min(1,1600/Math.max(bm.width,bm.height)),w=Math.round(bm.width*k),h=Math.round(bm.height*k);const c=document.createElement('canvas');c.width=h;c.height=w;const g=c.getContext('2d');g.translate(h/2,w/2);g.rotate(Math.PI/2);g.drawImage(bm,-w/2,-h/2,w,h);return c.toDataURL('image/jpeg',0.88).split(',')[1]}catch(_){return null}}
+async function mrRot(b,dir=1){try{const bm=await createImageBitmap(b);const k=Math.min(1,1600/Math.max(bm.width,bm.height)),w=Math.round(bm.width*k),h=Math.round(bm.height*k);const c=document.createElement('canvas');c.width=h;c.height=w;const g=c.getContext('2d');g.translate(h/2,w/2);g.rotate(dir*Math.PI/2);g.drawImage(bm,-w/2,-h/2,w,h);return c.toDataURL('image/jpeg',0.85).split(',')[1]}catch(_){return null}}
 async function mrShrink(f){try{const bm=await createImageBitmap(f);const k=Math.min(1,2200/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const g=c.getContext('2d');g.drawImage(bm,0,0,c.width,c.height);
   /* темне фото: розтягуємо яскравість (авто-рівні по 1–99%) */
   try{const im=g.getImageData(0,0,c.width,c.height),d=im.data,H=new Uint32Array(256);for(let i=0;i<d.length;i+=16)H[(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0]++;let n=0;for(const v of H)n+=v;let lo=0,hi=255,acc=0;for(let i=0;i<256;i++){acc+=H[i];if(acc>n*0.01){lo=i;break}}acc=0;for(let i=255;i>=0;i--){acc+=H[i];if(acc>n*0.01){hi=i;break}}
@@ -1603,10 +1603,14 @@ function mrEdit(pid){const T=mrT||mrDefault(), p=S.points[pid]||{}, r=S.mread[T+
         if(!fd[k+'Chg']&&u!=null&&pu!=null&&pu>0&&u>Math.max(pu*3,pu+(k==='w'?10:300))&&!mrWarn[key]){mrWarn[key]=1;return `${nm}: розхід ${nf1.format(Math.round(u*100)/100)} — утричі більше, ніж минулого місяця (${nf1.format(pu)}). Якщо цифра правильна, натисніть «Зберегти» ще раз.`}}
       const sb=$('#saveBtn');const up=async(f,k)=>{if(sb)sb.textContent='Завантажую фото…';const b=await mrShrink(f);return await window.wlStore.up(T+'/'+pid+'/'+k+'_'+Date.now().toString(36)+'.jpg',b)};
       let wPh=r.wPh||null,ePh=r.ePh||null;
-      try{if(fd.wUp)wPh=fd.wUp;else if(fW)wPh=await up(fW,'w');if(fd.eUp)ePh=fd.eUp;else if(fE)ePh=await up(fE,'e')}catch(e){return 'Фото не завантажилось: '+(e.message||e)+'. Спробуйте ще раз.'}
       const w2=v.w??(r.w??null), e2=v.e??(r.e??null), same=w2===r.w&&e2===r.e&&!fW&&!fE&&r.date===fd.date;
       const r0={...r};delete r0.chg;const doc={...r0,month:T,point:pid,date:fd.date,w:w2,e:e2,wPh,ePh,wChg:!!fd.wChg,eChg:!!fd.eChg,note:fd.note||'',by:window.WL_NAME||me||'',at:new Date().toISOString().slice(0,16),st:same&&r.st&&mrChg(r,'w')===!!fd.wChg&&mrChg(r,'e')===!!fd.eChg?r.st:'new'};if(!same)delete doc.conf;
-      if(!await w(()=>db.doc('mread/'+T+'_'+pid).set(doc)))return 'Не збереглося.';
+      /* немає інтернету — зберігаємо на телефоні разом з фото, відправимо, щойно з'явиться зв'язок */
+      const toQueue=async()=>{const it={id:T+'_'+pid,doc,ts:Date.now()};if(fd.wUp)it.doc.wPh=fd.wUp;else if(fW)it.wB=await mrShrink(fW);if(fd.eUp)it.doc.ePh=fd.eUp;else if(fE)it.eB=await mrShrink(fE);
+        await mrqPut(it);toast('Немає інтернету — показники збережено на телефоні. Відправлю сам, щойно з’явиться зв’язок. Не видаляйте сайт з телефону.');mrqTick()};
+      if(navigator.onLine===false){try{await toQueue();return}catch(e){return 'Не вдалося зберегти на телефоні: '+(e.message||e)}}
+      try{if(fd.wUp)doc.wPh=fd.wUp;else if(fW)doc.wPh=await up(fW,'w');if(fd.eUp)doc.ePh=fd.eUp;else if(fE)doc.ePh=await up(fE,'e')}catch(e){try{await toQueue();return}catch(_){return 'Фото не завантажилось: '+(e.message||e)+'. Спробуйте ще раз.'}}
+      if(!await w(()=>db.doc('mread/'+T+'_'+pid).set(doc))){try{await toQueue();return}catch(_){return 'Не збереглося.'}}
       const allPh=['w','e'].every(k=>doc[k]==null||doc[k+'Ph']);
       if(mrMgr()&&doc.st==='new'&&!allPh){toast('Збережено. Без фото в «Комуналку» не перенесено — перенесіть кнопкою, коли звірите');return}
       if(mrMgr()&&doc.st==='new'){const res=await mrApplyOne(T+'_'+pid,doc);toast(res==='ok'?'Збережено і перенесено в «Комуналку»':res==='conf'?'Збережено · є розбіжність з «Комуналкою»':'Показники збережено')}
@@ -1703,13 +1707,26 @@ async function mrSend(pid){const T=mrT||mrDefault(), p=S.points[pid]||{}, r=S.mr
   $('#mrMail').onclick=async()=>{const t=$('#mrTo').value, e=(t.match(/[^\s,;]+@[^\s,;]+/)||[])[0]||em;
     location.href='mailto:'+encodeURIComponent(e)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent('Показники лічильників — у вкладенні (PDF).');await mark('email')}}
 /* розпізнавання показника з фото (Edge Function meter-ocr → Claude): фото завантажується одразу, цифра підставляється в поле */
+/* черга показників без інтернету (IndexedDB на телефоні) */
+function mrqDb(){return new Promise((ok,no)=>{const r=indexedDB.open('wl-mread',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function mrqOp(mode,fn){const d=await mrqDb();return new Promise((ok,no)=>{const t=d.transaction('q',mode),st=t.objectStore('q');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const mrqPut=it=>mrqOp('readwrite',st=>st.put(it)), mrqAll=()=>mrqOp('readonly',st=>st.getAll()), mrqDel=id=>mrqOp('readwrite',st=>st.delete(id));
+var mrqBusy=false,mrqTimer=null,mrqN=0;
+async function mrqFlush(){if(mrqBusy||navigator.onLine===false||!window.wlStore)return;mrqBusy=true;let sent=0;
+  try{const L=await mrqAll();mrqN=L.length;for(const it of L){try{const d=it.doc,[T,pid]=[d.month,d.point];
+      for(const k of ['w','e'])if(it[k+'B']){d[k+'Ph']=await window.wlStore.up(T+'/'+pid+'/'+k+'_'+Date.now().toString(36)+'.jpg',it[k+'B']);delete it[k+'B'];await mrqPut(it)}
+      if(await w(()=>db.doc('mread/'+it.id).set(d))){await mrqDel(it.id);sent++;mrqN--}}catch(_){break}}}catch(_){}
+  mrqBusy=false;if(sent){toast('Відправлено показники, збережені без інтернету: '+sent);render()}}
+function mrqTick(){mrqAll().then(L=>{mrqN=L.length;if(L.length){mrqFlush();clearTimeout(mrqTimer);mrqTimer=setTimeout(mrqTick,30000)}}).catch(()=>{})}
+window.addEventListener('online',()=>mrqTick());document.addEventListener('visibilitychange',()=>{if(!document.hidden)mrqTick()});setTimeout(mrqTick,5000);
 async function mrOcrRun(pid,T,k,f,fi){const nt=$('#mrOcr_'+k), upI=$('#mrUp_'+k);if(!nt)return;nt.textContent='Завантажую фото й розпізнаю…';nt.style.color='';
   try{const b=await mrShrink(f), path=await window.wlStore.up(T+'/'+pid+'/'+k+'_'+Date.now().toString(36)+'.jpg',b);if(upI)upI.value=path;
     if(!window.wlStore.ocr){nt.textContent='';return}
     const es=mrEst(pid,T,k,($('#f_date')||{}).value||todayISO()), pv=mrPrev(pid,T,k);
     let rp=path, cropped=false;nt.textContent='Розпізнаю цифри…';
-    const img2=k==='e'?await mrRot(b):null;
-    const res=await window.wlStore.ocr({path:rp,kind:k,prev:pv,cropped,img2});
+    /* лічильники в автоматах стоять вертикально — шлемо ще дві копії, повернуті вправо і вліво */
+    const img2=await mrRot(b,1), img3=await mrRot(b,-1);
+    const res=await window.wlStore.ocr({path:rp,kind:k,prev:pv,cropped,img2,img3});
     if(cropped&&role==='owner'&&window.wlStore.del)window.wlStore.del([rp]).catch(()=>{});
     if(!res||res.error){nt.textContent=res&&res.error==='no_key'?'Розпізнавання ще не підключене — впишіть цифру з фото.':'Не вдалося розпізнати'+(res&&res.error?' ('+res.error+(res.status?' '+res.status:'')+')':'')+' — впишіть цифру з фото.';return}
     if(res.value==null){nt.textContent='Цифри на фото не читаються — впишіть вручну'+(res.note?' ('+res.note+')':'')+'.';return}
@@ -1717,7 +1734,7 @@ async function mrOcrRun(pid,T,k,f,fi){const nt=$('#mrOcr_'+k), upI=$('#mrUp_'+k)
     if((res.confidence||0)<0.6){nt.innerHTML='<span class="neg">Не вдалося впевнено прочитати</span>'+(res.note?' ('+esc(res.note)+')':'')+'. Сфотографуйте ближче й рівно, щоб табло займало більшу частину кадру, або впишіть цифру з фото.';return}
     if(fi&&(!fi.value||fi.dataset.auto)){fi.value=String(v).replace('.',',');fi.dataset.auto='1';fi.addEventListener('input',()=>{delete fi.dataset.auto},{once:true})}
     nt.innerHTML='Розпізнано: <b>'+mrNum(v)+'</b>'+(res.note?' <span class="note">('+esc(res.note)+')</span>':'')+(res.confidence?' · впевненість '+Math.round(res.confidence*100)+'%':'')+(bad?' · <span class="neg">менше за минулий ('+mrNum(pv)+') — можливо, помилка в минулому показнику, перевірте</span>':far?' · <span class="neg">далеко від очікуваного — перевірте</span>':' ✓')+'. Звірте з фото.';
-  }catch(e){nt.textContent='Фото не завантажилось: '+(e.message||e)}}
+  }catch(e){nt.textContent=navigator.onLine===false?'Немає інтернету — розпізнати не вийде. Впишіть цифру з фото і збережіть: фото відправиться, коли з’явиться інтернет.':'Фото не завантажилось: '+(e.message||e)+'. Можна вписати цифру й зберегти — фото відправиться пізніше.'}}
 /* видалення показників точки: запис, фото і те, що з нього перенесено в «Комуналку» */
 async function mrDelete(T,pid){const id=T+'_'+pid, r=S.mread[id];if(!r)return true;
   if(r.st==='ok'&&mrMgr()){const P=mPrev(T), uid=P+'_'+pid, u=S.util[uid];
