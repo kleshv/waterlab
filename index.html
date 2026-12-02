@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261204j">
+<meta name="wl-build" content="20261204k">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261204j"></script>
+<script src="config.js?v=20261204k"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261204j"></script>
+<script src="shim.js?v=20261204k"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -553,7 +553,7 @@ function viewMonth(m){
     <span class="pill ${closed?'closed':'open'}">${closed?'закритий':'відкритий'}</span>
     ${role==='owner'&&window.WL_NAME==='Влад'?`<button class="btn sm" data-act="toggleClose" type="button">${closed?'Відкрити для змін':'Закрити місяць'}</button>`:''}</div>
   <div class="tiles">
-    ${(()=>{const inn=`<div class="l">Виручка${gwL}</div><div class="v">${f0(t.T.rv)}</div><div class="s">${f0(t.T.L)} л · ${nf2.format(t.T.L?t.T.rv/t.T.L:0)} грн/л</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}</div>`;return ed?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
+    ${(()=>{const inn=`<div class="l">Виручка${gwL}</div><div class="v">${f0(t.T.rv)}</div><div class="s">${f0(t.T.L)} л · ${nf2.format(t.T.L?t.T.rv/t.T.L:0)} грн/л</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}${c.bank+c.cash?` · картка <b>${Math.round(c.bank/(c.bank+c.cash)*100)}%</b>`:''}</div>`;return ed?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
     <div class="tile"><div class="l">Операційні витрати</div><div class="v">${f0(t.opex)}</div><div class="s">${nf2.format(t.T.L?t.opex/t.T.L:0)} грн/л</div></div>
     <div class="tile main"><div class="l">Операційний прибуток</div><div class="v ${sgn(t.op)}">${f0(t.op)}</div><div class="s">маржа ${margin.toFixed(1).replace('.',',')}%</div></div>
     <div class="tile"><div class="l">До розподілу</div><div class="v ${sgn(t.net)}">${f0(t.net)}</div><div class="s">по ${f0(t.net/2)} кожному · після капвкладень ${f0(t.capex)}</div></div>
@@ -579,6 +579,15 @@ function viewMonth(m){
   </tfoot></table></div>${t.uEst>0.5?`<p class="note tap" data-act="utilEstInfo" data-id="${m}" style="margin:6px 0 0">≈ — у воді й світлі є прогноз комуналки <b>${f0(t.uEst)} грн</b> по точках без показників ▸</p>`:''}
 </section>`;
 
+  /* показники по точках — окрема таблиця, щоб не перевантажувати фінрез */
+  {const save=trPts, cM={m,...c}, P=[];let TT={L:0,R:0,opex:0,op:0,k:0,cs:0,ml:0,gl:0};
+   for(const o of t.rows){trPts=new Set([o.point]);const x=trX(cM), kc=trCard(m), mn=trMin(m);P.push({o,x,kc,mn});TT.L+=x.L;TT.R+=x.R;TT.opex+=x.opex;TT.op+=x.op;TT.k+=kc.k;TT.cs+=kc.c;TT.ml+=mn.m;TT.gl+=mn.l}
+   trPts=save;const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—', p2=(a,b)=>b?nf2.format(a/b):'—';
+   const mnDays=new Set();for(const g of Object.values(S.gwday||{}))if(g.month===m)for(const k of Object.keys(g.d||{}))mnDays.add(k);
+   const row=(nm,L,R,opex,op,k,cs,ml,gl,cls='')=>`<tr class="${cls}"><td>${nm}</td><td class="num">${p2(R,L)}</td><td class="num">${gl?pc(ml,gl):'—'}</td><td class="num">${pc(k,k+cs)}</td><td class="num">${pc(cs,k+cs)}</td><td class="num">${p2(opex,L)}</td><td class="num rs ${op<0?'neg':''}">${pc(op,R)}</td></tr>`;
+   h+=`<section class="card frz"><div class="shead"><h2>Показники по точках</h2></div><div class="tbl"><table class="pl"><thead><tr><th>Точка</th><th class="num">Ціна, ₴/л</th><th class="num">Мінерал.</th><th class="num">Картка</th><th class="num">Готівка</th><th class="num">Собів., ₴/л</th><th class="num rs">Прибуток</th></tr></thead><tbody>
+   ${P.map(({o,x,kc,mn})=>row(esc((S.points[o.point]||{}).name||o.point),x.L,x.R,x.opex,x.op,kc.k,kc.c,mn.m,mn.l)).join('')}</tbody><tfoot>${row('Разом',TT.L,TT.R,TT.opex,TT.op,TT.k,TT.cs,TT.ml,TT.gl,'key')}</tfoot></table></div>
+   <p class="note" style="margin:6px 0 0">Собівартість і прибуток — з часткою загальних витрат мережі (без капвкладень); прибуток — % від виручки. Мінералізована — частка літрів${mnDays.size?` за ${mnDays.size} дн з даними Gwaters`:''}.</p></section>`}
   /* CASH FLOW — як в Excel: хто скільки отримав, хто скільки сплатив, і що кожному належить */
   {const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE=c.exps.filter(e=>e.payer==='Даниїл'||e.payer==='Сервіс').reduce((a,e)=>a+(+e.amount||0),0);
    const oE=c.exps.filter(e=>!isVlad(e.payer)&&e.payer!=='Даниїл'&&e.payer!=='Сервіс').reduce((a,e)=>a+(+e.amount||0),0);
@@ -586,8 +595,8 @@ function viewMonth(m){
    const td=(v,cls='')=>`<td class="num ${cls}">${f0(v)}</td>`, rd=v=>Math.round(v);
    h+=`<section class="card cfl"><div class="shead"><h2>Cash flow</h2><span class="note">звірка: хто отримав, хто сплатив</span></div>
    <div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Баланс</th><th class="num">P&L ½</th><th class="num">Різниця</th></tr></thead><tbody>
-    <tr><td><b>Влад</b><div class="note">доходи — картка (банк)</div><div class="note">витрати: оренда ${f0(c.rent)} · комуналка ${f0(c.water+c.elec)} · вкладка «Витрати» ${f0(vE)}</div></td>${td(c.bank)}${td(c.vladExp)}${td(vB)}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
-    <tr><td><b>Даниїл</b><div class="note">доходи — готівка</div><div class="note">витрати: вкладка «Витрати» ${f0(dE)} (з сервісом)</div></td>${td(c.cash)}${td(c.danExp)}${td(dB)}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
+    <tr><td><b>Влад</b><div class="note">доходи — картка (банк) · ${c.bank+c.cash?Math.round(c.bank/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: оренда ${f0(c.rent)} · комуналка ${f0(c.water+c.elec)} · вкладка «Витрати» ${f0(vE)}</div></td>${td(c.bank)}${td(c.vladExp)}${td(vB)}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
+    <tr><td><b>Даниїл</b><div class="note">доходи — готівка · ${c.bank+c.cash?Math.round(c.cash/(c.bank+c.cash)*100):0}%</div><div class="note">витрати: вкладка «Витрати» ${f0(dE)} (з сервісом)</div></td>${td(c.cash)}${td(c.danExp)}${td(dB)}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
     <tr class="final"><td>Разом</td>${td(c.bank+c.cash)}${td(c.vladExp+c.danExp)}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>
    <p style="margin:8px 0 0">${rd(vB-half)>=0?`Влад → Даниїлу: <b>${f0(vB-half)}</b>`:`Даниїл → Владу: <b>${f0(half-vB)}</b>`} <span class="note">(щоб у кожного було по ${f0(half)})</span></p>
    ${Math.abs(c.bank+c.cash-t.T.rv)>1?`<p class="note neg">Доходи ${f0(c.bank+c.cash)} ≠ виручка у фінрезі ${f0(t.T.rv)}</p>`:''}
@@ -1184,22 +1193,24 @@ function trX(c){const t=monthTable(c);if(!trPts.size)return {m:c.m,L:t.T.L,R:t.T
   const op=Math.round(sel.reduce((a,r)=>a+r.res,0)-t.central*sh), capex=Math.round(capP+capU*sh);
   return {m:c.m,L:sel.reduce((a,r)=>a+r.L,0),R:rv,opex:rv-op,op,capex,net:op-capex}}
 function salDays(m){const th=(S.months[m]||{}).gwThru, last=new Date(+m.slice(0,4),+m.slice(5),0).getDate();return th&&th.slice(0,7)===m?Math.min(+th.slice(8),last):last}
+function trCard(m){let k=0,c=0,has=false;for(const g of Object.values(S.sales||{}))if(g.month===m&&g.d&&(!trPts.size||trPts.has(g.point))){has=true;for(const v of Object.values(g.d)){k+=+v[1]||0;c+=+v[2]||0}}
+  if(!has&&!trPts.size){const md=S.months[m]||{};k=+md.bank||0;c=+md.cash||0}return {k,c}}
 function trMin(m){let l=0,mm=0;for(const g of Object.values(S.gwday||{}))if(g.month===m&&(!trPts.size||trPts.has(g.point)))for(const v of Object.values(g.d||{})){l+=+v[0]||0;mm+=+v[3]||0}return {l,m:mm}}
 let trOpen=false;
 /* рейтинг точок: будь-який показник з двох таблиць, за місяць або весь рік */
-const RKM=[['L','Літри'],['Ld','Літрів на день'],['R','Виручка'],['price','Ціна, ₴/л'],['cost','Собівартість, ₴/л'],['min','Мінералізована, %'],['opex','Витрати'],['op','Прибуток'],['pct','Прибуток, %']];
+const RKM=[['L','Літри'],['Ld','Літрів на день'],['R','Виручка'],['price','Ціна, ₴/л'],['cost','Собівартість, ₴/л'],['min','Мінералізована, %'],['opex','Витрати'],['op','Прибуток'],['pct','Прибуток, %'],['card','Картка, %']];
 let rkMetric='op', rkPer='all';
 function rankHtml(cs,Y){const months=cs.map(c=>c.m), per=months.includes(rkPer)?rkPer:'all', use=per==='all'?cs:cs.filter(c=>c.m===per);
   const ids=new Set();for(const r of Object.values(S.pm))if(months.includes(r.month))ids.add(r.point);
   const save=trPts;const rows=[];
-  for(const p of pointsList().filter(p=>ids.has(p.id)&&p.id!=='p00')){trPts=new Set([p.id]);const a={L:0,R:0,opex:0,op:0,mL:0,gL:0,d:0};
-    for(const c of use){const x=trX(c), mn=trMin(c.m);a.L+=x.L;if(x.L)a.d+=salDays(c.m);a.R+=x.R;a.opex+=x.opex;a.op+=x.op;a.mL+=mn.m;a.gL+=mn.l}
+  for(const p of pointsList().filter(p=>ids.has(p.id)&&p.id!=='p00')){trPts=new Set([p.id]);const a={L:0,R:0,opex:0,op:0,mL:0,gL:0,d:0,k:0,c:0};
+    for(const c of use){const x=trX(c), mn=trMin(c.m);a.L+=x.L;if(x.L)a.d+=salDays(c.m);a.R+=x.R;a.opex+=x.opex;a.op+=x.op;a.mL+=mn.m;a.gL+=mn.l;const kc=trCard(c.m);a.k+=kc.k;a.c+=kc.c}
     if(!a.L&&!a.R)continue;
-    const v={L:a.L,Ld:a.d?a.L/a.d:null,R:a.R,opex:a.opex,op:a.op,price:a.L?a.R/a.L:null,cost:a.L?a.opex/a.L:null,min:a.gL?a.mL/a.gL*100:null,pct:a.R?a.op/a.R*100:null}[rkMetric];
+    const v={L:a.L,Ld:a.d?a.L/a.d:null,R:a.R,opex:a.opex,op:a.op,price:a.L?a.R/a.L:null,cost:a.L?a.opex/a.L:null,min:a.gL?a.mL/a.gL*100:null,pct:a.R?a.op/a.R*100:null,card:a.k+a.c?a.k/(a.k+a.c)*100:null}[rkMetric];
     if(v!=null)rows.push([p.name,v])}
   trPts=save;
   const asc=rkMetric==='cost'||rkMetric==='opex';rows.sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
-  const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1), fmt=v=>['price','cost'].includes(rkMetric)?nf2.format(v):['min','pct'].includes(rkMetric)?v.toFixed(1).replace('.',',')+'%':f0(v);
+  const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1), fmt=v=>['price','cost'].includes(rkMetric)?nf2.format(v):['min','pct','card'].includes(rkMetric)?v.toFixed(1).replace('.',',')+'%':f0(v);
   const sel=(id,opts,cur)=>`<select id="${id}" style="flex:1;min-width:0">${opts.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`).join('')}</select>`;
   return `<section class="card"><h2>Рейтинг точок</h2><div style="display:flex;gap:8px;margin:0 0 10px">${sel('rkM',RKM,rkMetric)}${sel('rkP',[['all','Весь '+Y]].concat(months.slice().reverse().map(m=>[m,cap(MN[+m.slice(5)-1])])),per)}</div>
     ${rows.length?rows.map(([n,v],i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span class="note" style="text-align:right">${i+1}</span><div><div style="font-size:13.5px">${esc(n)}</div><div style="height:6px;border-radius:4px;margin-top:4px;background:${v<0?'var(--neg,#c53030)':'var(--accent,#2b6cb0)'};opacity:.75;width:${Math.max(2,Math.abs(v)/mx*100)}%"></div></div><b class="num" style="font-size:13.5px">${fmt(v)}</b></div>`).join(''):'<p class="note">Немає даних</p>'}
@@ -1231,15 +1242,15 @@ function viewTrend(){
   let h='';
   const pc=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'—', sm2=t=>`<div style="font-size:11.5px;color:var(--muted);font-weight:400">${t}</div>`;
   const tr=(lab,x,cls='')=>`<tr class="${cls}"><td>${lab}</td><td class="num">${f0(x.R)}</td><td class="num">${f0(x.opex)}</td><td class="num ${sgn(x.op)}">${f0(x.op)}</td><td class="num">${pc(x.op,x.R)}</td></tr>`;
-  const tr2=(lab,x,cls='')=>`<tr class="${cls}"><td>${lab}</td><td class="num">${x.L?f0(x.L):'—'}</td><td class="num">${x.L&&x.days?f0(x.L/x.days):'—'}</td><td class="num">${x.L?nf2.format(x.R/x.L):'—'}</td><td class="num">${x.L?nf2.format(x.opex/x.L):'—'}</td><td class="num">${x.gL?pc(x.mL,x.gL):'—'}</td></tr>`;
-  const Z=()=>({L:0,R:0,opex:0,op:0,mL:0,gL:0,days:0});
-  const byY={};for(const c of cs){const y=c.m.slice(0,4);const mn=trMin(c.m);(byY[y]=byY[y]||[]).push({...c._x,mL:mn.m,gL:mn.l,days:c._x.L?salDays(c.m):0})}
+  const tr2=(lab,x,cls='')=>`<tr class="${cls}"><td>${lab}</td><td class="num">${x.L?f0(x.L):'—'}</td><td class="num">${x.L&&x.days?f0(x.L/x.days):'—'}</td><td class="num">${x.L?nf2.format(x.R/x.L):'—'}</td><td class="num">${x.L?nf2.format(x.opex/x.L):'—'}</td><td class="num">${x.gL?pc(x.mL,x.gL):'—'}</td><td class="num">${x.kS+x.cS?pc(x.kS,x.kS+x.cS):'—'}</td></tr>`;
+  const Z=()=>({L:0,R:0,opex:0,op:0,mL:0,gL:0,days:0,kS:0,cS:0});
+  const byY={};for(const c of cs){const y=c.m.slice(0,4);const mn=trMin(c.m);const kc=trCard(c.m);(byY[y]=byY[y]||[]).push({...c._x,mL:mn.m,gL:mn.l,days:c._x.L?salDays(c.m):0,kS:kc.k,cS:kc.c})}
   let hm=`<section class="card"><h2>${Y} рік по місяцях</h2><div class="tbl"><table class="pl ut yt yt2"><thead><tr><th>Міс.</th><th class="num">Виручка</th><th class="num">Витрати</th><th class="num">Прибуток</th><th class="num">%</th></tr></thead><tbody>`;
   const ys=Z();let t2='';
   const part=mm=>{const th=(S.months[mm]||{}).gwThru;return th&&th<monthEnd(mm)?` <span class="note">по ${dmy(th).slice(0,5)}</span>`:''};
   for(const x of (byY[Y]||[])){hm+=tr(cap(mShort(x.m))+part(x.m),x);t2+=tr2(cap(mShort(x.m))+part(x.m),x);for(const k in ys)ys[k]+=x[k]||0}
   hm+=`</tbody><tfoot>${tr('Разом',ys,'final')}</tfoot></table></div><p class="note" style="margin:6px 0 0">Витрати — операційні (оренда, комуналка, сервіс, податки тощо), без розвитку.</p></section>`;
-  h+=`<section class="card"><h2>Літр · ${Y}</h2>${trChips()}<div class="tbl"><table class="pl ut yt yt2"><thead><tr><th>Міс.</th><th class="num">Літри</th><th class="num">л/день</th><th class="num">₴/л</th><th class="num">Собів.</th><th class="num">Мін.</th></tr></thead><tbody>${t2}</tbody><tfoot>${tr2('Разом',ys,'final')}</tfoot></table></div><p class="note" style="margin:6px 0 0">₴/л — ціна продажу літра. Собів. — операційні витрати на 1 л. Мін. — частка мінералізованої, % літрів (Gwaters).</p></section>`;
+  h+=`<section class="card"><h2>Літр · ${Y}</h2>${trChips()}<div class="tbl"><table class="pl ut yt yt2"><thead><tr><th>Міс.</th><th class="num">Літри</th><th class="num">л/день</th><th class="num">₴/л</th><th class="num">Собів.</th><th class="num">Мін.</th><th class="num">Картка</th></tr></thead><tbody>${t2}</tbody><tfoot>${tr2('Разом',ys,'final')}</tfoot></table></div><p class="note" style="margin:6px 0 0">₴/л — ціна продажу літра. Собів. — операційні витрати на 1 л. Мін. — частка мінералізованої, % літрів (Gwaters).</p></section>`;
   h+=hm;
   h+=rankHtml(cs.filter(c=>c.m.startsWith(Y)),Y);
   return h;
@@ -1836,7 +1847,7 @@ function viewHome(m){
   let h=bkDue()?`<section class="card bkdue"><div class="shead"><div><b>Пора зробити резервну копію</b><div class="note">${bkLast()?'Остання — '+dmy(bkLast().date)+'. ':''}${GD_CID()?'Раз на тиждень — на Google Диск.':'Раз на тиждень.'}</div></div><button class="btn sm pri" data-act="backupJson" type="button" id="bkBtn2">${GD_CID()?'Зберегти в Google Диск':'Зберегти копію'}</button></div></section>`:'';
   h+=`<section class="card"><div class="shead"><h2>${mLabel(m)}</h2><span class="pill ${md.closed?'closed':'open'}">${md.closed?'закритий':'відкритий'}</span></div>
   <div class="tiles t4">
-    ${(()=>{const inn=`<div class="l">Виручка${md.gwThru&&md.gwThru<monthEnd(m)?` <span class="gwd">по ${dmy(md.gwThru).slice(0,5)}</span>`:''}</div><div class="v">${f0(mt.T.rv)}</div><div class="s">${nf1.format(Math.round(mt.T.L))} л продано</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}</div>${(()=>{const k=crmCheck(m);return k?(k.bad.length?`<div class="s neg">≠ CRM: ${k.bad.length} точк.</div>`:`<div class="s">✓ звірено з CRM ${dmy(k.at.slice(0,10)).slice(0,5)}</div>`):''})()}`;return ed&&m===cur?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
+    ${(()=>{const inn=`<div class="l">Виручка${md.gwThru&&md.gwThru<monthEnd(m)?` <span class="gwd">по ${dmy(md.gwThru).slice(0,5)}</span>`:''}</div><div class="v">${f0(mt.T.rv)}</div><div class="s">${nf1.format(Math.round(mt.T.L))} л продано</div><div class="s">банк ${c.bank?f0(c.bank):'—'} · готівка ${c.cash?f0(c.cash):'не внесено'}${c.bank+c.cash?` · картка <b>${Math.round(c.bank/(c.bank+c.cash)*100)}%</b>`:''}</div>${(()=>{const k=crmCheck(m);return k?(k.bad.length?`<div class="s neg">≠ CRM: ${k.bad.length} точк.</div>`:`<div class="s">✓ звірено з CRM ${dmy(k.at.slice(0,10)).slice(0,5)}</div>`):''})()}`;return ed&&m===cur?`<button type="button" class="tile tapt" data-act="editMoney" title="Внести банк і готівку">${inn}</button>`:`<div class="tile">${inn}</div>`})()}
     <div class="tile"><div class="l">Опер. прибуток</div><div class="v">${f0(mt.op)}</div><div class="s">витрати ${f0(mt.opex)}</div>${c.uEst>0.5?`<div class="s tap" data-act="utilEstInfo" data-id="${m}">з них прогноз комуналки ≈ ${f0(c.uEst)}</div>`:''}</div>
     <div class="tile"><div class="l">Прибуток, %</div><div class="v ${sgn(mt.op)}">${pct(mt.op,mt.T.rv)}</div><div class="s">до розподілу ${pct(mt.net,mt.T.rv)}</div></div>
     <div class="tile main"><div class="l">До розподілу</div><div class="v">${f0(mt.net)}</div><div class="s">по ${f0(mt.net/2)} кожному</div></div>
