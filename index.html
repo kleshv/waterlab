@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261203c">
+<meta name="wl-build" content="20261203d">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261203c"></script>
+<script src="config.js?v=20261203d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261203c"></script>
+<script src="shim.js?v=20261203d"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2752,8 +2752,8 @@ function flowBase(m,k){const it=[],add=(date,amt,label,kind,ref)=>{if(Math.abs(a
     for(const [d,v] of Object.entries(SD))if(v.card>0){const cd=addDays(d,1);if(cd.slice(0,7)===m)add(cd,v.card,'Оплати карткою за '+dmy(d),'card',d)}
     {const ld=addDays(m+'-01',-1);const v=prev[ld];if(v&&v.card>0)add(m+'-01',v.card,'Оплати карткою за '+dmy(ld),'card',ld)}
     for(const [id,j] of Object.entries(S.svc))if(j.type==='pay'&&j.src==='bank'&&(j.date||'').slice(0,7)===m)add(j.date,-(+j.amount||0),'Оплата сервісу (Влад, через свою картку)','exp','svc/'+id);
-    for(const [id,e] of Object.entries(S.exp))if((e.date||monthEnd(e.month)).slice(0,7)===m&&expSrc(e)==='bank'){
-      add(e.date||monthEnd(m),-(+e.amount||0),e.article+(e.cp?' · '+e.cp:e.purpose?' · '+e.purpose:'')+(e.point?' · '+pn(e.point):'')+(e.month!==m?' · за '+mLabel(e.month).toLowerCase():''),e.auto==='bank13'?'acqfee':/Банк і РКО/.test(e.article)?'fee':'exp','exp/'+id)}
+    for(const [id,e] of Object.entries(S.exp)){const ed=(e.bankop&&(S.bankop||{})[e.bankop]&&S.bankop[e.bankop].date)||e.date||monthEnd(e.month);if(ed.slice(0,7)===m&&expSrc(e)==='bank'){
+      add(ed,-(+e.amount||0),e.article+(e.cp?' · '+e.cp:e.purpose?' · '+e.purpose:'')+(e.point?' · '+pn(e.point):'')+(e.month!==m?' · за '+mLabel(e.month).toLowerCase():''),e.auto==='bank13'?'acqfee':/Банк і РКО/.test(e.article)?'fee':'exp','exp/'+id)}}
     for(const [id,p] of Object.entries(S.pay)){
       if(p.rentPaid){const d=p.rentDate||monthEnd(p.month),a=(+p.rentPaid)-(+p.rentCash||0);if(d.slice(0,7)===m)add(d,-a,'Оренда '+mLabel(p.month).toLowerCase()+' · '+pn(p.point),'rent','pay/'+id)}
       rentX(p).forEach(x=>{const d=x.d||monthEnd(p.month);if(d.slice(0,7)===m)add(d,-(+x.a),'Оренда '+mLabel(p.month).toLowerCase()+' · '+pn(p.point)+' · ще платіж','rent','pay/'+id)});
@@ -2765,7 +2765,7 @@ function flowBase(m,k){const it=[],add=(date,amt,label,kind,ref)=>{if(Math.abs(a
     for(const [id,j] of Object.entries(S.svc))if(j.type==='pay'&&j.src==='dan'&&(j.date||'').slice(0,7)===m)add(j.date,-(+j.amount||0),(j.to==='svc'?'Оплата сервісу':j.to==='filt'?'Оплата фільтрів':'Виплата Анатолію')+' (Даниїл, гроші на сервіс)','exp','svc/'+id);
     for(const [id,e] of Object.entries(S.exp))if((e.date||monthEnd(e.month)).slice(0,7)===m&&expSrc(e)==='cash')add(e.date||monthEnd(m),-(+e.amount||0),e.article+(e.cp?' · '+e.cp:e.purpose?' · '+e.purpose:'')+(e.point?' · '+pn(e.point):''),'exp','exp/'+id);
   }
-  for(const [id,x] of Object.entries(S.mov))if((x.date||'').slice(0,7)===m){const a=+x.amount||0;
+  for(const [id,x0] of Object.entries(S.mov)){const x={...x0,date:(x0.bankop&&(S.bankop||{})[x0.bankop]&&S.bankop[x0.bankop].date)||x0.date||''};if(x.date.slice(0,7)!==m)continue;const a=+x.amount||0;
     if(x.to===k)add(x.date,a,(ACC[x.from]||x.from)+' → '+(ACC[k]||k)+(x.note?' · '+x.note:''),'mov','mov/'+id);
     if(x.from===k)add(x.date,-a,(ACC[k]||k)+' → '+(ACC[x.to]||x.to)+(x.note?' · '+x.note:''),'mov','mov/'+id)}
   return it.sort((a,b)=>a.date.localeCompare(b.date)||b.amt-a.amt);
@@ -3019,8 +3019,11 @@ function ownSuggest(o){const a=Math.abs(+o.amt),dd=(x,y)=>Math.abs((new Date(x)-
 function ownBtns(opId){const o=(S.bankop||{})[opId];if(!o)return '';const sg=ownSuggest(o);
   return (sg.length?`<div class="note" style="margin:2px 0 4px">Схоже на компенсацію: <b>${esc(sg[0].article)}</b> ${nf2.format(sg[0].amount)} від ${dmy(sg[0].date||monthEnd(sg[0].month))}</div><button class="btn sm pri" type="button" data-act="flowOwn" data-id="${esc(opId)}|reimb|${sg[0].id}">Так, під оплату цієї витрати</button> `:'')+
     `<button class="btn sm" type="button" data-act="flowOwn" data-id="${esc(opId)}|profit">Прибуток</button> <button class="btn sm" type="button" data-act="flowOwn" data-id="${esc(opId)}|reimb">Під оплати…</button>`}
-async function flowOwn(arg){const [opId,kind,expId]=String(arg).split('|');const o=(S.bankop||{})[opId];if(!o)return;
-  const d={date:o.date,amount:Math.abs(+o.amt),from:'bank',to:'vlad',kind,bankop:opId,note:kind==='profit'?'Переказ прибутку (з виписки)':'Компенсація витрат з картки (з виписки)'};
+async function flowOwn(arg){const [opId,kind,expId,forM]=String(arg).split('|');const o=(S.bankop||{})[opId];if(!o)return;
+  /* прибуток — спершу питаємо, за який період */
+  if(kind==='profit'&&!forM){const ML=monthsList().slice().sort().reverse().slice(0,8), m0=ML.find(m=>m<o.date.slice(0,7))||ML[0];
+    openSheet('Переказ прибутку',dmy(o.date)+' · '+nf2.format(Math.abs(o.amt))+' грн',sel('for','Прибуток за період',m0,ML.map(m=>[m,mLabel(m)]),true)+'<p class="note full" style="margin:0">Якщо частина переказу — не прибуток, натисніть «Розподілити».</p>',async fd=>{await flowOwn(opId+'|profit||'+(fd.for||m0))});return}
+  const d={date:o.date,amount:Math.abs(+o.amt),from:'bank',to:'vlad',kind,bankop:opId,note:kind==='profit'?'Прибуток за '+mLabel(forM||o.date.slice(0,7)).toLowerCase()+' (з виписки)':'Компенсація витрат з картки (з виписки)'};if(kind==='profit')d.for=forM||o.date.slice(0,7);
   if(kind==='reimb'&&!expId){openSheet('Переказ під оплати',dmy(o.date)+' · '+nf2.format(Math.abs(o.amt))+' грн',movForm(d),saveMov(db.collection('mov').doc().id));return}
   if(expId){d.exp=expId;const e=S.exp[expId];if(e&&expSrc(e)!=='card'){const ne={...e,payer:payerOf(e),paidFrom:'card'};delete ne.id;await w(()=>db.doc('exp/'+expId).set(ne))}d.note='Компенсація: '+((S.exp[expId]||{}).article||'')}
   if(await w(()=>db.doc('mov/'+db.collection('mov').doc().id).set(d)))toast(kind==='profit'?'Записано як прибуток':'Записано як компенсацію витрат');render()}
@@ -3218,8 +3221,8 @@ function viewBalStmt(M){const sts=bankSts(), lastTo=sts.length?sts[sts.length-1]
   const btns=x=>{if(!canWrite)return '';const b=[];
     if(x.feeGroup)b.push(`<button class="btn sm" type="button" data-act="flowAddFees" data-id="${x.feeGroup}">+ Внести як «Банк і РКО»</button>`);
     else if(x.op){if(x.bank<0)b.push(`<button class="btn sm pri" type="button" data-act="flowSplit" data-id="${esc(x.op)}">Розподілити</button>`);
-      if(x.own)b.push(`<button class="btn sm" type="button" data-act="flowOwn" data-id="${esc(x.op)}|profit">Усе — прибуток</button>`);
-      else if(x.bank<0)b.push(`<button class="btn sm" type="button" data-act="flowAddExp" data-id="${esc(x.op)}">+ Витрата</button>`);
+      if(x.own&&x.st==='bank')b.push(`<button class="btn sm" type="button" data-act="flowOwn" data-id="${esc(x.op)}|profit">Усе — прибуток за…</button>`);
+      else if(x.bank<0&&x.st==='bank')b.push(`<button class="btn sm" type="button" data-act="flowAddExp" data-id="${esc(x.op)}">+ Витрата</button>`);
       b.push(`<button class="btn sm" type="button" data-act="flowFind" data-id="${esc(x.op)}">Знайти серед внесених</button>`)}
     return b.length?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${b.join('')}</div>`:''};
   const row=(x,act)=>`<tr class="${!act&&x.ref&&canWrite?'click':''}" ${!act&&x.ref&&canWrite?`data-act="flowOpen" data-id="${esc(x.ref)}"`:''}><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}${x.note&&(act||x.st==='diff')?`<div class="note">${esc(x.note)}</div>`:''}${act?btns(x):''}</td><td class="num">${nf2.format(x.bank)}</td></tr>`;
