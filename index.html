@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261203y">
+<meta name="wl-build" content="20261203z">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261203y"></script>
+<script src="config.js?v=20261203z"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261203y"></script>
+<script src="shim.js?v=20261203z"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1116,37 +1116,37 @@ function priceTests(){
   }
   return out.sort((a,b)=>b.h.d.localeCompare(a.h.d));
 }
+/* середнє за день по точці — лише дні, коли точка продавала (простої автомата не тягнуть середнє вниз); група = сума точок */
+function ptAvg(pid,d0,d1){let L=0,R=0,n=0;for(let d=d0;d<=d1;d=addDay(d,1)){const v=dayLR(pid,d);if(v&&v[0]>0){L+=v[0];R+=v[1];n++}}return n?{l:L/n,r:R/n,n}:null}
+function grpAvg(ids,d0,d1){let l=0,r=0,n=99,ok=[];for(const id of ids){const a=ptAvg(id,d0,d1);if(!a)continue;l+=a.l;r+=a.r;n=Math.min(n,a.n);ok.push(id)}return {l,r,n:ok.length?n:0,ids:ok}}
 function viewPrices(){
   const last=gwLast(), act=pointsList().filter(p=>p.id!=='p00'&&p.active!==false);
-  const T=priceTests();
-  const pct=v=>{if(v==null)return '—';const r=Math.round(v*100);return (r>0?'+':r<0?'−':'')+Math.abs(r)+'%'};
-  const cp=(v,th=0)=>v==null?'—':`<span class="${v<th?'neg':v>0.005?'pos':''}">${pct(v)}</span>`;
-  const verd=(n,l,r)=>n<7?['pill','рано судити · '+n+' дн']:l==null?['pill','—']:l<-0.12?['pill bad','відтік — думати про відкат']:r!=null&&r<0?['pill open','виручка впала']:l<-0.05?['pill open','спостерігаємо']:['pill ok','працює'];
-  const pr=(a,b)=>`${pf(a)} → <b>${pf(b)}</b>`;
+  const pct=v=>{if(v==null||!isFinite(v))return '—';const r=Math.round(v*100);return (r>0?'+':r<0?'−':'')+Math.abs(r)+'%'};
+  const cp=(v,th=0)=>v==null||!isFinite(v)?'—':`<span class="${v<th?'neg':v>0.005?'pos':''}">${pct(v)}</span>`;
+  const sgn=v=>(v>=0?'+':'−')+f0(Math.abs(v));
+  const all=pointsList().filter(p=>p.id!=='p00'&&p.active!==false&&p.gwId);
+  /* контроль: точки без змін ціни у вікні й зрілі (відкриті щонайменше за 6 тижнів до початку бази) */
+  const ctlFor=(ex,b0,a1)=>all.filter(q=>!ex.includes(q.id)&&q.openedAt&&q.openedAt<=addDay(b0,-42)&&!pHist(q).some(x=>x.d>=b0&&x.d<=a1)).map(q=>q.id);
+  /* порівняння: факт «після» проти «як було б без підвищення» = «до» × зміна контрольної групи */
+  const cmp=(ids,b0,b1,a0,a1)=>{const ctl=ctlFor(ids,b0,a1), U0=grpAvg(ids,b0,b1), U1=grpAvg(ids,a0,a1), C0=grpAvg(ctl,b0,b1), C1=grpAvg(ctl,a0,a1);
+    const kl=C0.l?C1.l/C0.l:1, kr=C0.r?C1.r/C0.r:1, eL=U0.l*kl, eR=U0.r*kr;return {U0,U1,C0,C1,ctl,kl,kr,eL,eR,dL:U1.l-eL,dR:U1.r-eR,pL:eL?U1.l/eL-1:null,pR:eR?U1.r/eR-1:null,n:U1.n}};
+  const verd=x=>x.n<7?['pill','рано судити · '+x.n+' дн']:x.pR!=null&&x.pR<0?['pill bad','дохід впав — думати про відкат']:x.pL!=null&&x.pL<-0.12?['pill open','дохід є, але відтік літрів']:['pill ok','працює'];
   let h=`<section class="card"><div class="shead"><h2>Тест ціни</h2>${last?`<span class="note">дані по ${dmy(last)}</span>`:''}</div>`;
-  const recent=T.filter(t=>t.h.d>=addDay(last,-120)), old=T.filter(t=>t.h.d<addDay(last,-120));
-  /* головне: остання хвиля підвищень — точки з новою ціною проти точок без змін */
-  const wv=T.filter(t=>t.h.d>=addDay(last,-13)&&t.h.w0!=null&&+t.h.w>+t.h.w0);
-  if(wv.length){const ds=wv.map(t=>t.h.d).sort(), d0=ds[0], d1=ds[ds.length-1], b0=addDay(d0,-28), b1=addDay(d0,-1);
-    const up=[...new Set(wv.map(t=>t.p.id))], act2=pointsList().filter(p=>p.id!=='p00'&&p.active!==false&&p.gwId);
-    const ctl=act2.filter(q=>!up.includes(q.id)&&q.openedAt&&q.openedAt<=addDay(b0,-14)&&!pHist(q).some(x=>x.d>=b0&&x.d<=last)).map(q=>q.id);
-    const G=ids=>{const b=winLR(ids,b0,b1), a=winLR(ids,d1,last);return {b,a,l:b.lpd?a.lpd/b.lpd-1:null,r:b.lpd&&b.pr?(a.lpd*a.pr)/(b.lpd*b.pr)-1:null}};
-    const U=G(up), C=G(ctl), eff=U.l!=null&&C.l!=null?(1+U.l)/(1+C.l)-1:null, reff=U.r!=null&&C.r!=null?(1+U.r)/(1+C.r)-1:null, nd=U.a.n;
-    const [vc,vl]=verd(nd,eff,reff), tl=(l,v,s,cls='')=>`<div class="tile ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-    const money=Math.round(U.a.lpd*U.a.pr-U.b.lpd*U.b.pr*(1+(C.r||0)));
-    h+=`<p style="margin:2px 0 8px">Підняли ціну на <b>${up.length}</b> точках ${dmy(d0).slice(0,5)}${d1!==d0?'–'+dmy(d1).slice(0,5):''} · минуло <b>${nd}</b> дн · <span class="${vc}">${vl}</span></p>
-    <div class="tiles t3">${tl('Літри',cp(eff,-0.05),'проти точок без змін')}${tl('Виручка',cp(reff),'проти точок без змін')}${tl('Гроші на день',(money>=0?'+':'−')+f0(Math.abs(money))+' ₴','на всіх піднятих точках разом')}</div>
-    <div class="tbl" style="margin-top:8px"><table class="pl ut"><thead><tr><th></th><th class="num">Літрів на день</th><th class="num">Виручка на день</th></tr></thead><tbody>
-     <tr><td><b>Підняли ціну</b> · ${up.length}</td><td class="num">${f0(U.b.lpd)} → <b>${f0(U.a.lpd)}</b><div class="note">${cp(U.l,-0.05)}</div></td><td class="num">${f0(U.b.lpd*U.b.pr)} → <b>${f0(U.a.lpd*U.a.pr)}</b><div class="note">${cp(U.r)}</div></td></tr>
-     <tr><td><b>Без змін</b> · ${ctl.length}<div class="note">це сезон / погода</div></td><td class="num">${f0(C.b.lpd)} → <b>${f0(C.a.lpd)}</b><div class="note">${cp(C.l,-0.05)}</div></td><td class="num">${f0(C.b.lpd*C.b.pr)} → <b>${f0(C.a.lpd*C.a.pr)}</b><div class="note">${cp(C.r)}</div></td></tr></tbody></table></div>
-    <p class="note" style="margin:6px 0 0">«Було» — 28 днів до ${dmy(d0).slice(0,5)}, «стало» — з ${dmy(d1).slice(0,5)}. Ефект = як змінились підняті точки мінус те, як змінились точки без змін. ${nd<7?'<span class="neg">Висновок — після 7–10 днів.</span>':''}</p>`;
-    h+=`<div class="glabel" style="margin-top:12px">По точках · % з поправкою на сезон</div>`}
-  const trow=t=>{const n=t.days, rb=t.pb.lpd*t.pb.pr, ra=t.pa.lpd*t.pa.pr, [c,l]=verd(n,t.eff,t.rvEff);
-    return `<tr class="${canWrite?'click':''}" data-act="${canWrite?'editPrice':''}" data-id="${t.p.id}"><td>${esc(t.p.name)}<div class="note">${dmy(t.h.d).slice(0,5)}${t.h.d.slice(0,4)!==(last||'').slice(0,4)?'.'+t.h.d.slice(2,4):''} · ${pr(t.h.w0,t.h.w)} ₴</div><div><span class="${c}">${l}</span></div></td>
-     <td class="num">${f0(t.pb.lpd)} → <b>${f0(t.pa.lpd)}</b><div class="note">${cp(t.eff,-0.05)}</div></td><td class="num">${f0(rb)} → <b>${f0(ra)}</b><div class="note">${cp(t.rvEff)}</div></td></tr>`};
-  const thead=`<thead><tr><th>Точка · ціна</th><th class="num">Літрів на день</th><th class="num">Виручка на день</th></tr></thead>`;
-  h+=recent.length?`<div class="tbl"><table class="pl ut">${thead}<tbody>${recent.map(trow).join('')}</tbody></table></div>`:`<p class="note">Змін ціни за 4 місяці не було.</p>`;
-  if(old.length)h+=`<details style="margin-top:10px"><summary class="note" style="cursor:pointer">Старі зміни цін · ${old.length}</summary><div class="tbl"><table class="pl ut">${thead}<tbody>${old.map(trow).join('')}</tbody></table></div></details>`;
+  /* хвилі підвищень: зміни, між якими ≤ 7 днів */
+  const ch=[];for(const p of all)for(const x of pHist(p))if(x.w0!=null&&+x.w>+x.w0&&x.d<=last)ch.push({p,x});ch.sort((a,b)=>a.x.d.localeCompare(b.x.d));
+  const W=[];for(const c of ch){const w=W[W.length-1];if(w&&c.x.d<=addDay(w.d1,7)){w.L.push(c);w.d1=c.x.d}else W.push({d0:c.x.d,d1:c.x.d,L:[c]})}
+  const wv=W.filter(w=>w.d0>=addDay(last,-120)).reverse();
+  if(!wv.length)h+=`<p class="note">Підвищень ціни за 4 місяці не було.</p>`;
+  wv.forEach((w,k)=>{const b0=addDay(w.d0,-28), b1=addDay(w.d0,-1), a0=w.d1, a1=last<addDay(w.d1,59)?last:addDay(w.d1,59);
+    const ids=[...new Set(w.L.map(c=>c.p.id))], X=cmp(ids,b0,b1,a0,a1), [vc,vl]=verd(X);
+    const blk=(t,u0,u1,e,d,p,c0,c1,unit)=>`<div class="tile"><div class="l">${t}</div><div class="v">${f0(u0)} → ${f0(u1)}${unit}</div>
+      <div class="s">без підвищення було б ≈ ${f0(e)}${unit} <span class="note">(точки без змін: ${cp(c1/c0-1,-0.05)})</span></div><div class="s"><b>Ефект ціни: ${cp(p,t.startsWith('Літр')?-0.05:0)} · ${sgn(d)}${unit}</b></div></div>`;
+    const body=`<p style="margin:2px 0 8px">Підняли ціну на <b>${ids.length}</b> точках ${dmy(w.d0).slice(0,5)}${w.d1!==w.d0?'–'+dmy(w.d1).slice(0,5):''} · після — <b>${X.n}</b> дн · <span class="${vc}">${vl}</span></p>
+     <div class="tiles">${blk('Літрів на день',X.U0.l,X.U1.l,X.eL,X.dL,X.pL,X.C0.l,X.C1.l,' л')}${blk('Дохід на день',X.U0.r,X.U1.r,X.eR,X.dR,X.pR,X.C0.r,X.C1.r,' ₴')}</div>
+     <p class="note" style="margin:6px 0 0">«Було» — 28 днів до ${dmy(w.d0).slice(0,5)} (${dmy(b0).slice(0,5)}–${dmy(b1).slice(0,5)}), «стало» — з ${dmy(a0).slice(0,5)}. Середнє за дні, коли автомат продавав. Поправка на сезон і погоду — за ${X.ctl.length} точками без змін ціни: ${X.ctl.map(id=>esc((S.points[id]||{}).name||id)).join(', ')}.</p>
+     <div class="tbl" style="margin-top:8px"><table class="pl ut"><thead><tr><th>Точка · ціна</th><th class="num">Літрів на день</th><th class="num">Дохід на день</th></tr></thead><tbody>${w.L.map(c=>{const p=c.p,x=c.x,pb0=addDay(x.d,-28),pb1=addDay(x.d,-1),Y=cmp([p.id],pb0,pb1,x.d,a1);
+       return `<tr class="${canWrite?'click':''}" data-act="${canWrite?'editPrice':''}" data-id="${p.id}"><td>${esc(p.name)}<div class="note">${dmy(x.d).slice(0,5)} · ${pf(x.w0)} → ${pf(x.w)} ₴</div></td><td class="num">${f0(Y.U0.l)} → <b>${f0(Y.U1.l)}</b><div class="note">ефект ${cp(Y.pL,-0.05)}</div></td><td class="num">${f0(Y.U0.r)} → <b>${f0(Y.U1.r)}</b><div class="note">ефект ${cp(Y.pR)} · ${sgn(Y.dR)} ₴</div></td></tr>`}).join('')}</tbody></table></div>`;
+    h+=k===0?body:`<details style="margin-top:12px"><summary class="note" style="cursor:pointer">Підвищення ${dmy(w.d0)} · ${ids.length} точк.</summary>${body}</details>`});
   h+=`</section>`;
   const prk=p=>p.planW==null?2:p.planQ?1:0;
   const rows=act.slice().sort((x,y)=>prk(x)-prk(y)||(+y.planW||0)-(+x.planW||0)).map(p=>{const H=pHist(p), lh=H.length?H[H.length-1]:null, pl=p.planW!=null&&p.planM!=null;
