@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261203e">
+<meta name="wl-build" content="20261203f">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -312,9 +312,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261203e"></script>
+<script src="config.js?v=20261203f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261203e"></script>
+<script src="shim.js?v=20261203f"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1056,7 +1056,7 @@ function viewSettle(){
       row('Витрати'+(DEd.length?' всього':''),f0(danExp));
       row('<b>'+(left<-0.5?'= Винні Даниїлу':'= У Даниїла')+'</b>','<b>'+f0(Math.abs(left))+'</b>')}}
   if(setOpen==='dev'&&dd>0.5){
-    if(canWrite&&role==='owner')R.push(`<span style="grid-column:1/-1;margin:2px 0 4px"><button class="btn sm pri" type="button" data-act="addPay" data-id="dev">+ Переказ</button></span>`);
+    if(canWrite&&role==='owner')R.push(`<span style="grid-column:1/-1;margin:2px 0 4px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm pri" type="button" data-act="addPay" data-id="dev">+ Переказ</button><button class="btn sm" type="button" data-act="devToFin">Включити у фінрез…</button></span>`);
     hd('Отримав');for(const i of DP)row((i.date?dmy(i.date).slice(0,5):'—')+' · внесок '+esc(i.investor||'')+' '+fUsd(i.usd),f0(i.hrn),'inrow');row('Отримав',f0(dIn));
     hd('Витрати');for(const x of DD)row((x.d?dmy(x.d).slice(0,5):'—')+' · '+esc(x.p||''),f0(x.a),'note');row('Витрати',f0(dOut));
     row('<b>'+(dOut-dIn>=0?'= Винні Даниїлу':'= У Даниїла')+'</b>','<b>'+f0(Math.abs(dOut-dIn))+'</b>')}
@@ -2537,7 +2537,7 @@ const HOWL={'адреса':'за адресою','період':'за періо
 let ilSel=null, ilT=null; const EST=['період','порівну','загальне','без розшифровки'];
 function devRows(){const L=invLoc(), R=[], used=new Set();
   for(const [id,x] of Object.entries(S.devx||{})){const iv=x.inv&&(S.inv||{})[x.inv];R.push({id,...x,fund:x.fund||'inv',payer:x.who||(iv&&iv.investor)||'Влад',who:(iv&&iv.investor)||x.who||'Влад'});if(x.exp)used.add(x.exp)}
-  for(const [eid,e] of Object.entries(S.exp)){if(e.credit||used.has(eid))continue;if(e.cat!=='Розвиток'&&!ART2T[e.article])continue;
+  for(const [eid,e] of Object.entries(S.exp)){if(e.credit||e.devDebt||used.has(eid))continue;if(e.cat!=='Розвиток'&&!ART2T[e.article])continue;
     const al=(L.incAlloc||{})[eid];let loc;if(al){const t={};for(const [pid,o] of Object.entries(al))t[pid]=Object.values(o).reduce((a,v)=>a+(+v||0),0);const sm=Object.values(t).reduce((a,v)=>a+v,0)||1;loc=Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v/sm]))}
     else loc={[e.point||'gen']:1};
     R.push({id:'exp:'+eid,src:'Витрати в базі',d:e.date||(e.month?e.month+'-01':''),a:+e.amount||0,p:[e.article,e.purpose||e.note].filter(Boolean).join(' — '),typ:ART2T[e.article]||'Інше',loc,how:al?'порівну':(e.point?'адреса':'загальне'),fund:'inc',exp:eid})}
@@ -2600,6 +2600,20 @@ function devxForm(x){const pts=[...pointsList().map(p=>[p.id,p.name]),...Object.
       return sel('point','Точка',cv,opts)+`<label class="full newLoc" style="display:none">Назва нової локації<input name="newLoc" autocomplete="off" placeholder="напр.: Урлівська 21А"></label>`})()+
     fld('date','Дата',x.d||defDate(),{type:'date'})}
 function wireDevx(){const f=$('#sf');f.addEventListener('change',e=>{if(e.target.name==='fund'){const b=f.querySelector('.poolBox');if(b)b.style.display=e.target.value==='inv'?'block':'none'}if(e.target.name==='payer'&&!f.dataset.srcTouched){const r=f.querySelector(`input[name=src][value=${e.target.value==='Влад'?'bank':'cash'}]`);if(r)r.checked=true}if(e.target.name==='src')f.dataset.srcTouched='1'});const sp=f.querySelector('[name=point]'),b=f.querySelector('.newLoc');if(sp&&b)sp.addEventListener('change',()=>{b.style.display=sp.value==='__new'?'':'none';if(sp.value==='__new')b.querySelector('input').focus()})}
+/* борг Даниїлу за розвиток: покрити з доходу вибраного місяця.
+   Витрата «Розвиток · з доходу» (платив Даниїл) зменшує суму до розподілу й повертається йому при розподілі 50/50;
+   паралельно внесок «з доходу» на рахунок Даниїла в розвитку закриває борг там. */
+function devToFin(){const owed=Math.round(danDevOwed()*100)/100;if(!(owed>0.5)){toast('Боргу за розвиток немає');return}
+  const ML=monthsList().filter(m=>!isClosed(m)).sort().reverse();if(!ML.length){toast('Немає відкритого місяця');return}
+  const m0=ML.find(m=>m<todayISO().slice(0,7))||ML[0];
+  openSheet('Включити у фінрез','Борг Даниїлу за розвиток '+f0(owed)+' грн',
+    sel('m','У фінрез якого місяця',m0,ML.map(m=>[m,mLabel(m)]),true)+fld('amount','Сума, грн',String(owed).replace('.',','))+fld('note','Коментар','',{type:'text',full:true})+
+    `<p class="note full" style="margin:0">Сума піде у фінрез обраного місяця як «Розвиток · з доходу»: зменшить суму до розподілу (не прибуток), Даниїлу повернеться при розподілі 50/50, а борг у «Розвитку» закриється.</p>`,
+    async fd=>{const m=fd.m||m0;if(isClosed(m))return mLabel(m)+' закритий';const a=parseNum(fd.amount);if(a===null||a<=0)return 'Вкажіть суму';
+      const eid=db.collection('exp').doc().id, iid=db.collection('inv').doc().id, d=monthEnd(m), nt=(fd.note||'').trim();
+      if(!await w(()=>db.doc('exp/'+eid).set({by:me||'',month:m,date:d,article:'Інше (розвиток)',cat:'Розвиток',amount:a,payer:'Даниїл',paidFrom:'cash',point:'',purpose:'Погашення боргу Даниїлу за розвиток'+(nt?' · '+nt:''),note:'',recurring:false,devDebt:iid})))return 'Не збереглося';
+      if(!await w(()=>db.doc('inv/'+iid).set({investor:'Інше джерело',hrn:a,usd:0,date:d,holder:'Даниїл',via:'cash',note:'з доходу ('+mLabel(m).toLowerCase()+') — погашення боргу за розвиток',exp:eid})))return 'Не збереглося';
+      toast('Включено у фінрез '+mLabel(m).toLowerCase()+': '+f0(a)+' грн');render()})}
 function saveDevx(id,x){return async fd=>{
   if(!fd.art)return 'Оберіть статтю';const a=parseNum(fd.amount);if(a===null||!a)return 'Вкажіть суму';
   let pv=fd.point;
@@ -3742,7 +3756,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({incPts,flowSplit,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({incPts,flowSplit,devToFin,trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
