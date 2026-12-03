@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261205v">
+<meta name="wl-build" content="20261205w">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -355,9 +355,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261205v"></script>
+<script src="config.js?v=20261205w"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261205v"></script>
+<script src="shim.js?v=20261205w"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2391,7 +2391,8 @@ function prevBill(pid,m){
 function billPeriodTxt(py){return py.bFrom||py.bTo?`${py.bFrom?fmtD(py.bFrom):'…'}–${py.bTo?fmtD(py.bTo):'…'}`:(py.billPeriod||'')}
 function monthPts(m){const ids=Object.values(S.pm).filter(r=>r.month===m).map(r=>r.point);return pointsList().filter(p=>ids.includes(p.id)&&p.id!=='p00')}
 function debtsHtml(m,kind){
-  const st=payStart(), debts=[];
+  /* борги рахуємо з початку обліку в кабінеті: місяці з Excel закриті там, часткові оплати першого місяця нових точок — не борг */
+  const st=balStart()>payStart()?balStart():payStart(), debts=[];
   for(const mm of monthsList()) if(mm>=st&&mm<m) for(const p of pointsList()){ if(!S.pm[mm+'_'+p.id])continue;
     const x=payRow(mm,p.id), dd=kind==='rent'?Math.max(0,x.rentDue-(x.rentPaid||0)):Math.max(0,x.utilDue-(x.utilPaid||0));
     if(dd>0.5) debts.push(`<tr><td>${esc(p.name)}</td><td>${mLabel(mm)}</td><td class="num">${f0(dd)}</td></tr>`)}
