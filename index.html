@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261206c">
+<meta name="wl-build" content="20261206d">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -296,7 +296,7 @@ td.num b,td b{font-weight:650}
 .frz td.rs,.frz th.rs{background:var(--accent-soft)!important;font-weight:700}
 .cfl .sumx{background:var(--chip)!important}
 .exgd>summary::-webkit-details-marker{display:none}
-.atab{border:1px solid var(--line);border-radius:10px;overflow:hidden}.arow{display:grid;grid-template-columns:minmax(0,1fr) 72px 34px 84px 88px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow.ah{background:var(--chip);font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}.arow.ah span:nth-child(n+2){text-align:right}.arow input{width:100%;text-align:right;padding:6px 6px}.arow input.ro{background:transparent;border-color:transparent}.arow .au{font-size:12px;color:var(--muted)}.arow .as{text-align:right;font-variant-numeric:tabular-nums}.arow.at{background:var(--chip);font-weight:700}.arow.at2 b{font-weight:700}.arow .an{font-size:13.5px}
+.atab{border:1px solid var(--line);border-radius:10px;overflow:hidden}.arow{display:grid;grid-template-columns:minmax(0,1fr) 72px 34px 84px 88px;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow.ah{background:var(--chip);font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}.arow.ah span:nth-child(n+2){text-align:right}.arow input{width:100%;text-align:right;padding:6px 6px}.arow input.ro{background:transparent;border-color:transparent}.arow .au{font-size:12px;color:var(--muted)}.arow .as{text-align:right;font-variant-numeric:tabular-nums}.arow.at{background:var(--chip);font-weight:700}.arow.at2 b{font-weight:700}.arow .an{font-size:13.5px}.arow.a2{grid-template-columns:minmax(0,1fr) 120px}.arow.at{grid-template-columns:minmax(0,1fr) 120px}.arow.a2 .an input{text-align:left}.bcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--surface)}.bhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bmeta{display:flex;gap:8px;margin-bottom:8px}.bmeta label{flex:1}.bph{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}.bph .note{text-transform:none;letter-spacing:0;font-weight:400}.bpay{display:grid;grid-template-columns:100px 140px minmax(0,1fr) 30px;gap:6px;margin-bottom:6px}.bpay .del{padding:0}@media(max-width:520px){.bpay{grid-template-columns:84px 128px minmax(0,1fr) 26px;gap:4px}.arow.a2,.arow.at{grid-template-columns:minmax(0,1fr) 96px}}
 @media(max-width:520px){.arow{grid-template-columns:minmax(0,1fr) 58px 28px 66px 72px;gap:4px;padding:6px}.arow .an{font-size:12.5px}}
 /* телефон: у таблицях фінрезу всі колонки видно, таблиця гортається вправо, назва точки закріплена зліва */
 @media (max-width:520px){
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261206c"></script>
+<script src="config.js?v=20261206d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261206c"></script>
+<script src="shim.js?v=20261206d"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2493,92 +2493,71 @@ function billBankOps(m,pid){const py=S.pay[m+'_'+pid]||{}, from=addDays(py.bTo||
   return bankOps().filter(o=>o.amt<0&&o.date>=from&&o.date<=to&&!/КЛЕЩИНСЬК/i.test(o.name)&&!rp.some(([a,d])=>Math.abs(-o.amt-a)<0.011&&dd(d,o.date)<=5)&&(()=>{const ids=opPids(o);return ids.length===1&&ids[0]===pid})())
     .map(o=>({...o,short:(/монiторинг|моніторинг/i.test(o.purp)?'моніторинг лічильників':/водопостач/i.test(o.purp)?'водопостачання':/електро/i.test(o.purp)?'електроенергія':(o.name||'').slice(0,30))+(((o.purp||'').match(/№\s*[^\s,]+/)||[''])[0]?' · '+o.purp.match(/№\s*[^\s,]+/)[0]:'')})).sort((a,b)=>a.date.localeCompare(b.date))}
 function editBill(pid,mm){
-  /* форма як акт орендодавця: рядки (оренда, світло, вода, абонплата, інше) × кількість × ціна = сума; нижче — рахунки й оплати */
+  /* акти / рахунки орендодавця за комуналку: кожен — світло, вода, абонплата, інше; під кожним — оплати (кілька) */
   const m=mm||cur, p=S.points[pid]||{}, x=payRow(m,pid), py=x.py, u=x.u, t=tariffOf(pid,m);
-  const num=v=>v==null||v===''||isNaN(+v)?'':String(Math.round(+v*1000)/1000).replace('.',',');
+  const nv=v=>v==null||v===''||isNaN(+v)?'':String(Math.round(+v*1000)/1000).replace('.',',');
   const ourW=u.w1!=null&&u.w0!=null?Math.round((u.w1-u.w0)*1000)/1000:null, ourE=u.e1!=null&&u.e0!=null?u.e1-u.e0:null;
-  const qW=py.actW??ourW, qE=py.actE??ourE, wT=py.bwT??u.wT??t.wT, eT=py.beT??u.eT??t.eT, fee=py.actFee??(+p.wFee||null), oth=py.actOther??null, rent=py.actRent??x.rentDue;
-  const ln=(k,name,q,unit,pr,qRO,note)=>`<div class="arow" data-k="${k}"><span class="an">${name}${note?`<div class="note" id="an_${k}">${note}</div>`:''}</span><input name="q_${k}" id="f_q_${k}" inputmode="decimal" value="${num(q)}" ${qRO?'readonly class="ro"':''}><span class="au">${unit}</span><input name="p_${k}" id="f_p_${k}" inputmode="decimal" value="${num(pr)}"><b class="as" id="as_${k}"></b></div>`;
-  const fields=`<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label style="flex:1;min-width:120px">Акт №<input name="actNo" id="f_actNo" value="${esc(py.actNo||'')}" autocomplete="off"></label><label style="flex:1;min-width:140px">від<input type="date" name="actDate" id="f_actDate" value="${py.actDate||''}"></label></div>
-    <div class="full atab"><div class="arow ah"><span>Найменування</span><span>Кіл-ть</span><span>Од.</span><span>Ціна</span><span>Сума</span></div>
-    ${ln('r','Оренда приміщення',1,'міс',rent,true,'за карткою точки '+f0(x.rentDue))}
-    ${ln('e','Електроенергія',qE,'кВт',eT,false,ourE!=null?'наше: '+nf1.format(ourE)+' кВт':'')}
-    ${ln('w','Вода (ХВП)',qW,'м³',wT,false,ourW!=null?'наше: '+nf1.format(ourW)+' м³':'')}
-    ${ln('f','Абонплата лічильника',1,'',fee,true,'')}
-    ${ln('o','Інше',1,'',oth,true,'')}
-    <div class="arow at"><span>Разом за актом</span><span></span><span></span><span></span><b id="aTot"></b></div>
-    <div class="arow at2"><span>з них комуналка <span class="note" id="aCmp"></span></span><span></span><span></span><span></span><b id="aUtil"></b></div></div>
-    <div class="sub" style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:10px"><span>Рахунки й оплати</span><span class="note" id="uxSum" style="text-transform:none;letter-spacing:0;font-weight:400"></span></div>
-    <div class="full uxh"><span>Сума</span><span>Дата</span><span></span></div><div class="full" id="uxList"></div>
-    <div class="full" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" id="uxAdd">+ Рахунок / платіж</button></div>`+
+  const est=Math.round(((+x.r.water||0)+(+x.r.elec||0))*100)/100;
+  let B=Array.isArray(py.bills)&&py.bills.length?JSON.parse(JSON.stringify(py.bills)):null;
+  if(!B){const pays=[];if(py.utilPaid!=null)pays.push({a:+py.utilPaid,d:py.utilDate||'',cp:py.utilCp||'',to:py.utilTo||''});for(const i of utilX(py))pays.push({a:+i.a,d:i.d||'',cp:i.cp||'',to:i.to||''});
+    B=[{n:py.actNo||py.utilN0||py.basis||'',d:py.actDate||'',eq:py.actE??ourE,ep:py.beT??u.eT??t.eT,wq:py.actW??ourW,wp:py.bwT??u.wT??t.wT,fee:py.actFee??(+p.wFee||null),oth:py.actOther??null,othN:py.actOtherN||'',sum0:py.utilBill??null,pays}]}
+  const fields=`<div class="full" id="blist"></div><div class="full" style="margin:4px 0 8px"><button type="button" class="btn sm" id="bAdd">+ Ще акт / рахунок</button></div>
+    <div class="full calc" id="bTot"></div>`+
     (p.payee2?`<div class="sub">З них за воду окремо · ${esc(p.payee2)}</div>`+fld('waterDue','Нараховано за воду, грн',py.waterDue??'')+fld('utilPaidW','Сплачено за воду, грн',py.utilPaidW??'')+fld('utilDateW','Дата оплати за воду',py.utilDateW||'',{type:'date'})+'':'')+
     fld('utilNote','Коментар',py.utilNote||py.note||'',{type:'text',full:true});
-  let manual=py.utilBill!=null&&py.actTotal==null&&py.bw1==null&&py.be1==null;
-  const pn=id=>{const el=$('#f_'+id);if(!el)return null;const v=el.value.trim();return v===''?null:parseNum(v)};
-  const calc=()=>{const L={};let tot=0;for(const k of ['r','e','w','f','o']){const q=pn('q_'+k), pr=pn('p_'+k), s_=q!=null&&pr!=null?Math.round(q*pr*100)/100:null;L[k]={q,pr,s:s_};const el=$('#as_'+k);if(el)el.textContent=s_!=null?nf2.format(s_):'—';if(s_!=null)tot+=s_}
-    const util=Math.round(((L.e.s||0)+(L.w.s||0)+(L.f.s||0)+(L.o.s||0))*100)/100, has=['e','w','f','o'].some(k=>L[k].s!=null);
-    $('#aTot').textContent=nf2.format(Math.round(tot*100)/100);$('#aUtil').textContent=has?nf2.format(util):'—';
-    const est=Math.round(((+x.r.water||0)+(+x.r.elec||0))*100)/100, d=Math.round((util-est)*100)/100;
-    $('#aCmp').innerHTML=has&&est?(Math.abs(d)<0.01?'= нараховано ✓':`нараховано ${f0(est)} · різниця <b style="color:var(--warn)">${d>0?'+':''}${nf2.format(d)}</b> → у фінрез`):'';
-    const mark=(k,our)=>{const el=$('#an_'+k);if(!el||our==null)return;const q=L[k].q;el.innerHTML=(k==='w'?'наше: '+nf1.format(our)+' м³':'наше: '+nf1.format(our)+' кВт')+(q!=null?(Math.abs(q-our)<0.0005?' <b style="color:var(--good)">✓</b>':` <b style="color:var(--warn)">(${q-our>0?'+':''}${nf1.format(Math.round((q-our)*1000)/1000)})</b>`):'')};
-    mark('w',ourW);mark('e',ourE);
-    {const el=$('#an_r');if(el){const rr=L.r.s;el.innerHTML='за карткою точки '+f0(x.rentDue)+(rr!=null&&Math.abs(rr-x.rentDue)>0.5?' <b style="color:var(--warn)">≠</b>':rr!=null?' <b style="color:var(--good)">✓</b>':'')}}
-    return {L,tot,util,sum:has?util:null}};
+  const pn=v=>{v=String(v??'').trim();return v===''?null:parseNum(v)};
   openSheet(p.name||pid,mLabel(m),fields,async fd=>{
-    const c=calc();for(const k of ['r','e','w','f','o'])for(const z of ['q_','p_']){const v=String(fd[z+k]??'').trim();if(v&&parseNum(v)===null)return 'Не зрозумів число. Можна писати 316, 316,5 або 316.5.'}
-    const o={};for(const k of (p.payee2?['waterDue','utilPaidW']:[])){const v=String(fd[k]??'').trim();o[k]=v===''?null:parseNum(v)}
-    const ux=[];for(const r of document.querySelectorAll('#uxList .uxr')){const g=k=>r.querySelector('[data-k='+k+']').value.trim();const a=g('a'),b=g('b'),nn=g('n'),d=r.querySelector('[data-k=d]').value,tt=g('t'),cc=g('c');if(!a&&!b&&!nn)continue;const na=a?parseNum(a):0,nb=b?parseNum(b):null;if(na===null)return 'Не зрозумів суму оплати';if(b&&nb===null)return 'Не зрозумів суму до сплати';ux.push({a:na,d,to:tt,cp:cc,b:nb,n:nn})}
-    const bills=ux.filter(i=>i.b!=null);o.utilBill=bills.length?Math.round(bills.reduce((s_,i)=>s_+i.b,0)*100)/100:(c.sum!=null?c.sum:null);
-    const nos=[...new Set(ux.map(i=>i.n).filter(Boolean))].join(', ')||(fd.actNo?'акт № '+fd.actNo.trim():'');
-    const f0x=ux.shift();o.utilPaid=f0x&&f0x.a?f0x.a:null;o.utilTo=f0x?f0x.to:'';o.utilCp=f0x?f0x.cp:'';o.utilB0=f0x?f0x.b:(c.sum!=null?c.sum:null);o.utilN0=f0x?f0x.n:'';o.utilX=ux;const uDate=f0x?f0x.d:'';
-    const L=c.L, act={actNo:(fd.actNo||'').trim(),actDate:fd.actDate||'',actRent:L.r.s,actE:L.e.q,actW:L.w.q,beT:L.e.pr,bwT:L.w.pr,actFee:L.f.s,actOther:L.o.s,actTotal:Math.round(c.tot*100)/100};
-    if(!await savePayDoc(m,pid,{...o,...act,basis:nos,utilDate:uDate,utilNote:fd.utilNote||'',...(p.payee2?{utilDateW:fd.utilDateW||''}:{})}))return 'Не збереглося';setTimeout(()=>billAutoAdj().catch(()=>{}),800);
-    toast('Рахунок збережено');
+    const R=read();if(R.err)return R.err;const L=R.bills;
+    const pays=L.flatMap(b=>b.pays.map((q,i)=>({...q,b:i===0?b.sum:null,n:i===0?(b.n?'акт № '+b.n:''):''})));
+    const f=pays.shift(), o={};for(const k of (p.payee2?['waterDue','utilPaidW']:[])){const v=String(fd[k]??'').trim();o[k]=v===''?null:parseNum(v)}
+    const tot=Math.round(L.reduce((s_,b)=>s_+(b.sum||0),0)*100)/100, b0=L[0]||{};
+    const doc={...o,bills:L,utilBill:L.some(b=>b.sum!=null)?tot:null,utilB0:b0.sum??null,utilN0:b0.n?'акт № '+b0.n:'',basis:L.map(b=>b.n?'№ '+b.n:'').filter(Boolean).join(', '),
+      utilPaid:f?f.a:null,utilDate:f?f.d:'',utilCp:f?f.cp:'',utilTo:f?f.to:'',utilX:pays,
+      actNo:b0.n||'',actDate:b0.d||'',actE:b0.eq??null,actW:b0.wq??null,beT:b0.ep??null,bwT:b0.wp??null,actFee:b0.fee??null,actOther:b0.oth??null,actOtherN:b0.othN||'',
+      utilNote:fd.utilNote||'',...(p.payee2?{utilDateW:fd.utilDateW||''}:{})};
+    if(!await savePayDoc(m,pid,doc))return 'Не збереглося';setTimeout(()=>billAutoAdj().catch(()=>{}),800);toast('Збережено');
   });
   $('#sf').classList.add('wide','billf');
-  const bill1=()=>{const R=document.querySelectorAll('#uxList .uxr');return R.length===1?R[0].querySelector('[data-k=b]'):null};
-  const autoBill=()=>{const c=calc(),el=bill1();if(!manual&&el&&c.sum!=null){el.value=String(c.sum).replace('.',',');el.dispatchEvent(new Event('input',{bubbles:true}))}const n1=document.querySelector('#uxList .uxr [data-k=n]'),an=$('#f_actNo');if(n1&&an&&an.value.trim()&&!n1.dataset.touched)n1.value='акт № '+an.value.trim()};
-  $('#sf').addEventListener('input',e=>{
-    if(e.target.dataset&&e.target.dataset.k==='b'){if(e.isTrusted)manual=e.target.value.trim()!=='';return}
-    if(e.target.dataset&&e.target.dataset.k==='n'){if(e.isTrusted)e.target.dataset.touched='1';return}
-    if(e.target.closest&&e.target.closest('#uxList'))return;
-    autoBill();
-  });
-  calc();
-  const allPay=Object.entries(S.pay).map(([id,q])=>({...q,point:q.point||id.slice(8)})).sort((a,b)=>String(b.month||'').localeCompare(String(a.month||'')));
-  const payL=q=>[{cp:q.utilCp,to:q.utilTo,pid:q.point},...utilX(q).map(x=>({cp:x.cp,to:x.to,pid:q.point}))].filter(o=>o.cp||o.to);
-  const hist=allPay.flatMap(payL);
-  const uniq=a=>{const seen=new Set(),o=[];for(const v of a){const t=String(v||'').trim();if(!t||seen.has(t.toLowerCase()))continue;seen.add(t.toLowerCase());o.push(t)}return o};
-  const mine=uniq([p.payee,p.payee2,...billBankOps(m,pid).map(o=>o.name),...hist.filter(o=>o.pid===pid).map(o=>o.cp)]);
-  const others=uniq([...pointsList().flatMap(q=>[q.payee,q.payee2]),...hist.map(o=>o.cp),...Object.values(S.bankop||{}).filter(o=>+o.amt<0&&!/КОМIСIЯ|ДЕБЕТУВАННЯ|ОБСЛУГ|КЛЕЩИНСЬКИЙ|Mastercard/i.test(o.name||'')).map(o=>o.name)]).filter(v=>!mine.some(x=>x.toLowerCase()===v.toLowerCase())).sort((a,b)=>a.localeCompare(b,'uk'));
-  const cpOpts=[{g:'Цієї локації',v:mine},{g:'Інші',v:others}];
-  const toLast=cp=>{const lc=cp.toLowerCase();const h=hist.find(o=>o.pid===pid&&(o.cp||'').toLowerCase()===lc&&o.to)||hist.find(o=>(o.cp||'').toLowerCase()===lc&&o.to);return h?h.to:''};
-  const toOpts=cp=>{const lc=cp.toLowerCase();const a=uniq(hist.filter(o=>o.pid===pid).map(o=>o.to)), b=uniq(hist.filter(o=>o.pid!==pid&&lc&&(o.cp||'').toLowerCase()===lc).map(o=>o.to)).filter(v=>!a.includes(v));return [{g:'Минулі оплати цієї локації',v:a},{g:'Цей контрагент на інших локаціях',v:b}]};
-  {const L=$('#uxList');const nv=v=>v!=null&&v!==''?String(v).replace('.',','):'';
-    const renum=()=>L.querySelectorAll('.uxr .uxn').forEach((e,i)=>e.textContent='Рахунок '+(i+1));
-    let row=(x={})=>{const r=document.createElement('div');r.className='uxr';
-    r.innerHTML=`<div class="uxt"><span class="uxn"></span><button type="button" class="del" title="Видалити рахунок і оплату">Видалити</button></div>
-      <label>Рахунок / акт №<input data-k="n" autocomplete="off" value="${esc(x.n||'')}"></label><label>До сплати, грн<input data-k="b" inputmode="decimal" value="${nv(x.b)}"></label>
-      <label>Сплачено, грн<input data-k="a" inputmode="decimal" value="${x.a?nv(x.a):''}"></label><label>Дата оплати<input data-k="d" type="date" value="${x.d||''}"></label>
-      <label>Контрагент<input data-k="c" autocomplete="off" value="${esc(x.cp||'')}"></label><label>Призначення<input data-k="t" autocomplete="off" value="${esc(x.to||'')}"></label>`;
-    r.querySelector('.del').onclick=()=>{r.remove();renum();const h=$('#uxSum');if(h&&!L.children.length)h.textContent='Порожньо — після «Зберегти» рахунок і оплату буде видалено'};L.appendChild(r);renum();
-    const ci=r.querySelector('[data-k=c]'), ti=r.querySelector('[data-k=t]');
-    sugAttach(r,ci,()=>cpOpts,v=>{if(!ti.value.trim()){const t=toLast(v);if(t)ti.value=t}});
-    sugAttach(r,ti,()=>toOpts(ci.value.trim()))};
-    const pn=v=>parseNum(String(v||'').trim())||0;
-    const sumUp=()=>{let t=0,b=0,hb=0;const R=[...L.querySelectorAll('.uxr')];for(const r of R){t+=pn(r.querySelector('[data-k=a]').value);const bv=r.querySelector('[data-k=b]').value.trim();if(bv){b+=pn(bv);hb=1}}
-      if(!R.length)return;$('#uxSum').innerHTML=(hb?'До сплати '+nf2.format(b)+' · ':'')+'сплачено '+nf2.format(t)+(hb?(Math.abs(t-b)<0.01?' <b style="color:#1f9d55;font-size:1.15em">✓</b>':' · різниця '+nf2.format(t-b)):'')};
-    L.addEventListener('input',sumUp);
-    const row0=row;row=(x={})=>{row0(x);L.lastChild.querySelector('.del').addEventListener('click',()=>setTimeout(sumUp,0))};
-    {const raw=(py.utilX||[]);const xb=raw.reduce((a,i)=>a+(+i.b||0),0);
-     const b0=py.utilB0!=null?py.utilB0:(py.utilBill!=null?Math.round((+py.utilBill-xb)*100)/100:null);
-     if(py.utilPaid!=null||b0!=null||py.utilN0||py.basis)row({a:py.utilPaid,d:py.utilDate,to:py.utilTo,cp:py.utilCp,b:b0,n:py.utilN0!=null&&py.utilN0!==''?py.utilN0:(raw.some(i=>i.n)?'':py.basis)});
-     raw.forEach(i=>row(i));
-     if(!L.children.length){const c=calc();row({cp:p.payee||'',b:c.sum!=null?c.sum:null})}}
-    $('#uxAdd').onclick=()=>{row({d:todayISO(),cp:p.payee||''});sumUp()};
-    const ub=$('#uxBank');if(ub)ub.onclick=()=>{const R=[...L.querySelectorAll('.uxr')];const ops=billBankOps(m,pid);
-      ops.forEach((o,i)=>{const v={a:Math.round(-o.amt*100)/100,d:o.date,to:o.short,cp:o.name};const r=R[i];if(r&&!r.querySelector('[data-k=a]').value.trim()){const set=(k,val)=>{const e=r.querySelector('[data-k='+k+']');if(!e.value.trim()||k==='a'||k==='d')e.value=k==='a'?String(val).replace('.',','):val};set('a',v.a);set('d',v.d);set('c',v.cp);set('t',v.to)}else row(v)});sumUp()};
-    sumUp()}
+  const host=$('#blist');
+  const payRowH=(q={})=>`<div class="bpay"><input data-k="a" inputmode="decimal" placeholder="сума" value="${nv(q.a)}"><input data-k="d" type="date" value="${q.d||''}"><input data-k="cp" placeholder="кому (необов'язково)" value="${esc(q.cp||'')}" list="cpList"><button type="button" class="del" title="Видалити оплату">×</button></div>`;
+  const card=(b,i)=>{const el=document.createElement('div');el.className='bcard';
+    el.innerHTML=`<div class="bhd"><b>Акт / рахунок ${i+1}</b><button type="button" class="del bdel">Видалити</button></div>
+     <div class="bmeta"><label>№<input data-k="n" value="${esc(b.n||'')}" autocomplete="off"></label><label>Дата<input data-k="dt" type="date" value="${b.d||''}"></label></div>
+     <div class="atab"><div class="arow ah"><span>Найменування</span><span>Кіл-ть</span><span>Од.</span><span>Ціна</span><span>Сума</span></div>
+      <div class="arow"><span class="an">Електроенергія<div class="note" data-c="e"></div></span><input data-k="eq" inputmode="decimal" value="${nv(b.eq)}"><span class="au">кВт</span><input data-k="ep" inputmode="decimal" value="${nv(b.ep)}"><b class="as" data-s="e"></b></div>
+      <div class="arow"><span class="an">Вода (ХВП)<div class="note" data-c="w"></div></span><input data-k="wq" inputmode="decimal" value="${nv(b.wq)}"><span class="au">м³</span><input data-k="wp" inputmode="decimal" value="${nv(b.wp)}"><b class="as" data-s="w"></b></div>
+      <div class="arow a2"><span class="an">Абонплата лічильника</span><input data-k="fee" inputmode="decimal" value="${nv(b.fee)}" placeholder="сума"></div>
+      <div class="arow a2"><span class="an"><input data-k="othN" value="${esc(b.othN||'')}" placeholder="Інше (що саме)"></span><input data-k="oth" inputmode="decimal" value="${nv(b.oth)}" placeholder="сума"></div>
+      <div class="arow at"><span>Разом за актом</span><b class="as" data-s="t"></b></div></div>
+     <div class="bph"><span>Оплати</span><span class="note" data-s="st"></span></div><div class="bpays">${(b.pays||[]).map(payRowH).join('')}</div>
+     <button type="button" class="btn sm bpadd">+ Оплата</button>`;
+    el.querySelector('.bdel').onclick=()=>{el.remove();renum();upd()};
+    el.querySelector('.bpadd').onclick=()=>{el.querySelector('.bpays').insertAdjacentHTML('beforeend',payRowH({d:todayISO(),cp:p.payee||''}));upd()};
+    el.addEventListener('click',e=>{if(e.target.matches('.bpay .del')){e.target.closest('.bpay').remove();upd()}});
+    host.appendChild(el)};
+  const renum=()=>host.querySelectorAll('.bcard .bhd b').forEach((e,i)=>e.textContent='Акт / рахунок '+(i+1));
+  function read(){const bills=[];let err='';
+    for(const el of host.querySelectorAll('.bcard')){const g=k=>{const i=el.querySelector('[data-k='+k+']');return i?i.value.trim():''};const nk=k=>{const v=pn(g(k));if(g(k)&&v===null)err='Не зрозумів число. Можна писати 316, 316,5 або 316.5.';return v};
+      const eq=nk('eq'),ep=nk('ep'),wq=nk('wq'),wp=nk('wp'),fee=nk('fee'),oth=nk('oth');
+      const es=eq!=null&&ep!=null?Math.round(eq*ep*100)/100:null, ws=wq!=null&&wp!=null?Math.round(wq*wp*100)/100:null;
+      const has=[es,ws,fee,oth].some(v=>v!=null), sum=has?Math.round(((es||0)+(ws||0)+(fee||0)+(oth||0))*100)/100:null;
+      const pays=[];for(const r of el.querySelectorAll('.bpay')){const a=pn(r.querySelector('[data-k=a]').value);if(r.querySelector('[data-k=a]').value.trim()&&a===null)err='Не зрозумів суму оплати';if(a!=null)pays.push({a,d:r.querySelector('[data-k=d]').value||'',cp:r.querySelector('[data-k=cp]').value.trim(),to:''})}
+      if(!has&&!pays.length&&!g('n'))continue;
+      bills.push({n:g('n'),d:g('dt'),eq,ep,wq,wp,fee,oth,othN:g('othN'),es,ws,sum,pays,el})}
+    return {bills:bills.map(({el,...b})=>b),els:bills.map(b=>b.el),raw:bills,err}}
+  function upd(){const R=read();
+    for(const b of R.raw){const el=b.el, s=k=>el.querySelector('[data-s='+k+']');s('e').textContent=b.es!=null?nf2.format(b.es):'—';s('w').textContent=b.ws!=null?nf2.format(b.ws):'—';s('t').textContent=b.sum!=null?nf2.format(b.sum):'—';
+      const pd=b.pays.reduce((a,q)=>a+q.a,0);s('st').innerHTML=b.sum==null?'':pd?(Math.abs(pd-b.sum)<0.01?'<b style="color:var(--good)">сплачено ✓</b>':pd<b.sum?'сплачено '+nf2.format(pd)+' · <b style="color:var(--warn)">залишок '+nf2.format(b.sum-pd)+'</b>':'переплата '+nf2.format(pd-b.sum)):'<b style="color:var(--warn)">не сплачено</b>';
+      const c=(k,our,q)=>{const n=el.querySelector('[data-c='+k+']');if(!n)return;n.innerHTML=our==null?'':'наше: '+nf1.format(our)+(q==null?'':Math.abs(q-our)<0.0005?' <b style="color:var(--good)">✓</b>':` <b style="color:var(--warn)">(${q-our>0?'+':''}${nf1.format(Math.round((q-our)*1000)/1000)})</b>`)};
+      if(b===R.raw[0]){c('e',ourE,b.eq);c('w',ourW,b.wq)}}
+    const tot=R.raw.reduce((a,b)=>a+(b.sum||0),0), paid=R.raw.reduce((a,b)=>a+b.pays.reduce((s_,q)=>s_+q.a,0),0), d=Math.round((tot-est)*100)/100;
+    $('#bTot').innerHTML=R.raw.length?`Разом за актами <b>${nf2.format(tot)}</b> · сплачено <b>${nf2.format(paid)}</b>${tot-paid>0.005?' · <span style="color:var(--warn)">не сплачено '+nf2.format(tot-paid)+'</span>':''}<br><span class="note">нараховано за нашими показниками ${f0(est)}${est&&tot?(Math.abs(d)<0.01?' ✓':' · різниця <b>'+(d>0?'+':'')+nf2.format(d)+'</b> → у фінрез'):''}</span>`:'<span class="note">Додайте акт / рахунок</span>'}
+  B.forEach(card);
+  if(!B.length)card({eq:ourE,ep:u.eT??t.eT,wq:ourW,wp:u.wT??t.wT,fee:+p.wFee||null,pays:[]},0);
+  $('#bAdd').onclick=()=>{card({pays:[]},host.children.length);upd()};
+  host.addEventListener('input',upd);
+  {const dl=document.createElement('datalist');dl.id='cpList';dl.innerHTML=[p.payee,p.payee2].filter(Boolean).map(v=>`<option value="${esc(v)}">`).join('');host.appendChild(dl)}
+  upd();
 }
 function sugAttach(host,inp,getOpts,onPick){let box=null;
   const hide=()=>{if(box){box.remove();box=null}};
