@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261206d">
+<meta name="wl-build" content="20261206e">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261206d"></script>
+<script src="config.js?v=20261206e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261206d"></script>
+<script src="shim.js?v=20261206e"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2501,7 +2501,7 @@ function editBill(pid,mm){
   let B=Array.isArray(py.bills)&&py.bills.length?JSON.parse(JSON.stringify(py.bills)):null;
   if(!B){const pays=[];if(py.utilPaid!=null)pays.push({a:+py.utilPaid,d:py.utilDate||'',cp:py.utilCp||'',to:py.utilTo||''});for(const i of utilX(py))pays.push({a:+i.a,d:i.d||'',cp:i.cp||'',to:i.to||''});
     B=[{n:py.actNo||py.utilN0||py.basis||'',d:py.actDate||'',eq:py.actE??ourE,ep:py.beT??u.eT??t.eT,wq:py.actW??ourW,wp:py.bwT??u.wT??t.wT,fee:py.actFee??(+p.wFee||null),oth:py.actOther??null,othN:py.actOtherN||'',sum0:py.utilBill??null,pays}]}
-  const fields=`<div class="full" id="blist"></div><div class="full" style="margin:4px 0 8px"><button type="button" class="btn sm" id="bAdd">+ Ще акт / рахунок</button></div>
+  const fields=`<div class="full" id="blist"></div><div class="full" style="margin:4px 0 8px"><button type="button" class="btn sm" id="bAdd">+ Ще рахунок</button></div>
     <div class="full calc" id="bTot"></div>`+
     (p.payee2?`<div class="sub">З них за воду окремо · ${esc(p.payee2)}</div>`+fld('waterDue','Нараховано за воду, грн',py.waterDue??'')+fld('utilPaidW','Сплачено за воду, грн',py.utilPaidW??'')+fld('utilDateW','Дата оплати за воду',py.utilDateW||'',{type:'date'})+'':'')+
     fld('utilNote','Коментар',py.utilNote||py.note||'',{type:'text',full:true});
@@ -2521,21 +2521,21 @@ function editBill(pid,mm){
   const host=$('#blist');
   const payRowH=(q={})=>`<div class="bpay"><input data-k="a" inputmode="decimal" placeholder="сума" value="${nv(q.a)}"><input data-k="d" type="date" value="${q.d||''}"><input data-k="cp" placeholder="кому (необов'язково)" value="${esc(q.cp||'')}" list="cpList"><button type="button" class="del" title="Видалити оплату">×</button></div>`;
   const card=(b,i)=>{const el=document.createElement('div');el.className='bcard';
-    el.innerHTML=`<div class="bhd"><b>Акт / рахунок ${i+1}</b><button type="button" class="del bdel">Видалити</button></div>
+    el.innerHTML=`<div class="bhd"><b>Рахунок</b><button type="button" class="del bdel">Видалити</button></div>
      <div class="bmeta"><label>№<input data-k="n" value="${esc(b.n||'')}" autocomplete="off"></label><label>Дата<input data-k="dt" type="date" value="${b.d||''}"></label></div>
      <div class="atab"><div class="arow ah"><span>Найменування</span><span>Кіл-ть</span><span>Од.</span><span>Ціна</span><span>Сума</span></div>
       <div class="arow"><span class="an">Електроенергія<div class="note" data-c="e"></div></span><input data-k="eq" inputmode="decimal" value="${nv(b.eq)}"><span class="au">кВт</span><input data-k="ep" inputmode="decimal" value="${nv(b.ep)}"><b class="as" data-s="e"></b></div>
       <div class="arow"><span class="an">Вода (ХВП)<div class="note" data-c="w"></div></span><input data-k="wq" inputmode="decimal" value="${nv(b.wq)}"><span class="au">м³</span><input data-k="wp" inputmode="decimal" value="${nv(b.wp)}"><b class="as" data-s="w"></b></div>
       <div class="arow a2"><span class="an">Абонплата лічильника</span><input data-k="fee" inputmode="decimal" value="${nv(b.fee)}" placeholder="сума"></div>
       <div class="arow a2"><span class="an"><input data-k="othN" value="${esc(b.othN||'')}" placeholder="Інше (що саме)"></span><input data-k="oth" inputmode="decimal" value="${nv(b.oth)}" placeholder="сума"></div>
-      <div class="arow at"><span>Разом за актом</span><b class="as" data-s="t"></b></div></div>
+      <div class="arow at"><span>Разом за рахунком</span><b class="as" data-s="t"></b></div></div>
      <div class="bph"><span>Оплати</span><span class="note" data-s="st"></span></div><div class="bpays">${(b.pays||[]).map(payRowH).join('')}</div>
      <button type="button" class="btn sm bpadd">+ Оплата</button>`;
     el.querySelector('.bdel').onclick=()=>{el.remove();renum();upd()};
     el.querySelector('.bpadd').onclick=()=>{el.querySelector('.bpays').insertAdjacentHTML('beforeend',payRowH({d:todayISO(),cp:p.payee||''}));upd()};
     el.addEventListener('click',e=>{if(e.target.matches('.bpay .del')){e.target.closest('.bpay').remove();upd()}});
     host.appendChild(el)};
-  const renum=()=>host.querySelectorAll('.bcard .bhd b').forEach((e,i)=>e.textContent='Акт / рахунок '+(i+1));
+  const renum=()=>{};
   function read(){const bills=[];let err='';
     for(const el of host.querySelectorAll('.bcard')){const g=k=>{const i=el.querySelector('[data-k='+k+']');return i?i.value.trim():''};const nk=k=>{const v=pn(g(k));if(g(k)&&v===null)err='Не зрозумів число. Можна писати 316, 316,5 або 316.5.';return v};
       const eq=nk('eq'),ep=nk('ep'),wq=nk('wq'),wp=nk('wp'),fee=nk('fee'),oth=nk('oth');
@@ -2551,7 +2551,7 @@ function editBill(pid,mm){
       const c=(k,our,q)=>{const n=el.querySelector('[data-c='+k+']');if(!n)return;n.innerHTML=our==null?'':'наше: '+nf1.format(our)+(q==null?'':Math.abs(q-our)<0.0005?' <b style="color:var(--good)">✓</b>':` <b style="color:var(--warn)">(${q-our>0?'+':''}${nf1.format(Math.round((q-our)*1000)/1000)})</b>`)};
       if(b===R.raw[0]){c('e',ourE,b.eq);c('w',ourW,b.wq)}}
     const tot=R.raw.reduce((a,b)=>a+(b.sum||0),0), paid=R.raw.reduce((a,b)=>a+b.pays.reduce((s_,q)=>s_+q.a,0),0), d=Math.round((tot-est)*100)/100;
-    $('#bTot').innerHTML=R.raw.length?`Разом за актами <b>${nf2.format(tot)}</b> · сплачено <b>${nf2.format(paid)}</b>${tot-paid>0.005?' · <span style="color:var(--warn)">не сплачено '+nf2.format(tot-paid)+'</span>':''}<br><span class="note">нараховано за нашими показниками ${f0(est)}${est&&tot?(Math.abs(d)<0.01?' ✓':' · різниця <b>'+(d>0?'+':'')+nf2.format(d)+'</b> → у фінрез'):''}</span>`:'<span class="note">Додайте акт / рахунок</span>'}
+    $('#bTot').innerHTML=R.raw.length?`Разом за рахунками <b>${nf2.format(tot)}</b> · сплачено <b>${nf2.format(paid)}</b>${tot-paid>0.005?' · <span style="color:var(--warn)">не сплачено '+nf2.format(tot-paid)+'</span>':''}<br><span class="note">нараховано за нашими показниками ${f0(est)}${est&&tot?(Math.abs(d)<0.01?' ✓':' · різниця <b>'+(d>0?'+':'')+nf2.format(d)+'</b> → у фінрез'):''}</span>`:'<span class="note">Додайте рахунок</span>'}
   B.forEach(card);
   if(!B.length)card({eq:ourE,ep:u.eT??t.eT,wq:ourW,wp:u.wT??t.wT,fee:+p.wFee||null,pays:[]},0);
   $('#bAdd').onclick=()=>{card({pays:[]},host.children.length);upd()};
