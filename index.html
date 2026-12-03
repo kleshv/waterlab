@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261206l">
+<meta name="wl-build" content="20261206m">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261206l"></script>
+<script src="config.js?v=20261206m"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261206l"></script>
+<script src="shim.js?v=20261206m"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1091,12 +1091,14 @@ function devMonthHtml(m){
   const fk=r=>r.fund==='inc'?'з доходу':(r.who||'Влад');
   const locN=r=>{const k=Object.keys(r.loc||{});return k.length===1?ilName(k[0]):k.length?k.length+' точки':''};
   const tot=R.reduce((a,r)=>a+r.a,0), inc=R.filter(r=>r.fund==='inc').reduce((a,r)=>a+r.a,0);
+  const invL=i=>{const v=(S.inv||{})[i];return v?'з інвестиції '+esc(v.investor||'')+(v.usd?' '+f0(v.usd)+' $':' '+f0(v.hrn))+(v.date?' від '+dmy(v.date).slice(0,5):''):'з інвестиції'};
+  const srcTag=r=>r.fund==='inc'?'<span class="pill capex" style="font-size:11px">з доходу · у фінрезі</span>':`<span class="pill" style="font-size:11px">${r.inv?invL(r.inv):'власні кошти '+esc(r.who||'')} · не у фінрезі</span>`;
   const rows=R.map(r=>{const isExp=String(r.id).startsWith('exp:'), act=canWrite?(isExp?'editExp':'editDevx'):'', id=isExp?r.id.slice(4):r.id;
-    return `<tr class="${act?'click':''}" data-act="${act}" data-id="${esc(id)}"><td class="${r.d?'':'mut'}">${r.d?r.d.slice(8,10)+'.'+r.d.slice(5,7):'—'}</td><td>${esc(r.p||'')}<div class="note">${esc([locN(r),r.typ].filter(Boolean).join(' · '))}</div></td><td class="num">${f0(r.a)}</td></tr>`}).join('');
+    return `<tr class="${act?'click':''}" data-act="${act}" data-id="${esc(id)}"><td class="${r.d?'':'mut'}">${r.d?r.d.slice(8,10)+'.'+r.d.slice(5,7):'—'}</td><td>${esc(r.p||'')}<div class="note">${esc([locN(r),r.typ].filter(Boolean).join(' · '))}</div><div style="margin-top:3px">${srcTag(r)}</div></td><td class="num">${f0(r.a)}</td></tr>`}).join('');
   return `<section class="card"><div class="shead"><h2>Інвестиції · розвиток</h2></div>
-  <p class="note" style="margin:0 0 8px">Не входить в операційні витрати. «З доходу» зменшує суму до розподілу, не прибуток.</p>
+  <p class="note" style="margin:0 0 8px">Не входить в операційні витрати. <b>«З доходу»</b> — є у фінрезі (капвкладення), зменшує суму до розподілу, не прибуток. <b>«З інвестиції»</b> — оплачено з внесених грошей, у фінрез не потрапляє.</p>
   <div class="tbl"><table><thead><tr><th>Дата</th><th>На що</th><th class="num">Сума</th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="note">У цьому місяці витрат розвитку немає.</td></tr>'}</tbody>
-  ${R.length?`<tfoot><tr><td colspan="2">Разом${expFilter==='all'?'':' · '+esc(expFilter)}${inc&&inc<tot?' <span class="note">· з доходу '+f0(inc)+'</span>':''}</td><td class="num">${f0(tot)}</td></tr></tfoot>`:''}</table></div></section>`}
+  ${R.length?`<tfoot><tr><td colspan="2">Разом${expFilter==='all'?'':' · '+esc(expFilter)}${inc&&inc<tot?' <span class="note">· з доходу (у фінрезі) '+f0(inc)+' · з інвестицій '+f0(tot-inc)+'</span>':''}</td><td class="num">${f0(tot)}</td></tr></tfoot>`:''}</table></div></section>`}
 
 /* Інкасація (Ф2): факт за об'їзд — купюри + монети; звірка з CRM (≈ готівкові продажі з минулої інкасації до дня перед цією, або точно — журнал інкасацій Gwaters, коли є) */
 /* інкасація по точках за журналом Gwaters (gwinc.pts: {pid:{b,c,t}}) */
