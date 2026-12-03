@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261206o">
+<meta name="wl-build" content="20261206p">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261206o"></script>
+<script src="config.js?v=20261206p"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261206o"></script>
+<script src="shim.js?v=20261206p"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -459,7 +459,7 @@ function opLedger(){const st=S.meta.settings||{}, s0=st.settleStart||st.start||'
   let pre=monthsList().filter(m=>m>=s0&&m<start).reduce((a,m)=>{const c=calc(m);return a+((c.bank||c.cash)?c.owed:0)},0)+(+st.opening||0);
   const M=monthsList().filter(m=>m>=start).map(m=>{const c=calc(m), pend=!(c.bank||c.cash);return {m,owed:pend?0:Math.round(c.owed*100)/100,closed:isClosed(m),pend,paid:0,P:[]}});
   const P0=Object.entries(S.settle||{}).filter(([,p])=>(p.date||'')>=s0+'-01'&&p.for!=='dev').map(([id,p])=>({id,p,date:p.date,a:(p.from==='Даниїл'?-1:1)*(+p.amount||0)})).sort((a,b)=>a.date.localeCompare(b.date));
-  const P=[], prev=[];for(const q of P0){if(!q.p.for&&Math.abs(pre)>0.5&&Math.sign(q.a)===Math.sign(pre)){const t=Math.sign(pre)*Math.min(Math.abs(pre),Math.abs(q.a));pre-=t;prev.push({...q,part:t});const r=q.a-t;if(Math.abs(r)>0.005)P.push({...q,a:r});}else if(q.date>=start+'-01')P.push(q)}
+  const P=[], prev=[];for(const q of P0){if(!q.p.for&&Math.abs(pre)>0.5&&Math.sign(q.a)===Math.sign(pre)){const t=Math.sign(pre)*Math.min(Math.abs(pre),Math.abs(q.a));pre-=t;prev.push({...q,part:t});const r=q.a-t;if(Math.abs(r)>=1)P.push({...q,a:r});}else if(q.date>=start+'-01')P.push(q)}
   let rest=0;for(const q of P){let a=q.a;
     for(const x of M){const need=x.owed-x.paid;if(Math.abs(need)<0.005||Math.sign(need)!==Math.sign(a))continue;const t=Math.sign(a)*Math.min(Math.abs(a),Math.abs(need));x.paid+=t;x.P.push({...q,part:t});a-=t;if(Math.abs(a)<0.005)break}
     if(Math.abs(a)>=0.005){rest+=a;const L=M[M.length-1];if(L)L.P.push({...q,part:a,over:1})}}
