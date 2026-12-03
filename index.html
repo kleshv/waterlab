@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261206h">
+<meta name="wl-build" content="20261206i">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261206h"></script>
+<script src="config.js?v=20261206i"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261206h"></script>
+<script src="shim.js?v=20261206i"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -1305,7 +1305,7 @@ function trCard(m){let k=0,c=0,has=false;for(const g of Object.values(S.sales||{
 function trMin(m){let l=0,mm=0;for(const g of Object.values(S.gwday||{}))if(g.month===m&&(!trPts.size||trPts.has(g.point)))for(const v of Object.values(g.d||{})){if(v[3]==null)continue;l+=+v[0]||0;mm+=+v[3]||0}return {l,m:mm}}
 let trOpen=false;
 /* рейтинг точок: будь-який показник з двох таблиць, за місяць або весь рік */
-const RKM=[['L','Літри'],['Ld','Літрів на день'],['R','Виручка'],['price','Ціна, ₴/л'],['cost','Собівартість, ₴/л'],['min','Мінералізована, %'],['opex','Витрати'],['op','Прибуток'],['pct','Прибуток, %'],['card','Картка, %']];
+const RKM=[['L','Літри'],['Ld','Літрів на день'],['R','Виручка'],['price','Ціна, ₴/л'],['cost','Собівартість, ₴/л'],['min','Мінералізована, %'],['opex','Витрати'],['op','Прибуток'],['pct','Прибуток, %'],['card','Картка, %'],['cash','Готівка, %']];
 let rkMetric='op', rkPer='all';
 function rankHtml(cs,Y){const months=cs.map(c=>c.m), per=months.includes(rkPer)?rkPer:'all', use=per==='all'?cs:cs.filter(c=>c.m===per);
   const ids=new Set();for(const r of Object.values(S.pm))if(months.includes(r.month))ids.add(r.point);
@@ -1313,11 +1313,11 @@ function rankHtml(cs,Y){const months=cs.map(c=>c.m), per=months.includes(rkPer)?
   for(const p of pointsList().filter(p=>ids.has(p.id)&&p.id!=='p00')){trPts=new Set([p.id]);const a={L:0,R:0,opex:0,op:0,mL:0,gL:0,d:0,k:0,c:0};
     for(const c of use){const x=trX(c), mn=trMin(c.m);a.L+=x.L;if(x.L)a.d+=salDays(c.m);a.R+=x.R;a.opex+=x.opex;a.op+=x.op;a.mL+=mn.m;a.gL+=mn.l;const kc=trCard(c.m);a.k+=kc.k;a.c+=kc.c}
     if(!a.L&&!a.R)continue;
-    const v={L:a.L,Ld:a.d?a.L/a.d:null,R:a.R,opex:a.opex,op:a.op,price:a.L?a.R/a.L:null,cost:a.L?a.opex/a.L:null,min:a.gL?a.mL/a.gL*100:null,pct:a.R?a.op/a.R*100:null,card:a.k+a.c?a.k/(a.k+a.c)*100:null}[rkMetric];
+    const v={L:a.L,Ld:a.d?a.L/a.d:null,R:a.R,opex:a.opex,op:a.op,price:a.L?a.R/a.L:null,cost:a.L?a.opex/a.L:null,min:a.gL?a.mL/a.gL*100:null,pct:a.R?a.op/a.R*100:null,card:a.k+a.c?a.k/(a.k+a.c)*100:null,cash:a.k+a.c?a.c/(a.k+a.c)*100:null}[rkMetric];
     if(v!=null)rows.push([p.name,v])}
   trPts=save;
   const asc=rkMetric==='cost'||rkMetric==='opex';rows.sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
-  const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1), fmt=v=>['price','cost'].includes(rkMetric)?nf2.format(v):['min','pct','card'].includes(rkMetric)?v.toFixed(1).replace('.',',')+'%':f0(v);
+  const mx=Math.max(...rows.map(r=>Math.abs(r[1])),1), fmt=v=>['price','cost'].includes(rkMetric)?nf2.format(v):['min','pct','card','cash'].includes(rkMetric)?v.toFixed(1).replace('.',',')+'%':f0(v);
   const sel=(id,opts,cur)=>`<select id="${id}" style="flex:1;min-width:0">${opts.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`).join('')}</select>`;
   return `<section class="card"><h2>Рейтинг точок</h2><div style="display:flex;gap:8px;margin:0 0 10px">${sel('rkM',RKM,rkMetric)}${sel('rkP',[['all','Весь '+Y]].concat(months.slice().reverse().map(m=>[m,cap(MN[+m.slice(5)-1])])),per)}</div>
     ${rows.length?rows.map(([n,v],i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span class="note" style="text-align:right">${i+1}</span><div><div style="font-size:13.5px">${esc(n)}</div><div style="height:6px;border-radius:4px;margin-top:4px;background:${v<0?'var(--neg,#c53030)':'var(--accent,#2b6cb0)'};opacity:.75;width:${Math.max(2,Math.abs(v)/mx*100)}%"></div></div><b class="num" style="font-size:13.5px">${fmt(v)}</b></div>`).join(''):'<p class="note">Немає даних</p>'}
