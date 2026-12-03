@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261205z">
+<meta name="wl-build" content="20261206a">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -355,9 +355,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261205z"></script>
+<script src="config.js?v=20261206a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261205z"></script>
+<script src="shim.js?v=20261206a"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2458,7 +2458,7 @@ function utilPaySection(m){
   const sts=bankSts(), lst=sts[sts.length-1];
   const fromBank=pts.map(p=>({p,ops:billBankOps(m,p.id),py:S.pay[m+'_'+p.id]||{}})).filter(o=>o.ops.length&&o.py.utilPaid==null&&!utilX(o.py).length);
   const bankBar=canWrite?`<div class="calc" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span>${lst?'Виписка є по '+dmy(lst.last||lst.to):'Виписку ще не завантажено'}${fromBank.length?` · <b>знайдено оплати для ${fromBank.length} точок</b>`:''}</span>
-    <span style="display:flex;gap:6px;flex-wrap:wrap">${fromBank.length?`<button type="button" class="btn sm pri" data-act="utilFromBank" data-id="${m}">Перенести з виписки</button>`:''}<label class="btn sm ${fromBank.length?'':'pri'}" style="cursor:pointer">Завантажити виписку<input type="file" accept=".xls,.xlsx" data-bankup="1" hidden></label></span></div>`:'';
+    <span style="display:flex;gap:6px;flex-wrap:wrap">${fromBank.length?`<button type="button" class="btn sm pri" data-act="utilFromBank" data-id="${m}">Перенести з виписки</button>`:''}<label class="btn sm ${fromBank.length?'':'pri'}" style="cursor:pointer">Завантажити виписку<input type="file" accept=".xls,.xlsx" data-bankup="1" hidden></label><label class="btn sm pri" style="cursor:pointer">📷 Акт з фото / PDF<input type="file" accept="image/*,application/pdf" data-actscan="${m}" hidden></label></span></div>`:'';
   return `<section class="card" id="utilpay"><div class="shead"><h2>Рахунки та оплата комуналки</h2><span class="note">не закрито ${open} з ${pts.length}</span></div>${bankBar}
   <div class="tiles t3"><div class="tile"><div class="l">До сплати</div><div class="v">${f0(due)}</div><div class="s">за рахунками / показниками</div></div>
     <button type="button" class="tile tapt" data-act="utilPaidInfo" data-id="${m}"><div class="l">Сплачено ▸</div><div class="v">${f0(paid)}</div><div class="s">за ${mLabel(m).toLowerCase()}</div></button>
@@ -3290,7 +3290,44 @@ async function bankSave(p){const sb=window.__sb;
     await w(()=>db.doc('bankop/'+stId).set(stDoc));
     S.bankop={...(S.bankop||{})};for(const d of docs)S.bankop[d.id]=d.data;S.bankop[stId]=stDoc;
     toast('Виписку завантажено: '+keep.length+' операцій з '+dmy(keepFrom))}}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bankup)bankUpload(t)});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.bankup)bankUpload(t);if(t&&t.dataset&&t.dataset.actscan)actScan(t)});
+/* ---------- акт орендодавця з фото / PDF → рахунок комуналки (Edge Function act-ocr → Claude) ---------- */
+const MON_UA=['січ','лют','бер','квіт','трав','черв','лип','серп','верес','жовт','листоп','груд'];
+function actImg(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.9).split(',')[1])};im.onerror=no;im.src=u})}
+function fileB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)})}
+function actPoint(a){const nums=String(a.contract||'').match(/\d{4,}/g)||[];
+  for(const p of pointsList()){const c=((p.contract||'')+' '+(p.contract2||''));if(nums.some(n=>c.includes(n)))return p.id}
+  const ids=cpPids(a.payee||'');if(ids.length===1)return ids[0];
+  const nrm=t=>String(t||'').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi,' ').trim();const pa=nrm(a.payee);
+  const hit=pointsList().filter(p=>p.payee&&pa&&(pa.includes(nrm(p.payee))||nrm(p.payee).includes(pa)));return hit.length===1?hit[0].id:''}
+function actMonth(a,dflt){if(/^\d{4}-\d{2}$/.test(a.period||''))return a.period;const tx=(a.items||[]).map(i=>i.name).join(' ').toLowerCase();
+  for(let i=0;i<12;i++)if(tx.includes(MON_UA[i])){const y=(tx.match(/20\d\d/)||[(a.date||dflt).slice(0,4)])[0];return y+'-'+String(i+1).padStart(2,'0')}
+  return dflt}
+async function actScan(inp){const f=inp.files&&inp.files[0];const m0=inp.dataset.actscan;inp.value='';if(!f)return;if(!window.wlStore||!window.wlStore.actOcr){toast('Недоступно в цьому перегляді');return}
+  try{toast('Читаю акт…');const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);if(isPdf&&f.size>8e6){toast('PDF завеликий (до 8 МБ)');return}
+    const data=isPdf?await fileB64(f):await actImg(f);const res=await window.wlStore.actOcr({data,mt:isPdf?'application/pdf':'image/jpeg'});
+    if(!res||!res.act){toast('Не вдалося прочитати акт'+(res&&res.error?' ('+res.error+')':''));return}
+    actSheet(res.act,res.sumsOk,m0)}catch(e){toast('Не вдалося: '+(e.message||e))}}
+function actSheet(a,sumsOk,m0){const pid0=actPoint(a), m=actMonth(a,m0), m0x=m, I=a.items||[], S_=k=>I.filter(i=>i.kind===k).reduce((s_,i)=>s_+(+i.sum||0),0);
+  const rent=S_('rent'), util=Math.round((S_('elec')+S_('water')+S_('fee')+S_('other'))*100)/100, W=I.find(i=>i.kind==='water'), E=I.find(i=>i.kind==='elec');
+  const L=pointsList().filter(p=>p.id!=='p00');
+  const cmp=(pid,m=m0x)=>{if(!pid)return '';const u=S.util[m+'_'+pid]||{}, r=S.pm[m+'_'+pid]||{}, x=payRow(m,pid), est=Math.round(((+r.water||0)+(+r.elec||0))*100)/100, row=[];
+    const c=(l,our,act,un)=>`<div class="kv"><span>${l}</span><b>${our==null?'—':nf1.format(our)} → ${act==null?'—':nf1.format(act)} ${un}${our!=null&&act!=null&&Math.abs(our-act)>0.005?` <span style="color:var(--warn)">(${act-our>0?'+':''}${nf1.format(Math.round((act-our)*100)/100)})</span>`:' <span style="color:var(--good)">✓</span>'}</b></div>`;
+    row.push(c('Вода, м³ (наше → акт)',u.wUse??null,W?W.qty:null,''));row.push(c('Світло, кВт·год',u.eUse??null,E?E.qty:null,''));
+    row.push(c('Комуналка, грн',est||null,util,''));row.push(c('Оренда, грн',x.rentDue||null,rent||null,''));
+    return `<div class="glabel" style="margin-top:10px">Порівняння з нашим нарахуванням · ${mLabel(m).toLowerCase()}</div>${row.join('')}${Math.abs(util-est)>0.005&&est?`<p class="note">Різниця ${util-est>0?'+':''}${f0(util-est)} грн піде у фінрез як «Коригування комуналки».</p>`:''}`};
+  const items=I.map(i=>`<div class="kv"><span>${esc(i.name)}<div class="note">${{rent:'оренда',elec:'світло',water:'вода',fee:'абонплата',other:'інше'}[i.kind]||i.kind}${i.qty!=null?' · '+nf1.format(i.qty)+' '+esc(i.unit||'')+(i.price!=null?' × '+String(i.price).replace('.',','):''):''}</div></span><b>${nf2.format(+i.sum||0)}</b></div>`).join('');
+  const html=`<div class="note">${esc([a.payee,a.number?'акт № '+a.number:'',a.date?dmy(a.date):'',a.contract?'договір '+a.contract:''].filter(Boolean).join(' · '))}</div>
+   <div class="form" style="margin-top:8px">${sel('apid','Точка',pid0,[['','— оберіть —'],...L.map(p=>[p.id,p.name])])}${sel('am','Місяць',m,monthsList().slice().reverse().map(x=>[x,mLabel(x)]))}</div>
+   <div class="glabel" style="margin-top:10px">Рядки акту</div>${items}<div class="kv final"><span><b>Разом</b>${sumsOk?'':' <span class="neg">· сума рядків ≠ разом, перевірте</span>'}</span><b>${nf2.format(+a.total||0)}</b></div>
+   <div class="kv"><span>З них комуналка (світло, вода, абонплата, інше)</span><b>${nf2.format(util)}</b></div>${rent?`<div class="kv"><span>Оренда</span><b>${nf2.format(rent)}</b></div>`:''}
+   <div id="actCmp">${cmp(pid0)}</div>${a.note?`<p class="note">${esc(a.note)}</p>`:''}`;
+  openSheet('Акт з фото',a.payee||'',html,async fd=>{const pid=fd.apid, mm=fd.am;if(!pid)return 'Оберіть точку';if(!S.pm[mm+'_'+pid])return 'У цьому місяці точки немає';
+    const py=S.pay[mm+'_'+pid]||{}, patch={utilBill:util,basis:a.number?'акт № '+a.number:'',actNo:a.number||'',actDate:a.date||'',actItems:I,actTotal:+a.total||0,actRent:rent||null};
+    if(W&&W.price!=null)patch.bwT=+W.price;if(E&&E.price!=null)patch.beT=+E.price;if(W&&W.qty!=null)patch.actW=+W.qty;if(E&&E.qty!=null)patch.actE=+E.qty;
+    if(py.utilB0==null)patch.utilB0=util;if(!py.utilN0)patch.utilN0=patch.basis;
+    if(!await savePayDoc(mm,pid,patch))return 'Не збереглося';toast('Акт внесено: '+((S.points[pid]||{}).name||pid)+' · '+f0(util)+' грн');setTimeout(()=>billAutoAdj&&billAutoAdj().catch(()=>{}),800)});
+  setTimeout(()=>{const s1=$('#f_apid'),s2=$('#f_am'),up=()=>{const x=$('#actCmp');if(x)x.innerHTML=cmp(s1.value,s2.value)};if(s1)s1.onchange=up;if(s2)s2.onchange=up},50)}
 /* «Де гроші й де прибуток» — як у фільтрах */
 let balD={},balT={};function balTog(k){const L=balD[k];if(!L)return;const tot=L.reduce((a,[,v])=>a+(+v||0),0);
   infoSheet(balT[k]||'Розшифровка','',`<div class="check">${L.map(([t,v])=>`<span>${t}</span><span class="num">${v==null?'':f0(v)}</span>`).join('')}<span><b>Разом</b></span><span class="num"><b>${f0(tot)}</b></span></div>`)}
