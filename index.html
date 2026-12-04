@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261208a">
+<meta name="wl-build" content="20261208b">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261208a"></script>
+<script src="config.js?v=20261208b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261208a"></script>
+<script src="shim.js?v=20261208b"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -2172,14 +2172,29 @@ function utilInfo(v){
     let h=kv('Вода',nf1.format(+u.wUse||0)+' м³ × '+String(+u.wT||0).replace('.',',')+' = '+f0(u.wSum))+(fe?kv('Абонплата лічильника води',nf2.format(fe)):'')+kv('Світло',nf1.format(+u.eUse||0)+' кВт·год × '+String(+u.eT||0).replace('.',',')+' = '+f0(u.eSum))+kv('Разом','<b>'+f0(tot)+' грн</b>');
     if(lit)h+=kv('На 1 проданий літр',fmt1(perL(u.wUse,lit))+' л води · '+fmt1(perL(u.eUse,lit))+' Вт·год')+kv('Вартість на 1 л',nf2.format(tot/lit)+' грн');
     infoSheet('Комуналка · '+(p.name||pid),mLabel(m)+(lit?' · продано '+nf1.format(lit)+' л':''),h);return}
-  const W=k==='w', a=W?u.w0:u.e0, b=W?u.w1:u.e1, use=W?u.wUse:u.eUse, t=W?u.wT:u.eT, sum=W?u.wSum:u.eSum, unit=W?'м³':'кВт·год';
-  const kv=(x,y)=>`<div class="kv"><span>${x}</span><b>${y}</b></div>`, n=x=>x==null||x===''?'—':nf1.format(+x);
-  let h=kv('Було',n(a))+kv('Стало',n(b))+kv('Спожито',n(use)+' '+unit)+kv('Тариф',t!=null?String(+t).replace('.',',')+' грн':'—')+kv('Сума','<b>'+f0(sum)+' грн</b>');
-  if(lit)h+=kv('На 1 проданий літр',W?fmt1(perL(use,lit))+' л води':fmt1(perL(use,lit))+' Вт·год')+kv('Вартість на 1 л',nf2.format((+sum||0)/lit)+' грн');
-  h+=normHtml(utilNorm(m,pid,k),k);
+  const W=k==='w', a=W?u.w0:u.e0, b=W?u.w1:u.e1, use=W?u.wUse:u.eUse, t=W?u.wT:u.eT, sum=+(W?u.wSum:u.eSum)||0, unit=W?'м³':'кВт·год', fe=W?wFeeOf(pid,u):0, due=sum+fe;
+  const n=x=>x==null||x===''?'—':nf1.format(+x), nm=utilNorm(m,pid,k), pc=x=>(x>0?'+':'')+Math.round(x*100)+'%', u1=W?' л':' Вт·год';
+  const cls=x=>x==null?'':x>=NORM_WARN?'bad':x<=-0.03?'good':'';
+  let h=`<style>.us{display:grid;gap:12px;margin-top:4px}.us .bx{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+  .us .lb{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .us .mtr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+  .us .mtr div span{display:block;font-size:11px;color:var(--muted)}.us .mtr div b{font-size:20px;font-variant-numeric:tabular-nums}.us .mtr i{font-style:normal;color:var(--muted);font-size:18px}
+  .us .use{margin-top:10px;text-align:center;background:var(--chip);border-radius:10px;padding:8px}.us .use b{font-size:22px}.us .use span{color:var(--muted);font-size:12px;display:block}
+  .us .ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;font-variant-numeric:tabular-nums}.us .ln span{color:var(--muted)}
+  .us .due{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--accent);color:var(--accent-fg)}.us .due span{font-size:13px;color:var(--hi-mut)}.us .due b{font-size:20px}
+  .us .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.us .g2 div{background:var(--chip);border-radius:10px;padding:9px 10px}.us .g2 span{display:block;font-size:11px;color:var(--muted);line-height:1.3}.us .g2 b{font-size:16px;font-variant-numeric:tabular-nums}
+  .us .g2 em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}.us em.bad{color:var(--bad)}.us em.good{color:var(--good)}.us em{color:var(--muted)}</style><div class="us">`;
+  h+=`<div class="bx"><div class="lb">Показники лічильника</div><div class="mtr"><div><span>Було</span><b>${n(a)}</b></div><i>→</i><div><span>Стало</span><b>${n(b)}</b></div></div><div class="use"><span>Спожито</span><b>${n(use)} ${unit}</b></div></div>`;
+  h+=`<div class="bx"><div class="lb">Нарахування</div><div class="ln"><span>${n(use)} ${unit} × ${t!=null?String(+t).replace('.',','):'—'} грн</span><b>${nf2.format(sum)}</b></div>${fe?`<div class="ln"><span>Абонплата лічильника</span><b>${nf2.format(fe)}</b></div>`:''}<div class="due"><span>${u.noCharge?'Не нараховуємо':'До сплати'}</span><b>${nf2.format(due)} грн</b></div></div>`;
+  if(lit||nm){h+=`<div class="bx"><div class="lb">На 1 проданий літр${lit?' · продано '+nf1.format(lit)+' л':''}</div><div class="g2">`;
+    if(lit)h+=`<div><span>Витрата</span><b>${fmt1(perL(use,lit))}${u1}${W?' води':''}</b></div><div><span>Вартість</span><b>${nf2.format(due/lit)} грн</b></div>`;
+    if(nm&&nm.net!=null)h+=`<div><span>Норма ${esc(nm.netTxt)}</span><b>${fmt1(nm.net)}${u1}</b>${nm.dn!=null?`<em class="${cls(nm.dn)}">${pc(nm.dn)}</em>`:''}</div>`;
+    if(nm&&nm.own!=null)h+=`<div><span>Зазвичай у точки · ${esc(nm.ownTxt.replace('середнє за ',''))}</span><b>${fmt1(nm.own)}${u1}</b>${nm.do_!=null?`<em class="${cls(nm.do_)}">${pc(nm.do_)}</em>`:''}</div>`;
+    h+=`</div>${nm&&nm.lvl?`<div class="calc ${nm.lvl==='bad'?'neg':''}" style="margin-top:8px">${nm.lvl==='bad'?'Сильна перевитрата':'Перевитрата'}: на ${Math.round(nm.dev*100)}% більше норми. ${W?'Перевірте мембрану, дренаж, протікання або лічильник.':'Перевірте обігрів, насос і лічильник.'}</div>`:''}</div>`}
   if(u.noCharge)h+=`<div class="note">Цього місяця не нараховуємо.</div>`;
   if(u.note&&u.note!=='не нараховуємо')h+=`<div class="note">${esc(u.note)}</div>`;
-  infoSheet((W?'Вода':'Світло')+' · '+(p.name||pid),mLabel(m)+(lit?' · продано '+nf1.format(lit)+' л':''),h,editable(m)&&canWrite&&m===cur?()=>editUtil(pid):null);
+  h+=`</div>`;
+  infoSheet((W?'Вода':'Світло')+' · '+(p.name||pid),mLabel(m),h,editable(m)&&canWrite&&m===cur?()=>editUtil(pid):null);
 }
 function billInfo(v){const [m,pid]=v.split('|');const x=payRow(m,pid);reconRows=[{k:'u',m,pid,doc:'Комуналка за '+mLabel(m).toLowerCase()+(x.py.utilBill!=null?'':' · за показниками')}];reconInfo(0)}
 function utilMeterTable(m,pts,ed,k){
