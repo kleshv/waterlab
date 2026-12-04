@@ -81,10 +81,14 @@
   /* ---------- data ---------- */
   function emit(col){const docs=Object.entries(store[col]||{}).map(([id,d])=>({id,data:()=>d}));(subs[col]||[]).forEach(cb=>cb({docs,metadata:{fromCache:false,hasPendingWrites:false}}))}
   async function loadAll(){
-    const page=1000;let from=0;const ONLY=window.WL_ONLY;
-    for(;;){let q=sb.from('docs').select('col,id,data');if(ONLY)q=q.in('col',ONLY);const {data,error}=await q.order('col').order('id').range(from,from+page-1);
-      if(error)throw error;for(const r of data){(store[r.col]=store[r.col]||{})[r.id]=r.data}
-      if(data.length<page)break;from+=page}
+    const page=1000;const ONLY=window.WL_ONLY;
+    const get=(from,cnt)=>{let q=sb.from('docs').select('col,id,data',cnt?{count:'exact'}:undefined);if(ONLY)q=q.in('col',ONLY);return q.order('col').order('id').range(from,from+page-1)};
+    const put=data=>{for(const r of data){(store[r.col]=store[r.col]||{})[r.id]=r.data}};
+    /* перша сторінка + загальна кількість, решта сторінок — паралельно */
+    const first=await get(0,true);if(first.error)throw first.error;put(first.data);
+    const total=first.count??first.data.length;const rest=[];for(let f=page;f<total;f+=page)rest.push(get(f));
+    for(const r of await Promise.all(rest)){if(r.error)throw r.error;put(r.data)}
+    {let f=Math.max(page,Math.ceil(total/page)*page);for(;;){const r=await get(f);if(r.error)throw r.error;put(r.data);if(r.data.length<page)break;f+=page}}
     if(role==='accountant'){const {data:a,error:ae}=await sb.rpc('acct_data');if(ae)throw ae;for(const r of a||[]){(store[r.col]=store[r.col]||{})[r.id]=r.data}}
     if(role==='tech'&&!ONLY){const {data:a,error:ae}=await sb.rpc('tech_data');if(ae)throw ae;for(const r of a||[]){(store[r.col]=store[r.col]||{})[r.id]=r.data}}
     try{const {data:u}=await sb.from('allowed_users').select('email,name');(u||[]).forEach(x=>names[x.email.toLowerCase()]=x.name)}catch(_){}
