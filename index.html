@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261210h">
+<meta name="wl-build" content="20261210i">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261210h"></script>
+<script src="config.js?v=20261210i"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261210h"></script>
+<script src="shim.js?v=20261210i"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -572,7 +572,7 @@ function monthTable(c){
   const rows=c.rows.map((r,i)=>{const o={id:r.id,point:r.point,L:rc.liters[i],rv:rc.revenue[i],rn:rc.rent[i],wa:rc.water[i],el:rc.elec[i],ot:rc.other[i],est:(r.wEst||0)+(r.eEst||0)>0};o.ex=o.rn+o.wa+o.el+o.ot;o.res=o.rv-o.ex;return o});
   const T={L:0,rv:0,rn:0,wa:0,el:0,ot:0,ex:0,res:0};for(const o of rows)for(const k in T)T[k]+=o[k];
   const capex=R(c.capex), net=R(c.net), op=net+capex, opex=T.rv-op, central=opex-T.ex;
-  return {rows,T,central,opex,op,capex,net,uEst:c.uEst||0};
+  return {rows,T,central,opex,op,capex,net,uEst:c.uEst||0,m:c.m};
 }
 
 function pmInfo(v){
@@ -591,7 +591,7 @@ function pmInfo(v){
   const wUse=u.w1!=null&&u.w0!=null?u.w1-u.w0:null, eUse=u.e1!=null&&u.e0!=null?u.e1-u.e0:null;
   /* групи як у таблиці фінрезу: Оренда · Комуналка · Інше · Мережа; суми груп — ті самі, що в таблиці */
   const ue=(!isClosed(m)&&!(+r.water)&&!(+r.elec))?utilEst(pid,m):null;
-  let shv=0,acq=0,o_={},cen=0,trv=0;{const c_=calc(m), t_=monthTable(c_), i_=t_.rows.findIndex(o=>o.point===pid);cen=t_.central;trv=t_.T.rv;if(i_>=0){o_=t_.rows[i_];if(t_.T.rv)shv=roundTo(t_.rows.map(o=>t_.central*o.rv/t_.T.rv))[i_]}acq=(c_.rows.find(r=>r.point===pid)||{}).acq||0}
+  let shv=0,acq=0,o_={},cen=0,trv=0,trvL=0;{const c_=calc(m), t_=monthTable(c_), i_=t_.rows.findIndex(o=>o.point===pid);cen=t_.central;trv=t_.T.rv;trvL=t_.T.L;if(i_>=0){o_=t_.rows[i_];if(cenTot(t_))shv=cenSplit(t_)[i_];if(0)shv=roundTo(t_.rows.map(o=>t_.central*o.rv/t_.T.rv))[i_]}acq=(c_.rows.find(r=>r.point===pid)||{}).acq||0}
   const grp=(t,v)=>`<div class="kv" style="margin-top:10px;border-bottom:2px solid var(--line)"><span style="color:var(--fg);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em">${t}</span><b>${f0(v)}</b></div>`, it=(t,v)=>`<div class="kv" style="padding-left:12px"><span>${t}</span><b style="font-weight:500">${v}</b></div>`;
   const OT=k==='ot';
   if(!OT){h+=grp('Оренда'+lnkTo('rent',m,'в Оренду'),o_.rn??(+r.rent||0));
@@ -603,7 +603,7 @@ function pmInfo(v){
   h+=grp('Інше'+lnkTo('exp',m,'у Витрати'),(o_.ot??0)+shv);
   for(const e of exps)h+=it(esc(e.article)+(e.purpose||e.note?`<div class="note">${esc([e.purpose,e.note].filter(Boolean).join(' · '))}</div>`:''),f0(+e.amount||0));
   if(acq>0.005)h+=it('Еквайринг '+String((feeCfg().rate||0.013)*100).replace('.',',')+'%<div class="note">від виручки карткою цієї точки</div>',f0(acq));
-  if(shv>0.005){const pc=cen?shv/cen*100:0;h+=it(`<span class="tap" data-act="centralInfo" data-id="${m}">Загальні витрати мережі · <b>${pc.toFixed(1).replace('.',',')}%</b></span><div class="note">точка бере частку за виручкою: ${f0(+o_.rv||0)} з ${f0(trv)} · від ${f0(cen)} загальних витрат без локації</div>`,f0(shv))}
+  if(shv>0.005){const pc=cen?shv/cen*100:0, byL=cenByL(m);h+=`<div class="kv tap" data-act="centralInfo" data-id="${m}" style="padding-left:12px;cursor:pointer"><span style="color:var(--link)">Загальномережеві · ${pc.toFixed(1).replace('.',',')}% з ${f0(cen)}<div class="note">${byL?'за літрами: '+f0(+o_.L||0)+' л з '+f0(trvL):'за виручкою'}</div></span><b style="font-weight:500">${f0(shv)}</b></div>`}
   if(!exps.length&&!(acq>0.005)&&!(shv>0.005))h+=it('<span class="note">немає</span>','—');
   if(OT){infoSheet('Інше · '+(p.name||pid),mLabel(m),h);return}
   const tot=(o_.ex!=null?o_.ex:(+r.rent||0)+(+r.water||0)+(+r.elec||0))+shv;
@@ -636,7 +636,7 @@ function expGroupsHtml(E,m){const known=new Set(EXG.map(g=>g[0]));let h='',tot=0
 function centralInfo(m){
   const L=Object.values(S.exp).filter(e=>e.month===m&&!e.point&&e.cat!=='Розвиток'&&e.auto!=='bank13');
   const g=expGroupsHtml(L,m);
-  infoSheet('Загальні витрати мережі',mLabel(m)+' · розподілено на точки за виручкою',g.h+`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(g.tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі. Еквайринг сюди не входить — він у «Інше» кожної точки за її виручкою карткою.</p>`);
+  infoSheet('Загальні витрати мережі',mLabel(m)+' · розподілено на точки '+(cenByL(m)?'за проданими літрами':'за виручкою'),g.h+`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(g.tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі. Еквайринг сюди не входить — він у «Інше» кожної точки за її виручкою карткою.</p>`);
 }
 const css_frz=`<style>.frz table{border-collapse:separate;border-spacing:0}.frz thead tr.grp th{font-size:11px;letter-spacing:.06em;color:#8a93a3;border-bottom:none;padding-bottom:0;text-align:center}
 .frz thead tr.grp th.g{border-bottom:2px solid var(--link);color:var(--link)}
@@ -704,6 +704,10 @@ const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE
    ${Math.abs(c.bank+c.cash-t.T.rv)>1?`<p class="note neg">Доходи ${f0(c.bank+c.cash)} ≠ виручка у фінрезі ${f0(t.T.rv)}</p>`:''}
    ${Math.abs(diff)>1?`<p class="note ${Math.abs(diff-(-rd(c.uEst)))>1?'neg':''}">Баланс ${f0(vB+dB)} ≠ до розподілу ${f0(t.net)} на ${f0(diff)}${c.uEst>0.5?`: прогноз комуналки ${f0(c.uEst)} ще ніхто не сплатив`:''}${oE?` · витрати інших платників ${f0(oE)}`:''}.</p>`:''}
    </section>`;return h}
+/* загальні витрати мережі (без локації) ділимо між точками: відкриті місяці — за проданими літрами, закриті — як було, за виручкою */
+const cenByL=m=>!isClosed(m);
+const cenW=(t,o)=>cenByL(t.m)?(o.L||0):(o.rv||0), cenTot=t=>cenByL(t.m)?(t.T.L||0):(t.T.rv||0);
+const cenSplit=t=>{const tot=cenTot(t);return roundTo(t.rows.map(o=>tot?t.central*cenW(t,o)/tot:0))};
 function viewMonth(m){
   const c=calc(m), closed=isClosed(m), ed=editable(m), t=monthTable(c);
   const margin=t.T.rv?t.op/t.T.rv*100:0, gw=(S.months[m]||{}).gwThru, gwL=gw&&gw<monthEnd(m)?` <span class="gwd">по ${dmy(gw).slice(0,5)}</span>`:'';
@@ -720,7 +724,7 @@ function viewMonth(m){
   // points
   const dash='<span class="mut">—</span>', n=v=>v?f0(v):dash;
   /* загальні витрати мережі (сервіс без точки, податки, банк…) розносимо на точки пропорційно виручці — окремого рядка немає */
-  const T=t.T, net_=roundTo(t.rows.map(o=>T.rv?t.central*o.rv/T.rv:0));
+  const T=t.T, net_=cenSplit(t);
   h+=`<section class="card frz">${css_frz}<div class="shead"><h2>Фінрезультат по точках</h2><span class="note">${ed?'натисніть рядок, щоб внести дані':''}</span></div><div class="tbl"><table class="pl">
   <thead><tr class="grp"><th></th><th colspan="2" class="g">ПРОДАЖІ</th><th colspan="4" class="g hide-sm">ВИТРАТИ</th><th class="g"></th><th></th></tr><tr><th>Точка</th><th class="num">Літри</th><th class="num">Виручка${gwL?`<div class="gwd">${gwL}</div>`:''}</th><th class="num hide-sm cx">Оренда</th><th class="num hide-sm">Вода</th><th class="num hide-sm">Світло</th><th class="num hide-sm" title="Витрати точки + частка загальних витрат мережі за виручкою">Інше</th><th class="num">Разом</th><th class="num rs">Результат</th></tr></thead><tbody>`;
   t.rows.forEach((o,i)=>{const p=S.points[o.point], sh=net_[i], ex=o.ex+sh, res=o.res-sh;
@@ -733,7 +737,7 @@ function viewMonth(m){
   <tr class="key"><td>Разом · операційний прибуток</td><td class="num">${f0(T.L)}</td><td class="num">${f0(T.rv)}</td><td class="num hide-sm">${f0(T.rn)}</td><td class="num hide-sm">${f0(T.wa)}</td><td class="num hide-sm">${f0(T.el)}</td><td class="num hide-sm tap" data-act="cfInfo" data-id="${m}|allo">${f0(T.ot+t.central)}</td><td class="num tap" data-act="cfInfo" data-id="${m}|op">${f0(t.opex)}</td><td class="num ${sgn(t.op)}">${f0(t.op)}</td></tr>
   <tr class="tsub"><td>Капвкладення</td><td class="num"></td><td class="num"></td>${e}${e}${e}${e}<td class="num ${t.capex?'tap':''}" ${t.capex?`data-act="capexInfo" data-id="${m}"`:''}>${n(t.capex)}</td><td class="num ${t.capex?'neg':''}">${t.capex?f0(-t.capex):dash}</td></tr>
   <tr class="final"><td>До розподілу</td><td class="num"></td><td class="num">${f0(T.rv)}</td>${e}${e}${e}${e}<td class="num tap" data-act="cfInfo" data-id="${m}|all" title="Витрати разом: операційні + капвкладення">${f0(t.opex+t.capex)}</td><td class="num">${f0(t.net)}</td></tr>
-  </tfoot></table></div><p class="note" style="margin:6px 0 0">«Інше» — витрати самої точки + частка загальних витрат мережі (податки, РКО, Checkbox, бухгалтер, сервіс без точки) за виручкою + еквайринг 1,3% за карткою точки. В рядку «До розподілу» — витрати разом з капвкладеннями.${t.uEst>0.5?` <span class="tap" data-act="utilEstInfo" data-id="${m}">≈ — у комуналці є прогноз <b>${f0(t.uEst)} грн</b> ▸</span>`:''}</p>
+  </tfoot></table></div><p class="note" style="margin:6px 0 0">«Інше» — витрати самої точки + частка загальних витрат мережі (податки, РКО, Checkbox, бухгалтер, сервіс без точки) ${cenByL(m)?'за проданими літрами':'за виручкою'} + еквайринг 1,3% за карткою точки. В рядку «До розподілу» — витрати разом з капвкладеннями.${t.uEst>0.5?` <span class="tap" data-act="utilEstInfo" data-id="${m}">≈ — у комуналці є прогноз <b>${f0(t.uEst)} грн</b> ▸</span>`:''}</p>
 </section>`;
 
   h+=cfCard(m,false);
@@ -1448,7 +1452,7 @@ function editPrice(pid){const p=S.points[pid];if(!p)return;const H=pHist(p);
 }
 let trPts=new Set();
 function trX(c){const t=monthTable(c);if(!trPts.size)return {m:c.m,L:t.T.L,R:t.T.rv,opex:t.opex,op:t.op,capex:t.capex,net:t.net};
-  const sel=t.rows.filter(r=>trPts.has(r.point)), rv=sel.reduce((a,r)=>a+r.rv,0), sh=t.T.rv?rv/t.T.rv:0;
+  const sel=t.rows.filter(r=>trPts.has(r.point)), rv=sel.reduce((a,r)=>a+r.rv,0), ct=cenTot(t), sh=ct?sel.reduce((a,r)=>a+cenW(t,r),0)/ct:0;
   const ex=Object.values(S.exp).filter(e=>e.month===c.m&&e.cat==='Розвиток'), capP=ex.filter(e=>trPts.has(e.point)).reduce((a,e)=>a+(+e.amount||0),0), capU=ex.filter(e=>!e.point||!S.points[e.point]).reduce((a,e)=>a+(+e.amount||0),0);
   const op=Math.round(sel.reduce((a,r)=>a+r.res,0)-t.central*sh), capex=Math.round(capP+capU*sh);
   return {m:c.m,L:sel.reduce((a,r)=>a+r.L,0),R:rv,opex:rv-op,op,capex,net:op-capex}}
@@ -1474,7 +1478,7 @@ function rankHtml(cs,Y){const months=cs.map(c=>c.m), per=months.includes(rkPer)?
   const sel=(id,opts,cur)=>`<select id="${id}" style="flex:1;min-width:0">${opts.map(([v,l])=>`<option value="${v}" ${v===cur?'selected':''}>${l}</option>`).join('')}</select>`;
   return `<section class="card"><h2>Рейтинг точок</h2><div style="display:flex;gap:8px;margin:0 0 10px">${sel('rkM',RKM,rkMetric)}${sel('rkP',[['all','Весь '+Y]].concat(months.slice().reverse().map(m=>[m,cap(MN[+m.slice(5)-1])])),per)}</div>
     ${rows.length?rows.map(([n,v],i)=>`<div style="display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span class="note" style="text-align:right">${i+1}</span><div><div style="font-size:13.5px">${esc(n)}</div><div style="height:6px;border-radius:4px;margin-top:4px;background:${v<0?'var(--neg,#c53030)':'var(--accent,#2b6cb0)'};opacity:.75;width:${Math.max(2,Math.abs(v)/mx*100)}%"></div></div><b class="num" style="font-size:13.5px">${fmt(v)}</b></div>`).join(''):'<p class="note">Немає даних</p>'}
-    <p class="note" style="margin:6px 0 0">${asc?'Від найменшого до найбільшого. ':''}Загальні витрати мережі розподілені пропорційно виручці. Мінералізована — за даними Gwaters.</p></section>`}
+    <p class="note" style="margin:6px 0 0">${asc?'Від найменшого до найбільшого. ':''}Загальні витрати мережі розподілені за проданими літрами (закриті місяці — за виручкою). Мінералізована — за даними Gwaters.</p></section>`}
 document.addEventListener('change',e=>{if(e.target.id==='rkM'){rkMetric=e.target.value;render()}if(e.target.id==='rkP'){rkPer=e.target.value;render()}});
 function trChips(){const ids=new Set();for(const r of Object.values(S.pm))ids.add(r.point);const L=pointsList().filter(p=>ids.has(p.id)&&p.id!=='p00');
   const lbl=!trPts.size?'Усі точки':trPts.size===1?(S.points[[...trPts][0]]||{}).name:'Вибрано точок: '+trPts.size;
