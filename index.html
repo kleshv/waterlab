@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261210j">
+<meta name="wl-build" content="20261210k">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -112,7 +112,7 @@ button.tile.tapt.main .l,button.tile.tapt.main .s{color:var(--hi-mut)}
 .bi{padding:9px 0;border-bottom:1px solid var(--line)}.bi:last-child{border-bottom:0}
 .opdot{color:var(--warn,#c98a00);font-weight:700}
 @media(max-width:600px){table.ut.yt th,table.ut.yt td{font-size:12px;padding-left:3px;padding-right:3px}.pl.yt tfoot tr.final td{font-size:12px}.pl.yt tfoot tr.final td:first-child{padding-left:6px}.pl.yt tfoot tr.final td:last-child{padding-right:6px}}
-.info .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.info .kv span{color:var(--muted)}.info .kv b{text-align:right;font-weight:600}.info .tbl{margin-bottom:4px}
+.info .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.info .kv span{color:var(--muted)}.info .kv b{text-align:right;font-weight:600}.info .tbl{margin-bottom:4px}
 .tiles.t3 .tile{padding:6px 8px}.tiles.t3 .v{font-size:17px}.tiles.t3 .s{font-size:11px;line-height:1.3}
 .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-2px 0 8px}
 table.ut td.num .note{line-height:1.25}
@@ -281,9 +281,9 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 .card,section.card{box-shadow:0 1px 2px rgba(16,24,40,.04)}
 /* ===== таблиці: читабельність (усі розділи) ===== */
 table{font-size:13.5px}
-th{padding:8px 8px;background:var(--chip);color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+th{padding:5px 8px;background:var(--chip);color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
 thead tr:first-child th:first-child{border-radius:8px 0 0 0}thead tr:first-child th:last-child{border-radius:0 8px 0 0}
-td{padding:8px 8px}
+td{padding:5px 8px}
 td:first-child,th:first-child{padding-left:10px}td:last-child,th:last-child{padding-right:10px}
 tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--chip) 65%,transparent)}
 tbody tr:hover td{background:var(--accent-soft)}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261210j"></script>
+<script src="config.js?v=20261210k"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261210j"></script>
+<script src="shim.js?v=20261210k"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -641,7 +641,7 @@ function centralInfo(m){
 const css_frz=`<style>.frz table{border-collapse:separate;border-spacing:0}.frz thead tr.grp th{font-size:11px;letter-spacing:.06em;color:#8a93a3;border-bottom:none;padding-bottom:0;text-align:center}
 .frz thead tr.grp th.g{border-bottom:2px solid var(--link);color:var(--link)}
 .frz td.cx,.frz th.cx{border-left:2px solid var(--line)}.frz td.rs,.frz th.rs{border-left:2px solid var(--line)}
-.frz tfoot tr.key td{font-weight:700;border-top:2px solid var(--link)}.frz .tbl{border:1px solid var(--line);border-radius:14px}.frz thead tr:not(.grp) th{background:var(--chip);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:9px;padding-bottom:9px}.frz tbody tr:hover td{background:var(--accent-soft)}.frz tbody td{padding-top:10px;padding-bottom:10px}.frz tfoot tr.final td,.frz tfoot tr.final td:first-child{background:var(--accent)!important;color:var(--accent-fg)}.frz tfoot tr.final td.tap{color:var(--accent-fg);text-decoration:underline dotted}.frz tfoot tr.tsub td{background:transparent;font-weight:500;border-top:0}
+.frz tfoot tr.key td{font-weight:700;border-top:2px solid var(--link)}.frz .tbl{border:1px solid var(--line);border-radius:14px}.frz thead tr:not(.grp) th{background:var(--chip);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:6px;padding-bottom:6px}.frz tbody tr:hover td{background:var(--accent-soft)}.frz tbody td{padding-top:5px;padding-bottom:5px}.frz tfoot tr.final td,.frz tfoot tr.final td:first-child{background:var(--accent)!important;color:var(--accent-fg)}.frz tfoot tr.final td.tap{color:var(--accent-fg);text-decoration:underline dotted}.frz tfoot tr.tsub td{background:transparent;font-weight:500;border-top:0}
 .cfl tbody tr td{vertical-align:top}.cfl tbody tr:not(.final) td:first-child b{font-size:15px}.cfl .final td{border-top:2px solid var(--fg);font-weight:700}.cfl .sumx{margin-top:10px;padding:10px 12px;background:#f6f8fb;border-radius:10px}.cfl .sumx .kv{padding:4px 0;display:flex;justify-content:space-between;gap:12px}.cfl .sumx .kv.final{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}</style>`;
 /* розшифровка витрат (Cash flow і таблиця фінрезу) — по групах, статті розгортаються */
 /* розшифровка доходів: картка (Влад) / готівка (Даниїл) по точках, з журналу продажів */
@@ -683,7 +683,7 @@ const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE
    const td=(v,cls='')=>`<td class="num ${cls}">${f0(v)}</td>`, rd=v=>Math.round(v);
    let h=`<section class="card cfl frz"><style>.cfl.frz .tbl table{min-width:680px}.cfl.frz td:first-child,.cfl.frz th:first-child{min-width:80px}
 .cfl .tbl{border:1px solid var(--line);border-radius:14px;overflow:auto}.cfl .tbl table{border:0}.cfl thead th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--chip);border-bottom:1px solid var(--line)}
-.cfl tbody td{padding-top:11px;padding-bottom:11px}.cfl tr.final td{background:var(--chip);font-weight:700;border-top:1px solid var(--line)}
+.cfl tbody td{padding-top:6px;padding-bottom:6px}.cfl tr.final td{background:var(--chip);font-weight:700;border-top:1px solid var(--line)}
 .cfl td.dif b{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--chip)}.cfl td.dif b.neg{background:#fbe9e7;color:var(--bad)}
 .cfr{margin-top:12px;border-radius:14px;padding:12px 14px;background:var(--accent-soft)}.cfr .t1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cfr .t1 span{font-weight:700;font-size:15px}.cfr .t1 small{display:block;font-weight:400;font-size:12px;color:var(--muted)}.cfr .t1 b{font-size:22px;font-variant-numeric:tabular-nums}
 .cfr .bar{height:6px;border-radius:3px;background:var(--surface);margin:10px 0 6px;overflow:hidden}.cfr .bar i{display:block;height:100%;background:var(--good);border-radius:3px}
@@ -3731,7 +3731,7 @@ function viewBalMonth(M){
     danO>0.5?row('Даниїлу','його витрати мінус перекази',danO):'', dDev>0.5?row('Даниїлу — розвиток','',dDev):'', svc>0.5?row('Сервіс (Анатолій)','',svc):'',
     (rentU>0.5||utilU>0.5||expU>0.5)?grp('Не оплачено постачальникам'):'',
     rentU>0.5?row('Оренда','',rentU):'', utilU>0.5?row('Комуналка','',utilU):'', expU>0.5?row('Інші витрати',expUL.join(' · '),expU):''].join('');
-  return `<section class="card bsheet"><style>.bsheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bsheet td{padding:7px 8px;border-bottom:1px solid var(--line,#e6e9ef);vertical-align:top}.bsheet td+td{text-align:right;white-space:nowrap;padding-left:12px;font-weight:600}.bsheet .bsn{font-size:12px;color:#8a93a3;font-weight:400;margin-top:1px}.bsheet .bsg td{padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#8a93a3;font-weight:600;border-bottom:none}.bsheet .bst td{border-top:2px solid #1f2a3d;border-bottom:none;font-weight:700;padding-top:8px}.bsheet .bsd td{font-weight:700}.bsheet .bsd.neg td{color:#c0392b}.bsheet .bsd.pos td{color:#1e8e5a}.bsheet .bscols{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:760px){.bsheet .bscols{grid-template-columns:1fr;gap:14px}}.bsheet h3{margin:4px 0 2px;font-size:14px;letter-spacing:.06em}</style>
+  return `<section class="card bsheet"><style>.bsheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bsheet td{padding:5px 8px;border-bottom:1px solid var(--line,#e6e9ef);vertical-align:top}.bsheet td+td{text-align:right;white-space:nowrap;padding-left:12px;font-weight:600}.bsheet .bsn{font-size:12px;color:#8a93a3;font-weight:400;margin-top:1px}.bsheet .bsg td{padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#8a93a3;font-weight:600;border-bottom:none}.bsheet .bst td{border-top:2px solid #1f2a3d;border-bottom:none;font-weight:700;padding-top:8px}.bsheet .bsd td{font-weight:700}.bsheet .bsd.neg td{color:#c0392b}.bsheet .bsd.pos td{color:#1e8e5a}.bsheet .bscols{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:760px){.bsheet .bscols{grid-template-columns:1fr;gap:14px}}.bsheet h3{margin:4px 0 2px;font-size:14px;letter-spacing:.06em}</style>
    <div class="shead"><h2>Баланс на ${dmy(D)}</h2><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="balAtD" value="${D}" style="max-width:150px"><button class="btn sm" type="button" data-act="balAtSet" data-id="pick">Показати</button>${!isEnd&&monthEnd(M)<today?`<button class="btn sm" type="button" data-act="balAtSet" data-id="end">кінець ${ML(M)}</button>`:''}</span></div>
    <div class="bscols">
     <div><h3>АКТИВ</h3><table>${A}<tr class="bst"><td>Разом актив</td><td>${f0(assets)}</td></tr></table></div>
