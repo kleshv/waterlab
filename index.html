@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261209q">
+<meta name="wl-build" content="20261209r">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261209q"></script>
+<script src="config.js?v=20261209r"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261209q"></script>
+<script src="shim.js?v=20261209r"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -534,7 +534,7 @@ function render(){
   if(tab==='home'){h+=cur?viewHome(cur):noMonth}
   if(tab==='reports'){h+=`<div class="seg2 rep" role="tablist">${[['fin','Фінрез по точках'],['trend','Динаміка'],['price','Ціни'],['bal','Баланс']].filter(([k])=>!(isDan()&&k==='bal')).map(([k,l])=>`<button type="button" class="${repSub===k?'on':''}" data-act="setRep" data-id="${k}">${l}</button>`).join('')}</div>`;
     if(repSub==='fin') h+=cur?viewMonth(cur):noMonth; if(repSub==='trend') h+=viewTrend(); if(repSub==='price') h+=viewPrices(); if(repSub==='bal') h+=viewBal();}
-  if(tab==='exp'){h+=`<div class="seg2 rep" role="tablist">${[['list','Витрати'],['settle','Cash flow']].map(([k,l])=>`<button type="button" class="${expSub===k?'on':''}" data-act="setExpSub" data-id="${k}">${l}</button>`).join('')}</div>`;h+=expSub==='settle'?(cur?cfCard(cur,true):'')+viewSettle(true):(cur?viewExp(cur):'');}
+  if(tab==='exp'){h+=`<div class="seg2 rep" role="tablist">${[['list','Витрати'],['settle','Cash flow']].map(([k,l])=>`<button type="button" class="${expSub===k?'on':''}" data-act="setExpSub" data-id="${k}">${l}</button>`).join('')}</div>`;h+=expSub==='settle'?(cur?cfCard(cur,true)+svcMonthHtml(cur):'')+viewSettle(true):(cur?viewExp(cur):'');}
   if(tab==='util'){if(tech||mrView){h+=(tech?'':'<p style="margin:0 0 8px"><button type="button" class="btn sm" data-act="mrBack">← Комуналка</button></p>')+(mrqN?`<p class="note" style="margin:0 0 8px;color:var(--bad)">На цьому телефоні чекають відправки показників: ${mrqN}. Відправляться самі, коли буде інтернет — не закривайте сайт надовго.</p>`:'')+viewMeters(true);setTimeout(mrHydrate,0)}
     else{const T=mrT||mrDefault(), pts=mrPts(T), dn=pts.filter(p=>{const r=S.mread[T+'_'+p.id];return r&&r.w!=null&&r.e!=null}).length, nw=Object.values(S.mread).filter(r=>r.month===T&&r.st==='new').length;
       h+=`<button type="button" class="mrbtn" data-act="mrGo"><span class="mrico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2.2h5.8L16.5 6h2A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.8"/><circle cx="17.6" cy="9" r=".6" fill="currentColor"/></svg></span><span class="mrtx"><b>Показники лічильників</b><span>Фото і цифри на ${d1(T)} · здано ${dn} з ${pts.length}${nw&&mrMgr()?' · нових '+nw:''}</span></span><span class="mrar">›</span></button>`+(cur?viewUtil(cur):'')}}
@@ -976,6 +976,25 @@ function svcCo(){const st=svcStart(), L=[];let open=0;const pn_=id=>esc((S.point
   for(const j of jobsAll())if(j.type==='work'&&(j.date||'')>=st){const v=(+j.amount||0)+(filtNew(j)?+j.filt:0);if(v)L.push([dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn_(j.point):''),v])}
   for(const q of Object.values(S.settle||{}))if(q.for==='svc')L.push([dmy(q.date).slice(0,5)+' · переказ '+(q.from==='Даниїл'?'Даниїл → Влад':'Влад → Даниїл')+(q.src==='bank'?' з ФОП':q.src==='cash'?' з готівки':'')+(q.note?' · '+esc(q.note):''),(q.from==='Даниїл'?1:-1)*(+q.amount||0),q]);
   const acc=L.filter(x=>!x[2]&&!/^Залишок/.test(x[0])).reduce((a,x)=>a+x[1],0), paid=-L.filter(x=>x[2]).reduce((a,x)=>a+x[1],0);return {L,open,acc,paid,tot:Math.round((open+acc-paid)*100)/100}}
+/* сервіс за місяць: залишок з попередніх + роботи місяця − перекази місяця (переказ належить місяцю forM, інакше — місяцю дати) */
+function svcMonth(m){const st=svcStart(), so=(S.meta.settings||{}).svcOpen, J=jobsAll(), m0=m+'-01';
+  let carry=so!=null?+so:0;if(so==null)for(const j of J)if((j.date||'')<st){if(j.type==='work')carry+=+j.amount||0;else if(j.type==='pay')carry-=+j.amount||0}
+  const val=j=>(+j.amount||0)+(filtNew(j)?+j.filt:0), pm=q=>q.forM||(q.date||'').slice(0,7), sg=q=>(q.from==='Даниїл'?-1:1)*(+q.amount||0);
+  for(const j of J)if(j.type==='work'&&(j.date||'')>=st&&(j.date||'')<m0)carry+=val(j);
+  const T=Object.values(S.settle||{}).filter(q=>q.for==='svc');for(const q of T)if(pm(q)<m)carry-=sg(q);
+  const W=J.filter(j=>j.type==='work'&&(j.date||'')>=st&&(j.date||'').slice(0,7)===m&&val(j)).sort((a,b)=>a.date.localeCompare(b.date)), P=T.filter(q=>pm(q)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const acc=W.reduce((a,j)=>a+val(j),0), paid=P.reduce((a,q)=>a+sg(q),0), r=x=>Math.round(x*100)/100;
+  return {carry:r(carry),W,P,acc:r(acc),paid:r(paid),left:r(carry+acc-paid),val}}
+function svcMonthHtml(m){if(m<svcStart().slice(0,7))return '';const x=svcMonth(m), pn=id=>esc((S.points[id]||{}).name||'');
+  if(!x.W.length&&!x.P.length&&Math.abs(x.carry)<0.5)return '';
+  const kv=(a,b,st='')=>`<div class="kv" style="${st}"><span>${a}</span><b>${b}</b></div>`, sub=(a,b,rows)=>rows?`<details class="exgd"><summary class="kv" style="cursor:pointer;list-style:none"><span>▸ ${a}</span><b>${b}</b></summary>${rows}</details>`:kv(a,b);
+  const ln=(a,b)=>`<div class="kv" style="padding-left:16px;font-size:13px"><span>${a}</span><b style="font-weight:500">${b}</b></div>`;
+  return `<section class="card"><div class="shead"><h2>Сервіс · ${mLabel(m).toLowerCase()}</h2></div>
+   ${Math.abs(x.carry)>0.5?kv(x.carry>0?'Залишок з попередніх місяців':'Передоплата з попередніх місяців',f0(Math.abs(x.carry))):''}
+   ${sub('Нараховано · роботи Анатолія',f0(x.acc),x.W.map(j=>ln(dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn(j.point):''),f0(x.val(j)))).join(''))}
+   ${sub('Переказано',(x.paid?'−':'')+f0(x.paid),x.P.map(q=>ln(dmy(q.date).slice(0,5)+(q.src==='bank'?' · з ФОП':'')+(q.note?' · '+esc(q.note):''),f0(+q.amount||0))).join(''))}
+   ${kv(Math.abs(x.left)<0.5?'<b>✓ Закрито повністю</b>':x.left>0?'<b>Залишилось переказати</b>':'<b>Передоплата на наступний місяць</b>','<b>'+(Math.abs(x.left)<0.5?'0':f0(Math.abs(x.left)))+'</b>','border-top:2px solid var(--fg);margin-top:4px')}
+  </section>`}
 function svcLedger(){const JA=jobsAll();let acc=0,paid=0;const L=[];const pn_=id=>esc((S.points[id]||{}).name||'');
   for(const j of JA){if(j.type==='work'){const a=+j.amount||0;if(!a)continue;acc+=a;L.push([dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn_(j.point):''),a])}
     else if(j.type==='pay'&&j.to!=='filt'){paid+=+j.amount||0;L.push([dmy(j.date).slice(0,5)+' · виплата Анатолію'+(j.src==='set'?' (переказ Влада)':''),-(+j.amount||0)])}}
@@ -1268,7 +1287,7 @@ function viewSettle(inCF){
   const got=debt<0?-debt:0;
   const ANA=Object.values(S.exp).filter(e=>e.payer==='Сервіс'&&!isClosed(e.month)), anaSum=ANA.reduce((a,e)=>a+(+e.amount||0),0);
   const JA=jobsAll(), SLs=svcLedger(), anaDebt=SLs.tot, anaNew=JA.filter(j=>j.type==='work'&&j.st==='new').reduce((a,j)=>a+(+j.amount||0),0);
-  let h=`<section class="card"><div class="shead"><h2>${inCF?'Сервіс та інкасація':'Взаєморозрахунки партнерів'}</h2></div>`;
+  let h=`<section class="card"><div class="shead"><h2>${inCF?'Інкасація':'Взаєморозрахунки партнерів'}</h2></div>`;
   const tiles=[];
   const SC=svcCo(), svcTot=SC.tot;
   const svcOn=SC.L.length>0;
@@ -1281,7 +1300,7 @@ function viewSettle(inCF){
   const sm='<span style="font-size:13px;font-weight:400">', DE=om?Object.values(S.exp).filter(e=>oSet.has(e.month)&&e.payer==='Даниїл'&&!e.ana1).sort((a,b)=>(a.date||'').localeCompare(b.date||'')):[];
   const OL=opLedger(), olM=OL.M.filter(x=>!x.pend&&(Math.abs(x.owed)>0.5||x.P.length)), olOn=olM.length>0||OL.P.length>0;
   if(olOn&&!inCF)tiles.push(tile('op','Операційна діяльність · 50/50',f0(Math.abs(OL.left))+' '+sm+(Math.abs(OL.left)<0.5?'розраховано':OL.left>0?'Влад винен Даниїлу':'Даниїл винен Владу')+'</span>',olM.map(x=>mLabel(x.m).toLowerCase().split(' ')[0]+(x.closed?'':' (попередньо)')+' '+f0(Math.abs(x.owed))).join(' · ')+' · переказано '+f0(Math.abs(OL.paid))));
-  if(svcOn)tiles.push(tile('svc','Сервіс',f0(Math.abs(svcTot))+' '+sm+(svcTot>=-0.5?'компанія винна':'переказано наперед')+'</span>',(Math.abs(SC.open)>0.5?'залишок '+f0(SC.open)+' · ':'')+'нараховано '+f0(SC.acc)+' · переказано '+f0(SC.paid)));
+  if(svcOn&&!inCF)tiles.push(tile('svc','Сервіс',f0(Math.abs(svcTot))+' '+sm+(svcTot>=-0.5?'компанія винна':'переказано наперед')+'</span>',(Math.abs(SC.open)>0.5?'залишок '+f0(SC.open)+' · ':'')+'нараховано '+f0(SC.acc)+' · переказано '+f0(SC.paid)));
   const IT=incTrips().filter(t=>incMonth(t.date)===cur), lt=IT[IT.length-1], ltD=lt&&lt.f&&lt.j?lt.ft-lt.jt:null;
   if(role==='owner')tiles.push(tile('inc','Інкасація',lt?f0(lt.ft??lt.jt)+' '+sm+dmy(lt.date).slice(0,5)+'</span>':'—',lt?(lt.j?'журнал '+f0(lt.jt):'журналу ще немає')+' · '+(lt.f?'факт '+f0(lt.ft)+(ltD!=null?(Math.abs(ltD)>1?' · <span class="neg">різниця '+(ltD>0?'+':'−')+f0(Math.abs(ltD))+'</span>':' ✓'):''):'<span class="neg">факт не внесено</span>'):'за '+mLabel(cur).toLowerCase()+' ще не було · зазвичай 01–02 наступного місяця'));
   /* розвиток Даниїла: отримав − витратив (усі місяці разом) = свої гроші; повернуто з доходу — окремим рядком місяця, коли включено у фінрез */
