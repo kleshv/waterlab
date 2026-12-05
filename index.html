@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261209o">
+<meta name="wl-build" content="20261209p">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261209o"></script>
+<script src="config.js?v=20261209p"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261209o"></script>
+<script src="shim.js?v=20261209p"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -681,14 +681,12 @@ const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE
    const ru=c.rent+c.water+c.elec, half=t.net/2, vB=c.bank-c.vladExp, dB=c.cash-c.danExp, diff=Math.round(vB+dB-t.net);
    const td=(v,cls='')=>`<td class="num ${cls}">${f0(v)}</td>`, rd=v=>Math.round(v);
    let h=`<section class="card cfl frz"><style>.cfl.frz .tbl table{min-width:680px}.cfl.frz td:first-child,.cfl.frz th:first-child{min-width:80px}</style><div class="shead"><h2>Cash flow</h2><span class="note">звірка: хто отримав, хто сплатив</span></div>
-   ${(()=>{const sm=f=>c.exps.filter(f).reduce((a,e)=>a+(+e.amount||0),0), V=e=>isVlad(e.payer), D=e=>e.payer==='Даниїл'||e.payer==='Сервіс', K=e=>e.cat==='Розвиток';
-     const vX=sm(e=>V(e)&&!K(e)), dX=sm(e=>D(e)&&!K(e)), vK=sm(e=>V(e)&&K(e)), dK=sm(e=>D(e)&&K(e)), rn=c.rent, ut=c.water+c.elec, vO=vB+vK, dO=dB+dK;
+   ${(()=>{const sm=f=>c.exps.filter(f).reduce((a,e)=>a+(+e.amount||0),0), vX=sm(e=>isVlad(e.payer)), dX=sm(e=>e.payer==='Даниїл'||e.payer==='Сервіс'), rn=c.rent, ut=c.water+c.elec;
      const tp=(v,act)=>v?`<td class="num tap" ${act} style="color:var(--link)">${f0(v)}</td>`:'<td class="num mut">—</td>', cf=w=>`data-act="cfInfo" data-id="${m}|${w}"`, nd='<td class="num mut">—</td>';
-     return `<div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Оренда</th><th class="num">Комун.</th><th class="num">Прибуток</th><th class="num">Капвкл.</th><th class="num">½</th><th class="num">Різниця</th></tr></thead><tbody>
-    <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vlado'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vO)}${tp(vK,cf('vladk'))}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
-    <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('dano'))}${nd}${nd}${td(dO)}${tp(dK,cf('dank'))}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
-    <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allo'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vO+dO)}${tp(vK+dK,cf('allk'))}${td(t.net)}<td></td></tr></tbody></table></div>
-    <p class="note" style="margin:4px 0 0">Прибуток = Доходи − Витрати − Оренда − Комуналка. ½ = (Прибуток − Капвкладення) ÷ 2. Різниця = Прибуток − Капвкладення − ½.</p>`})()}
+     return `<div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Оренда</th><th class="num">Комун.</th><th class="num">Баланс</th><th class="num">P&L ½</th><th class="num">Різниця</th></tr></thead><tbody>
+    <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vladx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB)}${td(half)}<td class="num"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
+    <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('danx'))}${nd}${nd}${td(dB)}${td(half)}<td class="num"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
+    <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>`})()}
    <p style="margin:8px 0 0">${rd(vB-half)>=0?`Влад → Даниїлу: <b>${f0(vB-half)}</b>`:`Даниїл → Владу: <b>${f0(half-vB)}</b>`} <span class="note">(щоб у кожного було по ${f0(half)})</span></p>
    ${(()=>{const x=opLedger().M.find(y=>y.m===m);if(!x||!x.P.length)return '';const lf=x.owed-x.paid;
      return `<div class="sumx">${x.P.map(q=>`<div class="kv"><span class="note">${dmy(q.date).slice(0,5)} · переказ ${q.p.from==='Даниїл'?'Даниїл → Влад':'Влад → Даниїл'}${q.p.for==='svc'?' на сервіс':''}${q.p.src==='bank'?' з ФОП':''}${q.p.note?' · '+esc(q.p.note):''}${Math.abs(q.part)<Math.abs(q.a)-0.5?' · частина з '+f0(Math.abs(q.a)):''}</span><span>−${f0(Math.abs(q.part))}</span></div>`).join('')}
