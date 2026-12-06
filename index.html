@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261211a">
+<meta name="wl-build" content="20261211b">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261211a"></script>
+<script src="config.js?v=20261211b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261211a"></script>
+<script src="shim.js?v=20261211b"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -685,13 +685,13 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
 /* інкасація за місяць: перша інкасація після кінця місяця (журнал Gwaters), факт від Даниїла поруч за датою, звірка з продажами між інкасаціями */
 function incMonthHtml(m){if(role!=='owner')return '';const end=monthEnd(m), G=Object.entries(S.gwinc||{}).map(([id,g])=>({id,...g})).filter(g=>(g.date||id)>end).sort((a,b)=>(a.date||a.id).localeCompare(b.date||b.id));
   const g=G[0];if(!g||!g.pts)return '';const d=g.date||g.id, P=Object.values(g.pts), jb=P.reduce((a,x)=>a+(+x.b||0),0), jc=P.reduce((a,x)=>a+(+x.c||0),0), jt=jb+jc;
-  const near=Object.values(S.inc||{}).filter(x=>x.by==='Даниїл'&&Math.abs((new Date(x.date)-new Date(d))/864e5)<=7).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+  const near=Object.entries(S.inc||{}).map(([id,x])=>({id,...x})).filter(x=>x.by==='Даниїл'&&Math.abs((new Date(x.date)-new Date(d))/864e5)<=7).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
   const ft=near?(+near.bills||0)+(+near.coins||0):null, df=ft!=null?ft-jt:null, sl=g.chk&&g.chk.sales, ds=sl?jt-sl:null;
-  const it=(l,v,sub='',cls='')=>`<div><span>${l}</span><b class="${cls}">${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const it=(l,v,sub='',cls='',act='')=>`<div ${act}><span>${l}</span><b class="${cls}">${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
   return `<div class="inc1"><style>.inc1{margin-top:12px;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:stretch}.inc1>div{background:var(--chip);border-radius:10px;padding:6px 9px;min-width:0}.inc1 span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}.inc1 b{font-size:14.5px;font-variant-numeric:tabular-nums}.inc1 small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}.inc1 .hd{background:transparent;padding-left:0;display:flex;flex-direction:column;justify-content:center}.inc1 .hd b{font-size:12px;letter-spacing:.05em;text-transform:uppercase}</style>
    <div class="hd"><b>Інкасація</b><small>${dmy(d).slice(0,5)} · ${Object.keys(g.pts).length} авт.</small></div>
    ${it('Gwaters',f0(jt))}
-   ${it('Факт',ft!=null?f0(ft):'—',ft!=null?(Math.abs(df)>0.5?(df>0?'+':'')+f0(df):'✓ зійшлось'):'не внесено',ft!=null&&df<-0.5?'neg':'')}
+   ${canWrite?(ft!=null?it('Факт ✎',f0(ft),Math.abs(df)>0.5?(df>0?'+':'')+f0(df):'✓ зійшлось',df<-0.5?'neg':'',`class="tap" data-act="editInc" data-id="${near.id}" style="cursor:pointer"`):it('Факт','+ внести','не внесено','',`class="tap" data-act="addInc" style="cursor:pointer;border:1.5px dashed var(--line);background:transparent;color:var(--link)"`)):it('Факт',ft!=null?f0(ft):'—',ft!=null?(Math.abs(df)>0.5?(df>0?'+':'')+f0(df):'✓ зійшлось'):'не внесено',ft!=null&&df<-0.5?'neg':'')}
    ${it('Продажі',sl?f0(sl):'—',sl?(ds>0?'+':'')+f0(ds)+' зібрано більше':'')}</div>`}
 /* Cash flow місяця — одна функція для фінрезу і для вкладки «Cash flow» */
 function cfCard(m,full){const c=calc(m), closed=isClosed(m), t=monthTable(c);
