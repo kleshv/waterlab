@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261211i">
+<meta name="wl-build" content="20261211j">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261211i"></script>
+<script src="config.js?v=20261211j"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261211i"></script>
+<script src="shim.js?v=20261211j"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -684,16 +684,20 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
 /* інкасація за місяць: перша інкасація після кінця місяця (журнал Gwaters), факт від Даниїла поруч за датою, звірка з продажами між інкасаціями */
 function incMonthHtml(m){if(role!=='owner')return '';const end=monthEnd(m), G=Object.entries(S.gwinc||{}).map(([id,g])=>({id,...g})).filter(g=>(g.date||id)>end).sort((a,b)=>(a.date||a.id).localeCompare(b.date||b.id));
-  const g=G[0];if(!g||!g.pts)return '';const d=g.date||g.id, P=Object.values(g.pts), jb=P.reduce((a,x)=>a+(+x.b||0),0), jc=P.reduce((a,x)=>a+(+x.c||0),0), jt=jb+jc;
-  const near=Object.entries(S.inc||{}).map(([id,x])=>({id,...x})).filter(x=>!String(x.id).startsWith('i_')&&Math.abs((new Date(x.date)-new Date(d))/864e5)<=7).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
-  const ft=near?(+near.bills||0)+(+near.coins||0):null, df=ft!=null?ft-jt:null, sl=g.chk&&g.chk.sales, ds=sl?jt-sl:null;
+  const lim=new Date(end);lim.setDate(lim.getDate()+15);const g0=G[0], g=g0&&g0.pts&&(g0.date||g0.id)<=lim.toISOString().slice(0,10)?g0:null;
+  const d=g?(g.date||g.id):null, P=g?Object.values(g.pts):[], jb=P.reduce((a,x)=>a+(+x.b||0),0), jc=P.reduce((a,x)=>a+(+x.c||0),0), jt=jb+jc;
+  const nx=new Date(end);nx.setDate(nx.getDate()+12);const nxs=nx.toISOString().slice(0,10);
+  const near=Object.entries(S.inc||{}).map(([id,x])=>({id,...x})).filter(x=>!String(x.id).startsWith('i_')&&(d?Math.abs((new Date(x.date)-new Date(d))/864e5)<=7:(x.date>end&&x.date<=nxs))).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+  const ft=near?(+near.bills||0)+(+near.coins||0):null, df=ft!=null&&g?ft-jt:null, sl=g&&g.chk&&g.chk.sales, ds=sl?jt-sl:null;
   if(arguments[1]){const kv=(a,b,st='')=>`<div class="kv" style="${st}"><span>${a}</span><b>${b}</b></div>`;
-    const TT=P.map(x=>x.t).filter(Boolean).map(t=>t.slice(0,5)).sort((a,b)=>a.slice(3).localeCompare(b.slice(3))||a.localeCompare(b)), rng=TT.length?(TT[0]===TT[TT.length-1]?TT[0]:TT[0]+' – '+TT[TT.length-1]):dmy(d).slice(0,5);
-    let h=kv('Інкасовано · '+rng+'<div class="note">за журналом Gwaters · купюри '+f0(jb)+' · монети '+f0(jc)+' · '+Object.keys(g.pts).length+' автоматів</div>',f0(jt));
-    h+=ft!=null?kv('Факт внесено · '+dmy(near.date)+'<div class="note">'+(near.by?esc(near.by)+' · ':'')+'купюри '+f0(+near.bills||0)+' · монети '+f0(+near.coins||0)+'</div>',f0(ft)+(Math.abs(df)>0.5?` <span class="${df<0?'neg':'pos'}">${df>0?'+':''}${f0(df)}</span>`:' ✓')):kv('Факт','<span class="note">ще не внесено</span>');
+    const TT=!g?[]:P.map(x=>x.t).filter(Boolean).map(t=>t.slice(0,5)).sort((a,b)=>a.slice(3).localeCompare(b.slice(3))||a.localeCompare(b)), rng=TT.length?(TT[0]===TT[TT.length-1]?TT[0]:TT[0]+' – '+TT[TT.length-1]):dmy(d).slice(0,5);
+    let h=!g?`<div class="note" style="margin-bottom:6px">Журналу Gwaters за цю інкасацію ще немає — його додам після об'їзду.</div>`:kv('Інкасовано · '+rng+'<div class="note">за журналом Gwaters · купюри '+f0(jb)+' · монети '+f0(jc)+' · '+Object.keys(g.pts).length+' автоматів</div>',f0(jt));
+    h+=ft!=null?kv('Факт внесено · '+dmy(near.date)+'<div class="note">'+(near.by?esc(near.by)+' · ':'')+'купюри '+f0(+near.bills||0)+' · монети '+f0(+near.coins||0)+'</div>',f0(ft)+(df==null?'':Math.abs(df)>0.5?` <span class="${df<0?'neg':'pos'}">${df>0?'+':''}${f0(df)}</span>`:' ✓')):kv('Факт','<span class="note">ще не внесено</span>');
     if(canWrite)h+=`<div style="margin-top:10px">${ft!=null?`<button class="btn sm" type="button" data-act="editInc" data-id="${near.id}">Змінити факт</button>`:`<button class="btn pri main" type="button" data-act="addInc" style="width:100%;min-height:48px;font-size:16px">+ Внести факт інкасації</button>`}</div>`;
     return infoSheet('Інкасація за '+mLabel(m).toLowerCase(),'',h)}
-  return `<div class="tap" data-act="incSheet" data-id="${m}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer"><span><b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Інкасація</b></span><span>${ft!=null?`<b>${f0(ft)}</b> `+(Math.abs(df)>0.5?`<span class="${df<0?'neg':'pos'}" style="font-size:12px">${df>0?'+':''}${f0(df)}</span>`:'<span class="pos">✓</span>'):'<b style="color:var(--link)">+ внести факт</b>'}</span></div>`}
+  if(ft==null&&canWrite)return `<div class="tap" data-act="addInc" style="margin-top:10px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1.5px dashed var(--line);border-radius:12px;cursor:pointer"><b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Інкасація</b><b style="color:var(--link)">+ внести факт</b>${g?`<span class="note" style="margin-left:auto">Gwaters ${f0(jt)}</span>`:''}</div>`;
+  if(ft==null)return '';
+  return `<div class="tap" data-act="incSheet" data-id="${m}" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer"><span><b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase">Інкасація</b> <b style="margin-left:6px">${f0(ft)}</b> ${df==null?'':Math.abs(df)>0.5?`<span class="${df<0?'neg':'pos'}" style="font-size:12px">${df>0?'+':''}${f0(df)}</span>`:'<span class="pos">✓</span>'}</span><span class="note">▸</span></div>`}
 /* Cash flow місяця — одна функція для фінрезу і для вкладки «Cash flow» */
 function cfCard(m,full){const c=calc(m), closed=isClosed(m), t=monthTable(c);
 const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE=c.exps.filter(e=>e.payer==='Даниїл'||e.payer==='Сервіс').reduce((a,e)=>a+(+e.amount||0),0);
@@ -714,13 +718,13 @@ const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE
     <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vladx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB)}${td(half)}<td class="num dif"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
     <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('danx'))}${nd}${nd}${td(dB)}${td(half)}<td class="num dif"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
     <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>`})()}
+   ${incMonthHtml(m)}
    ${(()=>{const X=opLedger().M.find(y=>y.m===m), owe=vB-half, need=Math.abs(owe), paid=X?Math.abs(X.paid):0, lf=X?X.owed-X.paid:owe, pc=need>0.5?Math.min(100,Math.round(paid/need*100)):100, who=rd(owe)>=0?'Влад → Даниїлу':'Даниїл → Владу';
      const btn=canWrite&&role==='owner'?`<button class="btn sm" type="button" data-act="addPay" data-id="op" style="background:transparent;border:1.5px dashed var(--line);color:var(--muted)">⇄ Переказ</button>`:'';
      return `<div class="cfr"><div class="t1"><span>${who}<small>щоб у кожного було по ${f0(half)}${closed?'':' · попередньо'}</small></span><b>${f0(need)}</b></div>
       <div class="bar"><i style="width:${pc}%"></i></div>
       ${X&&X.P.length?`<div class="trs">${X.P.map(q=>`<div><span>${dmy(q.date).slice(0,5)} · ${q.p.for==='svc'?'на сервіс':esc(q.p.note||'переказ')}</span><b>−${f0(Math.abs(q.part))}</b></div>`).join('')}</div>`:''}
       <div class="t2"><span>${Math.abs(lf)<0.5?'✓ Розраховано':'Залишилось переказати'}</span><b>${Math.abs(lf)<0.5?'0':f0(Math.abs(lf))}</b>${btn}</div></div>`})()}
-   ${incMonthHtml(m)}
    ${Math.abs(c.bank+c.cash-t.T.rv)>1?`<p class="note neg">Доходи ${f0(c.bank+c.cash)} ≠ виручка у фінрезі ${f0(t.T.rv)}</p>`:''}
    ${Math.abs(diff)>1?`<p class="note ${Math.abs(diff-(-rd(c.uEst)))>1?'neg':''}">Баланс ${f0(vB+dB)} ≠ до розподілу ${f0(t.net)} на ${f0(diff)}${c.uEst>0.5?`: прогноз комуналки ${f0(c.uEst)} ще ніхто не сплатив`:''}${oE?` · витрати інших платників ${f0(oE)}`:''}.</p>`:''}
    </section>`;return h}
