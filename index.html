@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261211y">
+<meta name="wl-build" content="20261211z">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261211y"></script>
+<script src="config.js?v=20261211z"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261211y"></script>
+<script src="shim.js?v=20261211z"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -683,6 +683,9 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
   const g=expGroupsHtml(E,m);h+=g.h;tot+=g.tot;
   h+=`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі.${who==='dan'?' Сервіс Анатолія рахується у витратах Даниїла.':''}</p>`;
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
+/* факт інкасації за місяць (внесено протягом 12 днів після кінця місяця) */
+function incFact(m){const end=monthEnd(m), lim=new Date(end);lim.setDate(lim.getDate()+12);const L=lim.toISOString().slice(0,10);
+  return Object.entries(S.inc||{}).map(([id,x])=>({id,...x})).filter(x=>!x.id.startsWith('i_')&&x.date>end&&x.date<=L).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
 /* інкасація за місяць: перша інкасація після кінця місяця (журнал Gwaters), факт від Даниїла поруч за датою, звірка з продажами між інкасаціями */
 function incMonthHtml(m){if(role!=='owner')return '';const end=monthEnd(m), G=Object.entries(S.gwinc||{}).map(([id,g])=>({id,...g})).filter(g=>(g.date||id)>end).sort((a,b)=>(a.date||a.id).localeCompare(b.date||b.id));
   const lim=new Date(end);lim.setDate(lim.getDate()+15);const g0=G[0], g=g0&&g0.pts&&(g0.date||g0.id)<=lim.toISOString().slice(0,10)?g0:null;
@@ -715,11 +718,12 @@ const vE=c.exps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), dE
 .cfr .t2{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.08)}.cfr .t2 span{flex:1;font-weight:700}.cfr .t2 b{font-size:18px;font-variant-numeric:tabular-nums}</style><div class="shead"><h2>Cash flow</h2><span class="note">звірка: хто отримав, хто сплатив</span></div>
    ${(()=>{const sm=f=>c.exps.filter(f).reduce((a,e)=>a+(+e.amount||0),0), vX=sm(e=>isVlad(e.payer)), dX=sm(e=>e.payer==='Даниїл'||e.payer==='Сервіс'), rn=c.rent, ut=c.water+c.elec;
      const tp=(v,act)=>v?`<td class="num tap" ${act} style="color:var(--link)">${f0(v)}</td>`:'<td class="num mut">—</td>', cf=w=>`data-act="cfInfo" data-id="${m}|${w}"`, nd='<td class="num mut">—</td>';
+     const hasI=!!incFact(m);
      if(run)return `<div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Оренда</th><th class="num">Комун.</th><th class="num">Залишок</th></tr></thead><tbody>
     <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vladx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB)}</tr>
-    <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('danx'))}${nd}${nd}${td(dB)}</tr>
-    <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+dB)}</tr></tbody></table></div>
-    <p class="note" style="margin:4px 0 0">Місяць триває — залишок поточний, без розподілу 50/50.</p>`;
+    <tr><td><b>Даниїл</b></td>${hasI?tp(c.cash,`data-act="incInfo" data-id="${m}|c"`):`<td class="num mut">—<div class="note" style="font-size:10.5px">до інкасації</div></td>`}${tp(dX,cf('danx'))}${nd}${nd}${td(hasI?dB:-c.danExp)}</tr>
+    <tr class="final"><td>Разом</td>${tp(c.bank+(hasI?c.cash:0),`data-act="incInfo" data-id="${m}|${hasI?'a':'k'}"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+(hasI?dB:-c.danExp))}</tr></tbody></table></div>
+    <p class="note" style="margin:4px 0 0">Місяць триває — залишок поточний, без розподілу 50/50.${hasI?'':' Готівку враховую після інкасації (продано готівкою зараз '+f0(c.cash)+').'}</p>`;
      return `<div class="tbl"><table class="ut"><thead><tr><th></th><th class="num">Доходи</th><th class="num">Витрати</th><th class="num">Оренда</th><th class="num">Комун.</th><th class="num">Баланс</th><th class="num">P&L ½</th><th class="num">Різниця</th></tr></thead><tbody>
     <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vladx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB)}${td(half)}<td class="num dif"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
     <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('danx'))}${nd}${nd}${td(dB)}${td(half)}<td class="num dif"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
