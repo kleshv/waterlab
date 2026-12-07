@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261212b">
+<meta name="wl-build" content="20261212c">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261212b"></script>
+<script src="config.js?v=20261212c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261212b"></script>
+<script src="shim.js?v=20261212c"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -683,6 +683,14 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
   const g=expGroupsHtml(E,m);h+=g.h;tot+=g.tot;
   h+=`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі.${who==='dan'?' Сервіс Анатолія рахується у витратах Даниїла.':''}</p>`;
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
+/* імпорт продажів з Gwaters: сторінка water.net.ua (вкладка того ж браузера) надсилає зведення по днях через postMessage.
+   Приймаємо лише від water.net.ua і лише для власника; формат: {type:'wl-sales', month:'YYYY-MM', thru:'YYYY-MM-DD', pts:{pid:{DD:[л,картка,готівка]}}} */
+window.addEventListener('message',async e=>{if(e.origin!=='https://water.net.ua')return;const x=e.data||{};if(x.type!=='wl-sales'||role!=='owner'||!canWrite||!/^\d{4}-\d\d$/.test(x.month||''))return;
+  let n=0;for(const [pid,dd] of Object.entries(x.pts||{})){if(!S.points[pid])continue;const id=x.month+'_'+pid, old=S.sales[id]||{}, d={...(old.d||{})};
+    for(const [k,v] of Object.entries(dd)){if(!/^\d\d$/.test(k)||!Array.isArray(v))continue;const [l,c,ca]=v.map(z=>+z||0);d[k]=[l,c,ca,Math.round((c+ca)*100)/100]}
+    if(await w(()=>db.doc('sales/'+id).set({...old,src:'gwaters',month:x.month,point:pid,thru:x.thru||old.thru||'',upd:new Date().toISOString().slice(0,16),d})))n++}
+  if(x.thru&&S.months[x.month])await w(()=>db.doc('months/'+x.month).set({...S.months[x.month],gwThru:x.thru}));
+  try{e.source.postMessage({type:'wl-sales-ok',n},e.origin)}catch(_){};toast('Продажі з Gwaters оновлено: '+n+' точок');render()});
 /* факт інкасації за місяць (внесено протягом 12 днів після кінця місяця) */
 function incFact(m){const end=monthEnd(m), lim=new Date(end);lim.setDate(lim.getDate()+12);const L=lim.toISOString().slice(0,10);
   return Object.entries(S.inc||{}).map(([id,x])=>({id,...x})).filter(x=>!x.id.startsWith('i_')&&x.date>end&&x.date<=L).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
