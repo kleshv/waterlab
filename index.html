@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261212q">
+<meta name="wl-build" content="20261212r">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261212q"></script>
+<script src="config.js?v=20261212r"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261212q"></script>
+<script src="shim.js?v=20261212r"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -3922,24 +3922,51 @@ function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math
     ...Object.entries(S.mov).filter(([,x])=>x.bankop===opId).map(([id,x])=>({ref:'mov/'+id,t:(MOVK[x.kind]||x.kind)+(x.for?' · за '+mLabel(x.for).toLowerCase():'')+(x.note?' · '+x.note:''),a:+x.amount||0}))];
   const done=Math.round(linked.reduce((s,x)=>s+x.a,0)*100)/100, A=Math.round((A0-done)*100)/100;
   if(A<=0.009){infoSheet('Операцію вже розподілено',dmy(o.date)+' · '+nf2.format(o.amt),linked.map(x=>`<div class="kv"><span>${esc(x.t)}</span><b>${nf2.format(x.a)}</b></div>`).join('')+'<p class="note">Щоб змінити — відкрийте частину у витратах або русі коштів.</p>');return}
-  const ML=monthsList().slice().sort().reverse().slice(0,8), m0=(ML.find(m=>m<o.date.slice(0,7))||ML[0]);
-  const arts=[].concat(...ARTS.map(g=>g.items));
-  let f=`<p class="note full" style="margin:0">Сума операції <b>${nf2.format(A0)}</b>.${done?` Вже розподілено <b>${nf2.format(done)}</b>:</p><div class="full">${linked.map(x=>`<div class="kv"><span>${esc(x.t)}</span><b>${nf2.format(x.a)}</b></div>`).join('')}</div><p class="note full" style="margin:0">Залишилось розподілити <b>${nf2.format(A)}</b>.`:''} Сума частин має дорівнювати ${done?'залишку':'сумі операції'}. Порожні рядки не зберігаються.</p>`;
-  for(let i=1;i<=4;i++)f+=`<div class="full" style="border-top:1px solid var(--line,#e3e8ef);padding-top:8px"><div class="glabel">Частина ${i}</div></div>`+
-    fld('a'+i,'Сума',i===1?A:'')+sel('t'+i,'Що це',i===1&&own?'profit':'exp',[['profit','Прибуток'],['exp','Витрата'],['tr','Переказ Даниїлу'],['reimb','Компенсація (вже оплачено з моєї картки)']])+sel('f'+i,'Переказ — на що',own?'svc':'op',Object.entries(PAYT).map(([k,l])=>[k,l.replace('Переказ · ','')]))+
-    sel('m'+i,'За місяць',m0,ML.map(m=>[m,mLabel(m)]))+sel('x'+i,'Стаття (для витрати)','Інше',arts.map(a=>[a,a]))+fld('n'+i,'Коментар (кому / за що)','',{type:'text',full:true});
-  openSheet('Розподілити операцію',dmy(o.date)+' · '+nf2.format(o.amt)+' · '+(o.name||''),f,async fd=>{
-    const P=[];for(let i=1;i<=4;i++){const t=String(fd['a'+i]??'').trim();if(!t)continue;const a=parseNum(t);if(a===null||a<=0)return 'Частина '+i+': не зрозумів суму';P.push({a,t:fd['t'+i],m:fd['m'+i],x:fd['x'+i],f:fd['f'+i],n:(fd['n'+i]||'').trim()})}
-    if(!P.length)return 'Вкажіть хоча б одну частину';const sm=Math.round(P.reduce((s,p)=>s+p.a,0)*100)/100;
-    if(Math.abs(sm-A)>0.01)return `Сума частин ${nf2.format(sm)} не дорівнює ${done?'залишку':'сумі операції'} ${nf2.format(A)} (різниця ${nf2.format(A-sm)})`;
+  const ML=monthsList().slice().sort().reverse().slice(0,8), pu=String(o.purp||'').toLowerCase();
+  const MNg=['січ','лют','берез','квіт','трав','черв','лип','серп','верес','жовт','листоп','груд'];let mP=null;{const i=MNg.findIndex(x=>pu.includes(x));const y=(pu.match(/20\d\d/)||[])[0]||o.date.slice(0,4);if(i>=0){const c=y+'-'+String(i+1).padStart(2,'0');if(ML.includes(c))mP=c}}
+  const m0=mP||(ML.find(m=>m<o.date.slice(0,7))||ML[0]);
+  let pids=[];try{pids=opPids(o)||[]}catch(e){}
+  const t0=own?'profit':/оренд|розміщен|розмiщен|службов|користуван/.test(pu)?'rent':/відшкод|вiдшкод|комун|електро|водопост|утриман/.test(pu)?'util':'exp';
+  const arts=[].concat(...ARTS.map(g=>g.items)), PT=pointsList();
+  const TY=[['exp','Витрата'],['rent','Оренда'],['util','Комуналка'],['profit','Прибуток'],['tr','Даниїлу'],['reimb','Компенсація']];
+  const part=i=>{const a=i===1?A:'', t=i===1?t0:'exp', pt=i===1&&pids.length===1?pids[0]:'';
+    return `<div class="fsp">${i>1?`<div class="fsh">Частина ${i}</div>`:''}
+     <div class="fsr"><input name="a${i}" value="${a===''?'':esc(String(a))}" inputmode="decimal" placeholder="Сума" class="fsa" autocomplete="off">
+      <div class="fsc">${TY.map(([v,l])=>`<label><input type="radio" name="t${i}" value="${v}" ${v===t?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
+     <div class="fsr"><select name="m${i}" title="За місяць">${ML.map(m=>`<option value="${m}" ${m===m0?'selected':''}>${mLabel(m)}</option>`).join('')}</select>
+      <select name="p${i}" class="fs-pt" title="Точка"><option value="">Без точки (мережа)</option>${PT.map(p=>`<option value="${p.id}" ${p.id===pt?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+     <div class="fsr fs-x"><select name="x${i}" title="Стаття">${arts.map(a=>`<option ${a==='Інше'?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
+     <div class="fsr fs-f"><select name="f${i}" title="Переказ на що">${Object.entries(PAYT).map(([k,l])=>`<option value="${k}" ${k===(own?'svc':'op')?'selected':''}>${esc(l.replace('Переказ · ',''))}</option>`).join('')}</select></div>
+     <input name="n${i}" placeholder="Коментар" class="fsn" autocomplete="off"></div>`};
+  const css=`<style>.fsx{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}.fsp{border:1px solid var(--line,#e3e8ef);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;background:#fff}
+   .fsh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a93a3;font-weight:600}.fsr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fsr select{flex:1;min-width:120px;height:34px;padding:0 8px;font-size:13px}
+   .fsa{width:110px;height:34px;font-size:15px;font-weight:600;padding:0 10px}.fsn{height:32px;font-size:13px;padding:0 10px;width:100%;box-sizing:border-box}
+   .fsc{display:flex;gap:4px;flex-wrap:wrap;flex:1}.fsc label{margin:0;cursor:pointer}.fsc input{position:absolute;opacity:0;pointer-events:none}.fsc span{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#dfe4ec);font-size:12.5px;line-height:1;color:#475266;background:#f7f9fc}
+   .fsc input:checked+span{background:var(--link,#2563eb);border-color:var(--link,#2563eb);color:#fff}
+   .fs-x,.fs-f{display:none}.fsp:has(input[value=exp]:checked) .fs-x{display:flex}.fsp:has(input[value=tr]:checked) .fs-f{display:flex}
+   .fsp:has(input[value=profit]:checked) .fs-pt,.fsp:has(input[value=tr]:checked) .fs-pt,.fsp:has(input[value=reimb]:checked) .fs-pt{display:none}
+   .fsd>summary{list-style:none;cursor:pointer;color:var(--link,#2563eb);font-size:13px;padding:2px 0}.fsd>summary::-webkit-details-marker{display:none}.fsd[open]>summary{display:none}.fsd{display:flex;flex-direction:column;gap:8px}
+   .fst{display:flex;justify-content:space-between;font-size:13px;color:#5b6475}.fst b{color:#1f2a3d}</style>`;
+  const f=css+`<div class="fsx"><div class="fst"><span>${done?'Розподілено '+nf2.format(done)+' з '+nf2.format(A0):'Сума операції'}</span><b>${done?'залишилось '+nf2.format(A):nf2.format(A0)}</b></div>
+    ${done?`<div class="note">${linked.map(x=>esc(x.t)+' — '+nf2.format(x.a)).join('<br>')}</div>`:''}
+    ${part(1)}<details class="fsd"><summary>+ розбити на частини</summary>${part(2)}${part(3)}</details></div>`;
+  openSheet('Рознести операцію',dmy(o.date)+' · '+nf2.format(o.amt)+' · '+(o.name||'').slice(0,40),f,async fd=>{
+    const P=[];for(let i=1;i<=3;i++){const t=String(fd['a'+i]??'').trim();if(!t)continue;const a=parseNum(t);if(a===null||a<=0)return 'Частина '+i+': не зрозумів суму';P.push({a,t:fd['t'+i],m:fd['m'+i],x:fd['x'+i],f:fd['f'+i],pt:fd['p'+i]||'',n:(fd['n'+i]||'').trim()})}
+    if(!P.length)return 'Вкажіть суму';const sm=Math.round(P.reduce((s,p)=>s+p.a,0)*100)/100;
+    if(Math.abs(sm-A)>0.01)return `Сума частин ${nf2.format(sm)} ≠ ${nf2.format(A)} (різниця ${nf2.format(A-sm)})`;
+    for(const p of P)if((p.t==='rent'||p.t==='util')&&!p.pt)return (p.t==='rent'?'Оренда':'Комуналка')+': оберіть точку';
     for(const p of P){let ok;
       if(p.t==='tr'){const r=await savePay(db.collection('settle').doc().id,{bankop:opId})({date:o.date,amount:String(p.a),from:'Влад',src:'bank',for:p.f||'op',note:p.n});if(r)return r;continue}
-      if(p.t==='exp'){const d={month:p.m,date:o.date,article:p.x||'Інше',amount:p.a,cat:artCat(p.x)||'ТОіР',payer:'Влад',paidFrom:'bank',point:'',purpose:p.n||cleanPurp(o.purp).slice(0,80),note:'',recurring:false,by:me||'',bankop:opId};
+      if(p.t==='rent'||p.t==='util'){const py=S.pay[p.m+'_'+p.pt]||{}, it={a:p.a,d:o.date,bankop:opId,...(p.n?{n:p.n}:{})};let patch;
+        if(p.t==='rent')patch=py.rentPaid==null||py.rentPaid===''?{rentPaid:p.a,rentDate:o.date,rentBankop:opId}:{rentX:[...rentX(py),it]};
+        else patch=py.utilPaid==null||py.utilPaid===''?{utilPaid:p.a,utilDate:o.date,utilBankop:opId,utilTo:(o.name||'').slice(0,40),utilCp:o.name||''}:{utilX:[...utilX(py),{...it,to:(o.name||'').slice(0,40),cp:o.name||''}]};
+        ok=await savePayDoc(p.m,p.pt,patch)}
+      else if(p.t==='exp'){const d={month:p.m,date:o.date,article:p.x||'Інше',amount:p.a,cat:artCat(p.x)||'ТОіР',payer:'Влад',paidFrom:'bank',point:p.pt,purpose:p.n||cleanPurp(o.purp).slice(0,80),note:'',recurring:false,by:me||'',bankop:opId};
         ok=await w(()=>db.doc('exp/'+db.collection('exp').doc().id).set(d))}
-      else{const d={date:o.date,amount:p.a,from:'bank',to:own?'vlad':'vlad',kind:p.t,bankop:opId,note:(p.t==='profit'?'Прибуток за '+mLabel(p.m).toLowerCase():'Компенсація витрат')+(p.n?' · '+p.n:'')};if(p.t==='profit')d.for=p.m;
+      else{const d={date:o.date,amount:p.a,from:'bank',to:'vlad',kind:p.t,bankop:opId,note:(p.t==='profit'?'Прибуток за '+mLabel(p.m).toLowerCase():'Компенсація витрат')+(p.n?' · '+p.n:'')};if(p.t==='profit')d.for=p.m;
         ok=await w(()=>db.doc('mov/'+db.collection('mov').doc().id).set(d))}
       if(!ok)return 'Не збереглося'}
-    toast('Розподілено на '+P.length+(P.length===1?' частину':' частини'));render()})}
+    toast(P.length===1?'Рознесено':'Рознесено на '+P.length+' частини');render()})}
 function balInfo(v){
   const [m,k]=v.split('|'), r=balState()[k].find(x=>x.m===m); if(!r)return;
   const kv=(a,b,c='')=>`<div class="kv ${c}"><span>${a}</span><b>${b}</b></div>`;
