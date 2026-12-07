@@ -685,7 +685,7 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
 /* імпорт продажів з Gwaters: сторінка water.net.ua (вкладка того ж браузера) надсилає зведення по днях через postMessage.
    Приймаємо лише від water.net.ua і лише для власника; формат: {type:'wl-sales', month:'YYYY-MM', thru:'YYYY-MM-DD', pts:{pid:{DD:[л,картка,готівка]}}} */
-window.addEventListener('message',async e=>{if(e.origin!=='https://water.net.ua')return;const x=e.data||{};if(x.type!=='wl-sales'||role!=='owner'||!canWrite||!/^\d{4}-\d\d$/.test(x.month||''))return;
+window.addEventListener('message',async e=>{if(e.origin!=='https://water.net.ua')return;const x=e.data||{};if(x.type!=='wl-sales'||role!=='owner'||!canWrite||!/^\d{4}-\d\d$/.test(x.month||''))return;if(!Object.keys(S.points||{}).length||window._wlSalesBusy)return;window._wlSalesBusy=1;setTimeout(()=>window._wlSalesBusy=0,20000);
   let n=0;for(const [pid,dd] of Object.entries(x.pts||{})){if(!S.points[pid])continue;const id=x.month+'_'+pid, old=S.sales[id]||{}, d={...(old.d||{})};
     for(const [k,v] of Object.entries(dd)){if(!/^\d\d$/.test(k)||!Array.isArray(v))continue;const [l,c,ca]=v.map(z=>+z||0);d[k]=[l,c,ca,Math.round((c+ca)*100)/100]}
     if(await w(()=>db.doc('sales/'+id).set({...old,src:'gwaters',month:x.month,point:pid,thru:x.thru||old.thru||'',upd:new Date().toISOString().slice(0,16),d})))n++}
