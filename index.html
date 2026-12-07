@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261212h">
+<meta name="wl-build" content="20261212i">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -357,9 +357,9 @@ td.num b,td b{font-weight:650}
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
 
-<script src="config.js?v=20261212h"></script>
+<script src="config.js?v=20261212i"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="shim.js?v=20261212h"></script>
+<script src="shim.js?v=20261212i"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
@@ -3780,17 +3780,17 @@ function viewBalMonth(M){
   const assets=(bank||0)+tr+(mach||0)+held+dep;
   /* зобов'язання на D */
   const Ms=monthsList().filter(m=>m>=balStart()&&m<=DM&&!isClosed(m)).sort();
-  let vl=0,dn=0,vpL=[],PMr=[],rentU=0,utilU=0,expU=0,expUL=[],incDan=0,incDanL=[];
+  let vl=0,dn=0,vpL=[],PMr=[],rentU=0,utilU=0,expU=0,expUL=[],rentPre=0,utilPre=0,incDan=0,incDanL=[];
   /* закриті місяці: невиплачений прибуток Влада лишається зобов'язанням, доки не виплачено (частку Даниїла закривають перекази — див. «Даниїлу») */
   for(const m of monthsList().filter(x=>x>=balStart()&&x<=DM&&isClosed(x)).sort()){const h=monthTable(calc(m)).net/2, pv=Object.values(S.mov).filter(x=>x.kind==='profit'&&x.to==='vlad'&&x.for===m&&(x.date||'')<=D).reduce((a,x)=>a+(+x.amount||0),0);
     if(h-pv>0.5){vl+=h-pv;PMr.push({m,h,pv,cl:1});vpL.push(ML(m)+' ½ '+f0(h)+(pv?' − виплачено '+f0(pv):''))}
     /* на дату D місяць ще «живий»: оренда/комуналка, оплачені пізніше D, і витрати Влада з датою після D — ще борг */
     const c=calc(m);for(const e of c.exps)if(e.auto!=='bank13'&&e.payer==='Влад'&&(e.date||'')>D){expU+=+e.amount||0;expUL.push(esc(e.article||'')+' '+f0(e.amount)+' ('+dm(e.date)+')')}
     for(const p of pointsList()){if(!S.pm[m+'_'+p.id])continue;const py=Object.values(S.pay).find(x=>x.month===m&&x.point===p.id)||{};
-      const rd=py.rentDue!=null?+py.rentDue:+S.pm[m+'_'+p.id].rent||0, rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);
+      const rd=py.rentDue!=null?+py.rentDue:+S.pm[m+'_'+p.id].rent||0, rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);rentPre+=Math.max(0,rp-rd);
       const r0=c.rows.find(r=>r.point===p.id)||{}, ud=(+r0.water||0)+(+r0.elec||0)+(r0.wEst||0)+(r0.eEst||0);
       const up=(+py.utilPaid&&(py.utilDate||monthEnd(m))<=D?+py.utilPaid:0)+(+py.utilPaidW&&(py.utilDateW||monthEnd(m))<=D?+py.utilPaidW:0)+utilX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);
-      if(!(S.util[m+'_'+p.id]||{}).noCharge)utilU+=Math.max(0,ud-up)}
+      if(!(S.util[m+'_'+p.id]||{}).noCharge){utilU+=Math.max(0,ud-up);utilPre+=Math.max(0,up-ud)}}
     /* готівку місяця Даниїл забирає інкасацією і вона вже зарахована йому в розрахунок — поки не інкасована, це його гроші в автоматах */
     const inc=incFact(m);if(inc&&(inc.date||'')>D){const v=(+inc.bills||0)+(+inc.coins||0);if(v>0.5){incDan+=v;incDanL.push(ML(m)+' · інкасація '+dm(inc.date))}}}
   for(const m of Ms){const c=calc(m), t=monthTable(c), part=m===DM&&monthEnd(m)>D, rD={};let net=t.net;
@@ -3805,10 +3805,10 @@ function viewBalMonth(M){
     vl+=h-pv;dn+=h;PMr.push({m,h,pv});vpL.push(ML(m)+' ½ '+f0(h)+(pv?' − виплачено '+f0(pv):''));
     for(const p of pointsList()){if(!S.pm[m+'_'+p.id])continue;const py=Object.values(S.pay).find(x=>x.month===m&&x.point===p.id)||{};
       const rd=part?rD[p.id]||0:(py.rentDue!=null?+py.rentDue:+S.pm[m+'_'+p.id].rent||0);
-      const rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);
+      const rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);rentPre+=Math.max(0,rp-rd);
       const r0=c.rows.find(r=>r.point===p.id)||{}, ud=(+r0.water||0)+(+r0.elec||0)+(r0.wEst||0)+(r0.eEst||0);
       const up=(+py.utilPaid&&(py.utilDate||monthEnd(m))<=D?+py.utilPaid:0)+(+py.utilPaidW&&(py.utilDateW||monthEnd(m))<=D?+py.utilPaidW:0)+utilX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);
-      if(!(S.util[m+'_'+p.id]||{}).noCharge)utilU+=Math.max(0,ud-up)}}
+      if(!(S.util[m+'_'+p.id]||{}).noCharge){utilU+=Math.max(0,ud-up);utilPre+=Math.max(0,up-ud)}}}
   /* Даниїлу: його витрати по D мінус отримані перекази (як у «Взаєморозрахунках», але на дату) */
   /* Даниїлу: закриті місяці — його частка за 50/50 мінус усі перекази (операційні, на сервіс, на капвкладення); відкриті — його витрати */
   let danO=0;{const s0=settleState(), oSet=new Set(monthsList().filter(m=>m>=s0.start&&!isClosed(m)));let b=s0.opening;for(const it of s0.items)if(it.kind==='m'&&it.closed)b+=it.amount;
@@ -3829,7 +3829,7 @@ function viewBalMonth(M){
         UN.push({d:r.date,t:(r.label||'').replace(/\s*·.*$/,'').slice(0,40)+(/Mastercard|бюджет/i.test(r.label||'')?' · бюджет':''),a:r.bank})}
       else if(r.st==='diff'&&r.bank!=null&&r.base!=null&&Math.abs(r.bank-r.base)>1)UN.push({d:r.date,t:(r.label||'').slice(0,40)+' · різниця',a:r.bank-r.base})}}
   const unT=Math.round(UN.reduce((a,x)=>a+x.a,0)*100)/100;
-  const obl=vl+dn+expU+Math.max(0,danO)+Math.max(0,dDev)+rentU+utilU+Math.max(0,svc)+unT+incDan, delta=Math.round(assets+danAdv-obl);
+  const obl=vl+dn+expU+Math.max(0,danO)+Math.max(0,dDev)+rentU+utilU+Math.max(0,svc)+unT+incDan, prePd=Math.round(rentPre+utilPre), delta=Math.round(assets+danAdv+prePd-obl);
   const isEnd=D===monthEnd(M);
   const row=(t,n,v,c='')=>`<tr class="${c}"><td>${t}${n?`<div class="bsn">${n}</div>`:''}</td><td>${v==null?'—':f0(v)}</td></tr>`, grp=t=>`<tr class="bsg"><td colspan="2">${t}</td></tr>`;
   const A=[
@@ -3838,7 +3838,8 @@ function viewBalMonth(M){
     row('Готівка в автоматах',T?(D<T?'від Gwaters '+dm(T)+' '+G.at.slice(11,16)+', відмотано':'Gwaters '+dm(T)+' '+G.at.slice(11,16)):'немає даних',mach),
     held>0.5?row('Готівка інкасована','ще не розподілена',held):'',
     dep?row('Депозити оренди','',dep):'',
-    danAdv?row('Аванс у Даниїла','переказано більше, ніж він уже витратив',danAdv):''].join('');
+    danAdv?row('Аванс у Даниїла','переказано більше, ніж він уже витратив',danAdv):'',
+    rentPre>0.5?row('Оренда сплачена наперед','оплачено за місяць, у фінрез іде по днях',rentPre):'', utilPre>0.5?row('Комуналка сплачена наперед','',utilPre):''].join('');
   const vlN=vpL.join(' · ');
   const P=[grp('Прибуток до виплати'),...PMr.map(x=>(x.h-x.pv>0.5?row(cap(ML(x.m))+' · Влад','½ '+f0(x.h)+(x.pv?' − виплачено '+f0(x.pv):''),x.h-x.pv):'')+(x.h>0.5&&!x.cl?row(cap(ML(x.m))+' · Даниїл','½ '+f0(x.h),x.h):'')),
     (danO>0.5||dDev>0.5||svc>0.5||incDan>0.5)?grp('Розрахунки'):'',
@@ -3850,7 +3851,7 @@ function viewBalMonth(M){
   return `<section class="card bsheet"><style>.bsheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.bsheet td{padding:5px 8px;border-bottom:1px solid var(--line,#e6e9ef);vertical-align:top}.bsheet td+td{text-align:right;white-space:nowrap;padding-left:12px;font-weight:600}.bsheet .bsu td{color:#b45309}.bsheet .bsn{font-size:12px;color:#8a93a3;font-weight:400;margin-top:1px}.bsheet .bsg td{padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#8a93a3;font-weight:600;border-bottom:none}.bsheet .bst td{border-top:2px solid #1f2a3d;border-bottom:none;font-weight:700;padding-top:8px}.bsheet .bsd td{font-weight:700}.bsheet .bsd.neg td{color:#c0392b}.bsheet .bsd.pos td{color:#1e8e5a}.bsheet .bscols{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:760px){.bsheet .bscols{grid-template-columns:1fr;gap:14px}}.bsheet h3{margin:4px 0 2px;font-size:14px;letter-spacing:.06em}</style>
    <div class="shead"><h2>Баланс на ${dmy(D)}</h2><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="balAtD" value="${D}" style="max-width:150px"><button class="btn sm" type="button" data-act="balAtSet" data-id="pick">Показати</button>${!isEnd&&monthEnd(M)<today?`<button class="btn sm" type="button" data-act="balAtSet" data-id="end">кінець ${ML(M)}</button>`:''}</span></div>
    <div class="bscols">
-    <div><h3>АКТИВ</h3><table>${A}<tr class="bst"><td>Разом актив</td><td>${f0(assets+danAdv)}</td></tr></table></div>
+    <div><h3>АКТИВ</h3><table>${A}<tr class="bst"><td>Разом актив</td><td>${f0(assets+danAdv+prePd)}</td></tr></table></div>
     <div><h3>ПАСИВ</h3><table>${P}<tr class="bst"><td>Разом зобов'язання</td><td>${f0(obl)}</td></tr>
      <tr class="bsd ${Math.abs(delta)>100?(delta<0?'neg':'pos'):''}"><td>${delta<0?'Непокрито':'Вільний залишок'}<div class="bsn">${delta<0?'зобов’язань більше, ніж грошей':'гроші понад зобов’язання'}</div></td><td>${sg(delta)}</td></tr>
      <tr class="bst"><td>Разом пасив</td><td>${f0(obl+delta)}</td></tr></table></div>
