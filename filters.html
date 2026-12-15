@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215c">
+<meta name="wl-build" content="20261215d">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,7 +445,7 @@ function partnerBal(E,upTo){const x=invest(E,upTo);const u=upTo||'';const L=['Д
   const v=k=>{const p=x.P[k];const inn=p.init+p.after,tk=(p.took||0)+(p.paid||0),sh=0,own=inn-tk,hold=x.hold[k]||0;return {inn,tk,sh,own,hold,net:own-hold}};
   const V=Object.fromEntries(L.map(k=>[k,v(k)]));
   const tr=(l,f,cls='')=>`<tr class="${cls}"><td>${l}</td>${L.map(k=>`<td class="num">${f(V[k],k)}</td>`).join('')}</tr>`;
-  return `<section class="card"><h2>Партнери${upTo?' · на кінець '+mLabel(upTo).toLowerCase():''}</h2><div class="tbl"><table class="pl ut pb"><thead><tr><th></th>${L.map(k=>`<th class="num">${k}</th>`).join('')}</tr></thead><tbody>
+  return `<section class="card"><h2>Баланс партнерів${upTo?' · на кінець '+mLabel(upTo).toLowerCase():''}</h2><div class="tbl"><table class="pl ut pb"><thead><tr><th></th>${L.map(k=>`<th class="num">${k}</th>`).join('')}</tr></thead><tbody>
    ${tr('Вклав',(a,k)=>tap(f0(a.inn),'brk','inv:all:'+k+'|'+u))}
    ${tr('− Забрав',(a,k)=>a.tk?tap(f0(a.tk),'brk','inv:tookp:'+k+'|'+u):'0')}
    ${tr('<b>= Вкладення</b>',a=>`<b>${f0(a.own)}</b>`,'sum')}
@@ -460,7 +460,7 @@ function partnersCard(E,upTo){const x=invest(E,upTo);const u=upTo||'';const L=['
   const initLocked=fClosed(START_MON);
   const holders=Object.entries(x.hold).filter(([,v])=>Math.abs(v)>.5).map(([k,v])=>k==='Каса проекту'?'в касі':'у '+k.replace('Даниїл','Даниїла').replace('Анатолій','Анатолія')).join(', ');
   const row=(l,v,k,note='')=>`<div class="ln2"><span>${l}${note?`<div class="note">${note}</div>`:''}</span><b>${k==='stock'?tap(f0(v),'goTab','stock'):k?tap(f0(v),'brk',k+'|'+u):f0(v)}</b></div>`;
-  return `<section class="card"><h2>Партнери${upTo?' · на кінець '+mLabel(upTo).toLowerCase():''}</h2><div class="tbl"><table class="pl ut pb"><thead><tr><th></th>${L.map(k=>`<th class="num">${k}</th>`).join('')}<th class="num tcol">Разом</th></tr></thead><tbody>
+  return `<section class="card"><h2>Баланс партнерів${upTo?' · на кінець '+mLabel(upTo).toLowerCase():''}</h2><div class="tbl"><table class="pl ut pb"><thead><tr><th></th>${L.map(k=>`<th class="num">${k}</th>`).join('')}<th class="num tcol">Разом</th></tr></thead><tbody>
    ${tr('Старт','init',(v,n)=>n?tap(f0(v),'brk','p:init:'+n+'|'+u):f0(v))}
    ${tr('Після запуску','after',(v,n)=>n?tap(f0(v),'brk','inv:after:'+n+'|'+u):f0(v))}
    ${tr('<b>Вклав</b>','inn',v=>`<b>${f0(v)}</b>`,'sum')}
@@ -477,7 +477,7 @@ function partnersCard(E,upTo){const x=invest(E,upTo);const u=upTo||'';const L=['
 function viewHome(){
   const E=engine(), mon=todayISO().slice(0,7), cl=fClosed(mon);
   let h=actBtns();
-  h+=`<section class="card"><div class="shead"><h2 style="margin:0">${mLabel(mon)}</h2><span class="stat ${cl?'cl':'op'}">${cl?'закрито':'відкритий'}</span></div>${receipt(E,mon)}
+  h+=`<section class="card"><div class="shead"><h2 style="margin:0">P&L · ${mLabel(mon)}</h2><span class="stat ${cl?'cl':'op'}">${cl?'закрито':'відкритий'}</span></div>${receipt(E,mon)}
    <button class="btn sm" style="margin-top:10px" data-act="openMon" data-id="${mon}" type="button">Деталі місяця →</button></section>`;
   h+=partnersCard(E,null);
   const low=items().filter(it=>it.kind!=='raw'&&it.min!=null&&(E.Q[it.id]||0)<+it.min);const neg=[...new Set(E.errs)];
