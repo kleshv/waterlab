@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215k">
+<meta name="wl-build" content="20261215l">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -585,13 +585,17 @@ function sheetInfo(title,html){const md=$('#modal');
 function setHomeMon(m){openMon(m)}
 function viewStock(){
   const E=engine();let h='';let tot=0;const TQ={};const qTxt=o=>Object.entries(o).filter(([,v])=>Math.abs(v)>1e-9).map(([u,v])=>fq(v)+' '+u).join(' · ')||'—';
-  h+=`<section class="card"><h2>Залишки на складі</h2><p class="note">Рахуються автоматично з усіх операцій. Собівартість — середньозважена.</p><div class="tbl"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">Кількість</th><th class="num">С/С од.</th><th class="num">Сума</th></tr></thead><tbody>`;
-  for(const k of GRPS){const L=items().filter(x=>grpOf(x)===k);if(!L.length)continue;let s=0;const sq={};
-    h+=`<tr class="grp"><td colspan="4">${KIND[k]}</td></tr>`;
-    for(const it of L){const q=E.Q[it.id]||0,v=E.V[it.id]||0;s+=v;sq[it.unit]=(sq[it.unit]||0)+q;TQ[it.unit]=(TQ[it.unit]||0)+q;
-      h+=`<tr class="click" data-act="itemHist" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num ${q<0?'neg':''}">${fq(q)} ${it.unit}</td><td class="num">${q>1e-9?f2(v/q):'—'}</td><td class="num">${f0(v)}</td></tr>`}
-    h+=`<tr><td class="mut">Разом</td><td class="num"><b>${qTxt(sq)}</b></td><td></td><td class="num"><b>${f0(s)}</b></td></tr>`;tot+=s}
-  h+=`</tbody><tfoot><tr class="final"><td>Усього склад</td><td class="num">${qTxt(TQ)}</td><td></td><td class="num">${f0(tot)}</td></tr></tfoot></table></div></section>`;
+  const head='<div class="tbl"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">Кількість</th><th class="num">С/С од.</th><th class="num">Сума</th></tr></thead><tbody>';
+  const card=(title,note,ks)=>{let rows='',ct=0;const cq={};
+    for(const k of ks){const L=items().filter(x=>grpOf(x)===k);if(!L.length)continue;let s=0;const sq={};
+      rows+=`<tr class="grp"><td colspan="4">${KIND[k]}</td></tr>`;
+      for(const it of L){const q=E.Q[it.id]||0,v=E.V[it.id]||0;s+=v;sq[it.unit]=(sq[it.unit]||0)+q;cq[it.unit]=(cq[it.unit]||0)+q;TQ[it.unit]=(TQ[it.unit]||0)+q;
+        rows+=`<tr class="click" data-act="itemHist" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num ${q<0?'neg':''}">${fq(q)} ${it.unit}</td><td class="num">${q>1e-9?f2(v/q):'—'}</td><td class="num">${f0(v)}</td></tr>`}
+      rows+=`<tr><td class="mut">Разом</td><td class="num"><b>${qTxt(sq)}</b></td><td></td><td class="num"><b>${f0(s)}</b></td></tr>`;ct+=s}
+    tot+=ct;return `<section class="card"><h2>${title}</h2>${note?`<p class="note">${note}</p>`:''}${head}${rows}</tbody><tfoot><tr class="final"><td>Усього</td><td class="num">${qTxt(cq)}</td><td></td><td class="num">${f0(ct)}</td></tr></tfoot></table></div></section>`};
+  h+=card('Готова продукція','Залишки рахуються автоматично з усіх операцій. Собівартість — середньозважена.',['prod','buy']);
+  h+=card('Сировина й комплектуючі','',['rawc','rawm']);
+  h+=`<section class="card"><div class="ln2 tot" style="display:flex;justify-content:space-between;gap:8px"><span>Усього склад · ${qTxt(TQ)}</span><b>${f0(tot)}</b></div></section>`;
   return h;
 }
 function mvDesc(m){
