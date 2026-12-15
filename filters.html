@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215m">
+<meta name="wl-build" content="20261215n">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -564,6 +564,7 @@ function kitGroup(ls){/* ls: [{i,q,sum,c}] -> rows of kits + rest */
       out.push({kit:k,name:k.name,q:n,sum:s,c})}}
   for(const [i,g] of Object.entries(pool))if(g.q>1e-9)out.push({i,name:shortN(i),q:g.q,sum:g.sum,c:g.c});
   return out}
+let sbGrp='date';
 function salesBrk(E,mon){const f0=v=>nf.format(Math.abs(v)<0.5?0:Math.round(v||0));const L=moves().filter(m=>m.date.slice(0,7)===mon&&(m.type==='sale'||m.type==='take'));
   const G={};let T={sum:0,c:0};
   const blocks=L.slice().reverse().map(m=>{const ls=saleLines(E,m);let s=0,c=0;
@@ -574,10 +575,16 @@ function salesBrk(E,mon){const f0=v=>nf.format(Math.abs(v)<0.5?0:Math.round(v||0
     return `<div class="sblk"><div class="shd click" data-act="editMove" data-id="${m.id}"><span><b>${dmy(m.date).slice(0,5)}</b> · ${esc(who)}${m.note?`<div class="note">${esc(m.note)}</div>`:''}</span><b>${f0(s)}</b></div>
      <table class="st"><thead><tr><th>Що</th><th class="num">шт</th><th class="num">ціна</th><th class="num">сума</th><th class="num">собів.</th><th class="num">приб.</th></tr></thead><tbody>${rows}</tbody>
      <tfoot><tr><td colspan="3">Разом</td><td class="num">${f0(s)}</td><td class="num mut">${f0(c)}</td><td class="num"><b>${f0(s-c)}</b></td></tr></tfoot></table></div>`}).join('');
+  /* групування за контрагентом */
+  const CG={};for(const m of L){const who=m.type==='sale'?(m.client||'Продаж'):'Забрав '+(m.partner||'');const g=CG[who]||(CG[who]={rows:'',s:0,c:0,n:0});
+    for(const x of kitGroup(saleLines(E,m))){g.s+=x.sum;g.c+=x.c;g.rows+=`<tr class="${x.kit?'kitr':''} click" data-act="editMove" data-id="${m.id}"><td><span class="mut">${dmy(m.date).slice(0,5)}</span> ${esc(x.name)}</td><td class="num">${fq(x.q)}</td><td class="num">${f0(x.sum)}</td><td class="num mut">${f0(x.c)}</td><td class="num">${f0(x.sum-x.c)}</td></tr>`}g.n++}
+  const byCli=Object.entries(CG).sort((a,b)=>b[1].s-a[1].s).map(([who,g])=>`<div class="sblk"><div class="shd"><span><b>${esc(who)}</b> · ${g.n} ${g.n===1?'продаж':'продажі'}</span><b>${f0(g.s)}</b></div>
+     <table class="st"><thead><tr><th>Що</th><th class="num">шт</th><th class="num">сума</th><th class="num">собів.</th><th class="num">приб.</th></tr></thead><tbody>${g.rows}</tbody>
+     <tfoot><tr><td colspan="2">Разом</td><td class="num">${f0(g.s)}</td><td class="num mut">${f0(g.c)}</td><td class="num"><b>${f0(g.s-g.c)}</b></td></tr></tfoot></table></div>`).join('');
   const sum=Object.values(G).sort((a,b)=>(b.kit-a.kit)||(b.sum-a.sum)).map(g=>`<tr class="${g.kit?'kitr':''}"><td>${esc(g.name)}</td><td class="num">${fq(g.q)}</td><td class="num">${f0(g.sum)}</td><td class="num mut">${f0(g.c)}</td><td class="num"><b>${f0(g.sum-g.c)}</b></td></tr>`).join('');
   const h=L.length?`<div class="tot3"><div><span>Продали</span><b>${f0(T.sum)}</b></div><div><span>Собівартість</span><b>${f0(T.c)}</b></div><div><span>Прибуток з товару</span><b>${f0(T.sum-T.c)}</b></div></div>
-   <div class="lnh">По комплектах і товарах</div><table class="st"><thead><tr><th>Що</th><th class="num">шт</th><th class="num">сума</th><th class="num">собів.</th><th class="num">приб.</th></tr></thead><tbody>${sum}</tbody></table>
-   <div class="lnh" style="margin-top:14px">По продажах</div>${blocks}`:'<p class="note">Продажів немає.</p>';
+   <div class="lnh">По комплектах і товарах</div><table class="st"><thead><tr><th>Що</th><th class="num">шт</th><th class="num">сума</th><th class="num">собів.</th><th class="num">приб.</th></tr></thead><tbody>${sum}</tbody><tfoot><tr><td colspan="2">Разом</td><td class="num"><b>${f0(T.sum)}</b></td><td class="num mut">${f0(T.c)}</td><td class="num"><b>${f0(T.sum-T.c)}</b></td></tr></tfoot></table>
+   <div class="lnh" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>По продажах</span><span class="seg2 rep" style="margin:0">${[['date','дата'],['cli','контрагент']].map(([k,l])=>`<button type="button" class="${sbGrp===k?'on':''}" data-act="sbGrp" data-id="${mon}|${k}">${l}</button>`).join('')}</span></div>${sbGrp==='cli'?byCli:blocks}`:'<p class="note">Продажів немає.</p>';
   sheetInfo('Продажі · '+mLabel(mon),h)}
 function sheetInfo(title,html){const md=$('#modal');
   md.innerHTML=`<div class="overlay" id="ov"><div class="sheet"><h3>${esc(title)}</h3><div class="info brkl">${html}</div><div class="actions"><button type="button" class="btn pri" id="cancelBtn">Закрити</button></div></div></div>`;
@@ -821,7 +828,7 @@ function goTab(t){tab=t;render();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;if(tab==='months')monOpen=null;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
-  ({addMove,editMove,editItem,itemHist,goTab,setPartMon,setHomeMon,openMon,toggleMon,brk,setMvPart:v=>{mvPart=v||'';render()}})[a.dataset.act]?.(a.dataset.id);
+  ({addMove,editMove,editItem,itemHist,goTab,setPartMon,setHomeMon,openMon,toggleMon,brk,sbGrp:v=>{const [mo,k]=v.split('|');sbGrp=k;salesBrk(engine(),mo)},setMvPart:v=>{mvPart=v||'';render()}})[a.dataset.act]?.(a.dataset.id);
 });
 document.addEventListener('change',e=>{if(e.target.id==='mvFilter'){mvFilter=e.target.value;render()}if(e.target.id==='partMon'){partMon=e.target.value;render()}if(e.target.id==='homeMon'){homeMon=e.target.value;render()}});
 
