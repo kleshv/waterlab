@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215h">
+<meta name="wl-build" content="20261215i">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -339,7 +339,8 @@ function openSheet(title,sub,fields,onSave,onDelete){
 }
 
 /* ---------- довідники ---------- */
-const KIND={prod:'Готові картриджі (виробництво)',buy:'Готові закупні',raw:'Сировина'};
+const KIND={prod:'Готові картриджі (виробництво)',buy:'Готові закупні',raw:'Сировина',rawc:'Колби (корпуси), шт',rawm:'Наповнювачі (засипка), кг'};
+const GRPS=['prod','buy','rawc','rawm'];const grpOf=it=>it.kind!=='raw'?it.kind:(it.unit==='кг'?'rawm':'rawc');
 const TYPES={sale:'Продаж',prod:'Виробництво',buy:'Закупівля',exp:'Витрата',take:'Забрав собі',contrib:'Вніс товар',eq:'Обладнання',cash:'Гроші партнера',adj:'Списання'};
 const MONEY=['exp','eq','cash'];
 const SHARE={'Анатолій':.5,'Даниїл':.5};
@@ -500,7 +501,7 @@ function monMove(mon){const IN={},OUT={},PR={},SO={};const a=(o,i,q)=>{o[i]=(o[i
   return {IN,OUT,prod:byU(PR),sold:byU(SO)}}
 function monMoveHtml(mon){const M=monMove(mon), y=+mon.slice(0,4), mo=+mon.slice(5,7), prev=(mo===1?(y-1)+'-12':y+'-'+String(mo-1).padStart(2,'0'))+'-31', end=mon+'-31';
   const A=engine(prev).Q, B=engine(end).Q, ids=items().filter(it=>(M.IN[it.id]||0)||(M.OUT[it.id]||0));if(!ids.length)return '';
-  let rows='';for(const k of ['prod','buy','raw']){const L=ids.filter(x=>x.kind===k);if(!L.length)continue;rows+=`<tr class="grp"><td colspan="5">${KIND[k]}</td></tr>`;
+  let rows='';for(const k of GRPS){const L=ids.filter(x=>grpOf(x)===k);if(!L.length)continue;rows+=`<tr class="grp"><td colspan="5">${KIND[k]}</td></tr>`;
     for(const it of L)rows+=`<tr class="click" data-act="itemHist" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num">${fq(A[it.id]||0)}</td><td class="num">${M.IN[it.id]?'+'+fq(M.IN[it.id]):'—'}</td><td class="num">${M.OUT[it.id]?'−'+fq(M.OUT[it.id]):'—'}</td><td class="num"><b>${fq(B[it.id]||0)}</b> <span class="mut">${it.unit}</span></td></tr>`}
   return `<section class="card"><details class="fold"><summary><h2 style="margin:0">Рух складу</h2><span class="foldb">▾</span></summary><div class="tbl" style="margin-top:8px"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">На початок</th><th class="num">+ Надійшло</th><th class="num">− Вибуло</th><th class="num">На кінець</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Надійшло — закупівля, виробництво, внесок. Вибуло — продаж, винос, сировина на виробництво, списання.</p></details></section>`}
 function viewMonth(mon){const E=engine(), cl=fClosed(mon), md=S.f_months[mon]||{};
@@ -585,7 +586,7 @@ function setHomeMon(m){openMon(m)}
 function viewStock(){
   const E=engine();let h='';let tot=0;const TQ={};const qTxt=o=>Object.entries(o).filter(([,v])=>Math.abs(v)>1e-9).map(([u,v])=>fq(v)+' '+u).join(' · ')||'—';
   h+=`<section class="card"><h2>Залишки на складі</h2><p class="note">Рахуються автоматично з усіх операцій. Собівартість — середньозважена.</p><div class="tbl"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">Кількість</th><th class="num">С/С од.</th><th class="num">Сума</th></tr></thead><tbody>`;
-  for(const k of ['prod','buy','raw']){const L=items().filter(x=>x.kind===k);if(!L.length)continue;let s=0;const sq={};
+  for(const k of GRPS){const L=items().filter(x=>grpOf(x)===k);if(!L.length)continue;let s=0;const sq={};
     h+=`<tr class="grp"><td colspan="4">${KIND[k]}</td></tr>`;
     for(const it of L){const q=E.Q[it.id]||0,v=E.V[it.id]||0;s+=v;sq[it.unit]=(sq[it.unit]||0)+q;TQ[it.unit]=(TQ[it.unit]||0)+q;
       h+=`<tr class="click" data-act="itemHist" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num ${q<0?'neg':''}">${fq(q)} ${it.unit}</td><td class="num">${q>1e-9?f2(v/q):'—'}</td><td class="num">${f0(v)}</td></tr>`}
@@ -646,9 +647,9 @@ function viewPrice(){
     for(const it of items().filter(x=>x.kind===k)){const z=curCost(it.id);
       h+=`<tr class="${canWrite?'click':''}" data-act="${canWrite?'editItem':''}" data-id="${it.id}"><td>${esc(it.name)}${it.bom&&it.bom.length?`<div class="bom">${it.bom.map(b=>esc(itemName(b.i))+' '+fq(b.q)+' '+unit(b.i)).join(' + ')}</div>`:''}</td><td class="num">${f2(z)}</td><td class="num">${f2(tierPrice(it.id,'D'))}</td><td class="num">${pf(it.O)}</td><td class="num">${pf(it.MO)}</td><td class="num">${pf(it.R)}</td></tr>`}}
   h+=`</tbody></table></div></section>`;
-  h+=`<section class="card"><h2>Сировина</h2><div class="tbl"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">Остання ціна закупівлі</th><th class="num">Середня на складі</th></tr></thead><tbody>`;
+  h+=`<section class="card"><h2>Сировина й комплектуючі</h2><div class="tbl"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">Остання ціна закупівлі</th><th class="num">Середня на складі</th></tr></thead><tbody>`;
   const E=engine();
-  for(const it of items().filter(x=>x.kind==='raw'))h+=`<tr class="${canWrite?'click':''}" data-act="${canWrite?'editItem':''}" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num">${pf(lastBuyPrice(it.id)??it.std)} / ${it.unit}</td><td class="num">${E.Q[it.id]>1e-9?f2(E.V[it.id]/E.Q[it.id]):'—'}</td></tr>`;
+  for(const k of ['rawc','rawm']){h+=`<tr class="grp"><td colspan="3">${KIND[k]}</td></tr>`;for(const it of items().filter(x=>x.kind==='raw'&&grpOf(x)===k))h+=`<tr class="${canWrite?'click':''}" data-act="${canWrite?'editItem':''}" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num">${pf(lastBuyPrice(it.id)??it.std)} / ${it.unit}</td><td class="num">${E.Q[it.id]>1e-9?f2(E.V[it.id]/E.Q[it.id]):'—'}</td></tr>`;}
   h+=`</tbody></table></div></section>`;
   return h;
 }
