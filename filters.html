@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215g">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}</style>
+<meta name="wl-build" content="20261215h">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap">
@@ -502,7 +502,7 @@ function monMoveHtml(mon){const M=monMove(mon), y=+mon.slice(0,4), mo=+mon.slice
   const A=engine(prev).Q, B=engine(end).Q, ids=items().filter(it=>(M.IN[it.id]||0)||(M.OUT[it.id]||0));if(!ids.length)return '';
   let rows='';for(const k of ['prod','buy','raw']){const L=ids.filter(x=>x.kind===k);if(!L.length)continue;rows+=`<tr class="grp"><td colspan="5">${KIND[k]}</td></tr>`;
     for(const it of L)rows+=`<tr class="click" data-act="itemHist" data-id="${it.id}"><td>${esc(it.name)}</td><td class="num">${fq(A[it.id]||0)}</td><td class="num">${M.IN[it.id]?'+'+fq(M.IN[it.id]):'—'}</td><td class="num">${M.OUT[it.id]?'−'+fq(M.OUT[it.id]):'—'}</td><td class="num"><b>${fq(B[it.id]||0)}</b> <span class="mut">${it.unit}</span></td></tr>`}
-  return `<section class="card"><details><summary class="shead" style="cursor:pointer;list-style:none"><h2 style="margin:0">Рух складу</h2><span class="note">натисніть, щоб розгорнути</span></summary><div class="tbl" style="margin-top:8px"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">На початок</th><th class="num">+ Надійшло</th><th class="num">− Вибуло</th><th class="num">На кінець</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Надійшло — закупівля, виробництво, внесок. Вибуло — продаж, винос, сировина на виробництво, списання.</p></details></section>`}
+  return `<section class="card"><details class="fold"><summary><h2 style="margin:0">Рух складу</h2><span class="foldb">▾</span></summary><div class="tbl" style="margin-top:8px"><table class="pl ut"><thead><tr><th>Позиція</th><th class="num">На початок</th><th class="num">+ Надійшло</th><th class="num">− Вибуло</th><th class="num">На кінець</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Надійшло — закупівля, виробництво, внесок. Вибуло — продаж, винос, сировина на виробництво, списання.</p></details></section>`}
 function viewMonth(mon){const E=engine(), cl=fClosed(mon), md=S.f_months[mon]||{};
   const L=moves().filter(m=>m.date.slice(0,7)===mon).reverse();
   let h=`<div class="shead" style="margin:0 0 8px"><button class="btn sm" data-act="openMon" data-id="" type="button">← Усі місяці</button></div>`;
@@ -510,7 +510,7 @@ function viewMonth(mon){const E=engine(), cl=fClosed(mon), md=S.f_months[mon]||{
    ${canWrite&&isOwner()?`<button class="btn ${cl?'':'pri'}" style="margin-top:12px;width:100%" data-act="toggleMon" data-id="${mon}" type="button">${cl?'Відкрити для змін':'Закрити місяць'}</button>`:''}
    ${cl&&md.at?`<p class="note">Закрито ${dmy(md.at.slice(0,10))}${md.by?' · '+esc(md.by):''}. Операції цього місяця змінювати не можна.</p>`:`<p class="note">Перевірте операції й закрийте місяць — після цього результат зафіксовано.</p>`}</section>`;
   h+=partnersCard(E,mon);
-  h+=`<section class="card"><h2>Операції за ${mLabel(mon).toLowerCase()}</h2>${mvTable(L,E)}</section>`;
+  h+=`<section class="card"><details class="fold" open><summary><h2 style="margin:0">Операції за ${mLabel(mon).toLowerCase()} · ${L.length}</h2><span class="foldb">▾</span></summary><div style="margin-top:8px">${mvTable(L,E)}</div></details></section>`;
   h+=monMoveHtml(mon);
   return h}
 const isOwner=()=>(window.WL_ROLE||'owner')==='owner';
