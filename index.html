@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215b">
+<meta name="wl-build" content="20261215c">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -412,13 +412,26 @@ function rentFrac(m){const t=kyivNow();if(t.slice(0,7)!==m)return 1;const dim=ne
 const _cc=new Map();let _cRefs=null;
 function calc(m){const refs=COLS.map(c=>S[c]);if(!_cRefs||refs.some((r,i)=>r!==_cRefs[i])){_cc.clear();_cRefs=refs}
   if(_cc.has(m))return _cc.get(m);const r=calc0(m);_cc.set(m,r);return r}
+/* Склад мембран у грошах (з 12.2026): закупка «на склад» (exp.stock, stockQty к-т) не йде у витрати;
+   у витрати йде собівартість при заміні на точці (svc mem) або продажу (svc memsale). FIFO; старий залишок (до першої закупки на склад) — вже списаний, 0 грн. */
+function stkLedger(){const P=Object.entries(S.exp).filter(([,e])=>e.stock&&+e.stockQty>0).map(([id,e])=>({id,d:e.date||monthEnd(e.month),q:+e.stockQty,c:(+e.amount||0)/(+e.stockQty)})).sort((a,b)=>a.d.localeCompare(b.d));
+  if(!P.length)return {P,U:[]};const s0=P[0].d;let free=0;for(const e of Object.values(S.svc))if(e.type==='memst'&&(e.date||'')<s0)free+=+e.qty||0;
+  const ev=[];for(const [id,e] of Object.entries(S.svc)){if(e.type==='mem'&&e.date>MEM_START)ev.push({id,d:e.date,q:1,pt:e.point||'',sale:false});else if(e.type==='memsale')ev.push({id,d:e.date,q:+e.qty||0,pt:'',sale:true,price:+e.price||0,to:e.to||'Влад',note:e.note||''})}
+  ev.sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));const L=[{q:free,c:0}].concat(P.map(x=>({q:x.q,c:x.c})));let i=0;const U=[];
+  for(const e of ev){let need=e.q,cost=0;while(need>1e-9&&i<L.length){const t=Math.min(need,L[i].q);cost+=t*L[i].c;L[i].q-=t;need-=t;if(L[i].q<=1e-9)i++}U.push({...e,cost:Math.round(cost*100)/100})}
+  return {P,U}}
+function stkVirt(m){const {U}=stkLedger(),R=[];for(const u of U){if(u.d.slice(0,7)!==m)continue;
+  if(u.sale){R.push({id:'stk_'+u.id,virt:true,month:m,date:u.d,article:'Продаж мембран',cat:'ТОіР',payer:'Влад',point:'',amount:-u.price,note:u.q+' к-т'+(u.note?' · '+u.note:'')});
+    if(u.cost)R.push({id:'stkc_'+u.id,virt:true,month:m,date:u.d,article:'Собівартість проданих мембран',cat:'ТОіР',payer:'Влад',point:'',amount:u.cost,note:u.q+' к-т зі складу'})}
+  else if(u.cost)R.push({id:'stk_'+u.id,virt:true,month:m,date:u.d,article:STK_ART,cat:'ТОіР',payer:'Влад',point:u.pt,amount:u.cost,note:'мембрани зі складу'})}return R}
+function stkValue(D){const {P,U}=stkLedger();return Math.round((P.filter(x=>x.d<=D).reduce((a,x)=>a+x.q*x.c,0)-U.filter(u=>u.d<=D).reduce((a,u)=>a+u.cost,0))*100)/100}
 function calc0(m){
   const md=S.months[m]||{};
   const rows=[];
   for(const [id,r] of Object.entries(S.pm)) if(r.month===m&&!(closedBefore(r.point,m)&&!(+r.revenue||+r.liters))) rows.push({id,...r});
   const pts=S.points;
   rows.sort((a,b)=>((pts[a.point]?.order??99)-(pts[b.point]?.order??99)));
-  const exps=Object.entries(S.exp).filter(([,e])=>e.month===m).map(([id,e])=>({id,...e}));
+  const exps=Object.entries(S.exp).filter(([,e])=>e.month===m&&!e.stock).map(([id,e])=>({id,...e})).concat(stkVirt(m));
   const otherBy={};
   for(const e of exps) if(e.point && e.cat!=='Розвиток') otherBy[e.point]=(otherBy[e.point]||0)+(+e.amount||0);
   /* еквайринг 1,3% — на точки пропорційно їхній виручці карткою */
@@ -597,7 +610,7 @@ function pmInfo(v){
     if(pr&&+pr.liters)h+=`<div class="note">${mLabel(prev)}: ${nf1.format(+pr.liters)} л по ${nf2.format((+pr.revenue||0)/(+pr.liters))} грн/л · ${f0(+pr.revenue||0)} грн</div>`;
     {const gw=(S.months[m]||{}).gwThru;infoSheet('Виручка · '+(p.name||pid),mLabel(m)+(gw&&gw<monthEnd(m)?' · дані по '+dmy(gw):''),h)}return;
   }
-  const expA=Object.values(S.exp).filter(e=>e.month===m&&e.point===pid), exps=expA.filter(e=>e.cat!=='Розвиток'), capx=expA.filter(e=>e.cat==='Розвиток');
+  const expA=calc(m).exps.filter(e=>e.point===pid), exps=expA.filter(e=>e.cat!=='Розвиток'), capx=expA.filter(e=>e.cat==='Розвиток');
   const wUse=u.w1!=null&&u.w0!=null?u.w1-u.w0:null, eUse=u.e1!=null&&u.e0!=null?u.e1-u.e0:null;
   /* групи як у таблиці фінрезу: Оренда · Комуналка · Інше · Мережа; суми груп — ті самі, що в таблиці */
   const ue=(!isClosed(m)&&!(+r.water)&&!(+r.elec))?utilEst(pid,m):null;
@@ -645,7 +658,7 @@ function expGroupsHtml(E,m){const known=new Set(EXG.map(g=>g[0]));let h='',tot=0
       h+=`<details class="exgd"><summary class="kv" style="padding:5px 0 5px 10px;font-size:13.5px;cursor:pointer;list-style:none"><span>${esc(k)}${X.length>1?` <span class="note">· ${X.length}</span>`:''}</span><b style="font-weight:500">${f0(a)}</b></summary>${items}</details>`}}
   return {h,tot,grp}}
 function centralInfo(m){
-  const L=Object.values(S.exp).filter(e=>e.month===m&&!e.point&&e.cat!=='Розвиток'&&e.auto!=='bank13');
+  const L=calc(m).exps.filter(e=>!e.point&&e.cat!=='Розвиток'&&e.auto!=='bank13');
   const g=expGroupsHtml(L,m);
   infoSheet('Загальні витрати мережі',mLabel(m)+' · розподілено на точки '+(cenByL(m)?'за проданими літрами':'за виручкою'),g.h+`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(g.tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі. Еквайринг сюди не входить — він у «Інше» кожної точки за її виручкою карткою.</p>`);
 }
@@ -852,7 +865,7 @@ function reqList(filter){return Object.entries(S.expreq).map(([id,r])=>({id,...r
 const SVC_T={in:'Вхідні фільтри',post:'Пост-фільтри',mem:'Мембрани',to:'ТО (конліфт, монетник)'};
 const MEM_INT=80000, MEM_START='2026-11-09';
 const SVC_CHK={coin:'монетник',bill:'купюрник',lift:'конліфт'};
-function memStock(){let q=0;for(const e of Object.values(S.svc)){if(e.type==='memst')q+=+e.qty||0;else if(e.type==='mem'&&e.date>MEM_START)q-=1}
+function memStock(){let q=0;for(const e of Object.values(S.svc)){if(e.type==='memst')q+=+e.qty||0;else if(e.type==='mem'&&e.date>MEM_START)q-=1;else if(e.type==='memsale')q-=+e.qty||0}
   for(const e of Object.values(S.exp))q+=+e.memQ||0;return {q}}
 function kitStock(){let q=0,any=false;for(const e of Object.values(S.exp)){if(+e.kitQ){q+=+e.kitQ;any=true}}for(const e of Object.values(S.svc))if(e.type==='in'&&e.fromStock){q-=1;any=true}return {q,any}}
 const STK_ART='Фільтри та мембрани';
@@ -925,9 +938,17 @@ function viewSvc(){
 }
 function memCard(L){const st=memStock(), soon=L.filter(x=>x.memL&&(x.memSt==='over'||x.memSt==='soon')), d30=L.filter(x=>x.memL&&x.memSt==='ok'&&x.memDays!=null&&x.memDays<=30);
   const need=soon.length+d30.length, low=st.q<need;
-  return `<div class="memc ${low?'low':''}"><div><div class="l">Мембрани на складі</div><div class="v">${st.q} к-т</div>${canWrite?`<button class="btn sm" data-act="addMemSt" type="button" style="margin-top:6px">+ Надходження</button>`:''}</div>
+  return `<div class="memc ${low?'low':''}"><div><div class="l">Мембрани на складі</div><div class="v">${st.q} к-т</div>${role==='owner'?(()=>{const v=stkValue(todayISO2());return v>0.5?`<div class="s">≈ ${f0(v)} грн за собівартістю</div>`:''})():''}${canWrite?`<button class="btn sm" data-act="addMemSt" type="button" style="margin-top:6px">+ Надходження</button>`:''}${role==='owner'?` <button class="btn sm" data-act="memSale" type="button" style="margin-top:6px">Продаж</button>`:''}</div>
    <div><div class="l">Заміна мембран скоро</div><div class="v">${soon.length}<span class="s"> ${soon.length?'· '+soon.map(x=>esc(x.p.name)).slice(0,4).join(', '):'точок'}</span></div>${d30.length?`<div class="s">ще ${d30.length} — протягом 30 днів</div>`:''}</div>
    ${(()=>{const k=kitStock();return k.any?`<div><div class="l">Фільтри на складі</div><div class="v">${k.q} к-т</div></div>`:''})()}</div>${low?`<p class="note neg" style="margin:4px 0 0">Мембран на складі менше потреби (${need}) — пора закупити.</p>`:''}`}
+function memSale(){openSheet('Продаж мембран','Зі складу WaterLab стороннім. Виручка й собівартість підуть у P&L місяця продажу (ділиться 50/50).',
+  fld('date','Дата',todayISO2(),{type:'date'})+fld('qty','Комплектів','')+fld('price','Сума продажу, грн','')+sel('to','Гроші отримав',"Влад",[['Влад','Влад особисто'],['bank','На рахунок ФОП']],true)+fld('note','Кому / коментар','',{type:'text',full:true}),async fd=>{
+  const q=parseNum(String(fd.qty||'')), pr=parseNum(String(fd.price||''));if(!q||q<=0)return 'Вкажіть кількість';if(!pr||pr<=0)return 'Вкажіть суму';if(q>memStock().q)return 'На складі лише '+memStock().q+' к-т';
+  const id=db.collection('svc').doc().id, d={type:'memsale',date:fd.date||todayISO2(),qty:q,price:pr,to:fd.to||'Влад',note:(fd.note||'').trim(),by:window.WL_NAME||me||''};
+  if(!await w(()=>db.doc('svc/'+id).set(d)))return 'Не збереглося';
+  /* гроші у Влада особисто — це вже отримана ним частина прибутку місяця */
+  if(d.to==='Влад')await w(()=>db.doc('mov/msale_'+id).set({date:d.date,amount:pr,from:'memsale',to:'vlad',kind:'profit',for:d.date.slice(0,7),note:'Отримано за мембрани ('+q+' к-т'+(d.note?', '+d.note:'')+')'}));
+  toast('Продаж записано')})}
 function addMemSt(){openSheet('Мембрани на склад','Скільки комплектів мембран надійшло (1 комплект = 3 шт). Для виправлення залишку можна ввести мінус.',
   fld('date','Дата',todayISO2(),{type:'date'})+fld('qty','Кількість, к-т','')+fld('note','Коментар','',{type:'text',full:true}),async fd=>{
   const q=parseNum(String(fd.qty||''));if(!q)return 'Вкажіть кількість';
@@ -1696,7 +1717,7 @@ function expForm(e){
     arts+
     `<label class="full amount">Сума, грн<input id="f_amount" name="amount" value="${esc(e.amount??'')}" inputmode="decimal" autocomplete="off" placeholder="0"></label>`+
     `<label class="full">Призначення платежу<input id="f_purpose" name="purpose" value="${esc(e.purpose||'')}" autocomplete="off" placeholder="напр.: мембрани Vatron 6 шт · ремонт купюроприймача · пальне 40 л"></label>`+
-    `<div class="full stkbox" style="display:${e.article===STK_ART?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px"><div class="glabel" style="grid-column:1/-1">На склад (регламент)</div><p class="note" style="grid-column:1/-1;margin:0">Мембрани на склад вносить Даниїл або Анатолій, коли отримає (Сервіс → «+ Надходження»). Після збереження оплати їм з’явиться задача.</p>${fld('kitQ','Фільтри, комплектів',e.kitQ??'')}</div>`+
+    `<div class="full stkbox" style="display:${e.article===STK_ART?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px"><div class="glabel" style="grid-column:1/-1">На склад (регламент)</div><label class="chk" style="grid-column:1/-1"><input type="checkbox" name="stock" ${e.stock?'checked':''}> Мембрани на склад — у витрати підуть при заміні на точці або продажу</label>${fld('stockQty','Скільки комплектів (1 к-т = 3 шт)',e.stockQty??'')}<p class="note" style="grid-column:1/-1;margin:0">Кількість на складі вносить Даниїл або Анатолій, коли отримає (Сервіс → «+ Надходження»). Після збереження оплати їм з’явиться задача.</p>${fld('kitQ','Фільтри, комплектів',e.kitQ??'')}</div>`+
     (credits().length||e.credit?`<div class="full crBox" style="display:${e.credit||CR_ARTS.includes(e.article)?'block':'none'}">${sel('credit','Це платіж по кредиту / розстрочці?',e.credit||'',[['','Ні']].concat(credits().map(c=>[c.id,c.name+' · залишок '+f0(crLeft(c.id))])))}</div>`:'')+
     sel('point','Точка',e.point||'',popts)+
     `<label class="chk full cpTog" style="font-size:13px;color:var(--muted)"><input type="checkbox" name="cpOn" ${e.cp?'checked':''}> Вказати контрагента</label>`+
@@ -1721,7 +1742,8 @@ function saveExp(id,base){return async fd=>{
   const doc={...base,by:base.by||me||'',month,date:fd.date||'',article:fd.article,amount:a,cat:known||base.cat||'ТОіР',payer:payerOf({payer:fd.payer||'Даниїл'}),paidFrom:fd.payer==='Сервіс'?undefined:(fd.payer||'Даниїл')==='Даниїл'?'cash':srcSave(fd.src||'bank',fd.payer),point:fd.point||'',purpose:(fd.purpose||'').trim(),note:fd.note||'',recurring:known?REC.has(fd.article):!!base.recurring};
   const cpv=fd.cpOn?(fd.cp==='__other'||!fd.cp?(fd.cpOther||'').trim():fd.cp):'';if(cpv)doc.cp=cpv;else delete doc.cp;
   if(fd.credit&&CR_ARTS.includes(fd.article))doc.credit=fd.credit;else delete doc.credit;
-  if(fd.article===STK_ART){const kq=parseNum(String(fd.kitQ||''))||0;if(kq)doc.kitQ=kq;else delete doc.kitQ}else{delete doc.memQ;delete doc.kitQ}
+  if(fd.article===STK_ART){const kq=parseNum(String(fd.kitQ||''))||0;if(kq)doc.kitQ=kq;else delete doc.kitQ;
+    if(fd.stock){const sq=parseNum(String(fd.stockQty||''))||0;if(!sq)return 'Вкажіть, скільки комплектів мембран на склад';doc.stock=true;doc.stockQty=sq}else{delete doc.stock;delete doc.stockQty}}else{delete doc.memQ;delete doc.kitQ;delete doc.stock;delete doc.stockQty}
   ls.set('wl_payer',doc.payer);
   if(fd.article===STK_ART&&isVlad(doc.payer)&&!doc.stkTask&&(doc.date||todayISO2())>='2026-12-15')doc.stkTask=await stkTask(doc);
   if(!await w(()=>db.doc('exp/'+id).set(doc)))return 'Не збереглося';toast('Збережено')}}
@@ -1752,7 +1774,7 @@ function addExp(){openSheet('Нова витрата',mLabel(cur),expModeSw('op'
     else if(auto){am.value='';auto=false;const h=am.parentElement.querySelector('.hint');if(h)h.remove()}
   }));
 }
-function editExp(id){const e=S.exp[id];openSheet('Витрата',mLabel(e.month),expForm({...e,id}),saveExp(id,e),async()=>{const ok=await w(()=>db.doc('exp/'+id).delete());if(ok)toast('Видалено');return ok});wireStk()}
+function editExp(id){const e=S.exp[id];if(!e){const v=(calc(cur).exps||[]).find(x=>x.id===id);if(v)infoSheet(v.article,dmy(v.date),`<p>${esc(v.note||'')}</p><p class="note">Рахується автоматично зі складу мембран (Сервіс). Щоб змінити — виправте заміну або продаж там.</p>`);return}openSheet('Витрата',mLabel(e.month),expForm({...e,id}),saveExp(id,e),async()=>{const ok=await w(()=>db.doc('exp/'+id).delete());if(ok)toast('Видалено');return ok});wireStk()}
 
 const PAYFOR=[['op','Операційна діяльність і прибуток'],['cap','Капвкладення з доходу'],['svc','Сервіс'],['dev','Інвестиційний внесок']];
 function payForm(p){
@@ -3794,7 +3816,8 @@ function viewBalMonth(M){
       mach+=cs-INC.filter(x=>x.d>T&&x.d<=D).reduce((a,x)=>a+x.a,0)}}
   const held=INC.filter(x=>x.d<=D&&!isClosed(incMonth(x.trip))).reduce((a,x)=>a+x.a,0), heldM=[...new Set(INC.filter(x=>x.d<=D&&!isClosed(incMonth(x.trip))).map(x=>incMonth(x.trip)))];
   const DP=pointsList().filter(p=>+p.dep>0&&p.depSt!=='returned'), dep=DP.reduce((a,p)=>a+(+p.dep||0),0);
-  const assets=(bank||0)+tr+(mach||0)+held+dep;
+  const stkV=stkValue(D);
+  const assets=(bank||0)+tr+(mach||0)+held+dep+(stkV>0.5?stkV:0);
   /* зобов'язання на D */
   const Ms=monthsList().filter(m=>m>=balStart()&&m<=DM&&!isClosed(m)).sort();
   let vl=0,dn=0,vpL=[],PMr=[],rentU=0,utilU=0,expU=0,expUL=[],RM={},UM={},rentPre=0,utilPre=0,incDan=0,incDanL=[];
@@ -3802,7 +3825,7 @@ function viewBalMonth(M){
   for(const m of monthsList().filter(x=>x>=balStart()&&x<=DM&&isClosed(x)).sort()){const h=monthTable(calc(m)).net/2, pv=Object.values(S.mov).filter(x=>x.kind==='profit'&&x.to==='vlad'&&x.for===m&&(x.date||'')<=D).reduce((a,x)=>a+(+x.amount||0),0);
     if(h-pv>0.5){vl+=h-pv;PMr.push({m,h,pv,cl:1});vpL.push(ML(m)+' ½ '+f0(h)+(pv?' − виплачено '+f0(pv):''))}
     /* на дату D місяць ще «живий»: оренда/комуналка, оплачені пізніше D, і витрати Влада з датою після D — ще борг */
-    const c=calc(m);for(const e of c.exps)if(e.auto!=='bank13'&&e.payer==='Влад'&&(e.date||'')>D){expU+=+e.amount||0;expUL.push(esc(e.article||'')+' '+f0(e.amount)+' ('+dm(e.date)+')')}
+    const c=calc(m);for(const e of c.exps)if(!e.virt&&e.auto!=='bank13'&&e.payer==='Влад'&&(e.date||'')>D){expU+=+e.amount||0;expUL.push(esc(e.article||'')+' '+f0(e.amount)+' ('+dm(e.date)+')')}
     for(const p of pointsList()){if(!S.pm[m+'_'+p.id])continue;const py=Object.values(S.pay).find(x=>x.month===m&&x.point===p.id)||{};
       const rd=py.rentDue!=null?+py.rentDue:+S.pm[m+'_'+p.id].rent||0, rp=(+py.rentPaid&&(py.rentDate||monthEnd(m))<=D?+py.rentPaid:0)+rentX(py).filter(x=>(x.d||monthEnd(m))<=D).reduce((a,x)=>a+(+x.a||0),0);rentU+=Math.max(0,rd-rp);rentPre+=Math.max(0,rp-rd);{const q=RM[m]=RM[m]||{d:0,p:0};q.d+=rd;q.p+=rp}
       const r0=c.rows.find(r=>r.point===p.id)||{}, ud=(+r0.water||0)+(+r0.elec||0)+(r0.wEst||0)+(r0.eEst||0);
@@ -3817,7 +3840,7 @@ function viewBalMonth(M){
       const dim=+monthEnd(m).slice(8), fD=Math.min(1,+D.slice(8)/dim);let rentD=0;for(const r of c.rows){rD[r.point]=(+r.liters>0||+r.revenue>0)?Math.round(r.rentFull*fD*100)/100:0;rentD+=rD[r.point]}
       const b13=c.exps.filter(e=>e.auto==='bank13').reduce((a,e)=>a+(+e.amount||0),0), eAft=c.exps.filter(e=>e.auto!=='bank13'&&(e.date||'')>D).reduce((a,e)=>a+(+e.amount||0),0);
       net=net-c.R+RD+b13-cD*0.013+(c.rent-rentD)+eAft}
-    else for(const e of c.exps)if(e.auto!=='bank13'&&e.payer!=='Сервіс'&&(e.date||'')>D){expU+=+e.amount||0;expUL.push(esc(e.article||'')+' '+f0(e.amount)+' ('+dm(e.date)+')')}
+    else for(const e of c.exps)if(!e.virt&&e.auto!=='bank13'&&e.payer!=='Сервіс'&&(e.date||'')>D){expU+=+e.amount||0;expUL.push(esc(e.article||'')+' '+f0(e.amount)+' ('+dm(e.date)+')')}
     const h=net/2;const PV=Object.values(S.mov).filter(x=>x.kind==='profit'&&x.for===m&&(x.date||'')<=D);const pv=PV.reduce((a,x)=>a+(+x.amount||0),0);
     vl+=h-pv;dn+=h;PMr.push({m,h,pv});vpL.push(ML(m)+' ½ '+f0(h)+(pv?' − виплачено '+f0(pv):''));
     for(const p of pointsList()){if(!S.pm[m+'_'+p.id])continue;const py=Object.values(S.pay).find(x=>x.month===m&&x.point===p.id)||{};
@@ -3866,6 +3889,7 @@ function viewBalMonth(M){
     row('Готівка в автоматах',T?(D<T?'від Gwaters '+dm(T)+' '+G.at.slice(11,16)+', відмотано':'Gwaters '+dm(T)+' '+G.at.slice(11,16)):'немає даних',mach),
     held>0.5?row('Готівка інкасована','ще не розподілена',held):'',
     dep?row('Депозити оренди','',dep):'',
+    stkV>0.5?row('Склад мембран','за собівартістю закупки',stkV):'',
     danAdv?row('Даниїл має','Cash flow: перекази більші за його витрати',danAdv):'',
     rentPre>0.5?row('Оренда сплачена наперед',Object.entries(RM).filter(([,q])=>q.p-q.d>0.5).map(([m,q])=>ML(m)+': сплачено '+f0(q.p)+' − у Cash flow '+f0(q.d)).join(' · ')+' (фінрез по днях)',rentPre):'', utilPre>0.5?row('Комуналка сплачена наперед','',utilPre):''].join('');
   const vlN=vpL.join(' · ');
@@ -4484,7 +4508,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({incPts,payLeft,expToCard,trSheet,incSheet:v=>incMonthHtml(v,true),incInfo,svcInfo,plCell,setExpView,cfGoExp:v=>{const [mm,f]=v.split('|');if(S.months[mm])cur=mm;tab='exp';expSub='list';expFilter=f;render();window.scrollTo(0,0)},flowSplit,devToFin,devDebtInfo,balAtSet,cfInfo,rentFromBank,utilGo:v=>{const md=$('#modal');if(md)md.innerHTML='';billGo(v)},secGo:v=>{const [t,mm]=v.split('|');const md=$('#modal');if(md)md.innerHTML='';if(S.months[mm])cur=mm;if(t==='cf'){tab='reports';repSub='fin'}else tab=t;render();window.scrollTo(0,0)},trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({incPts,payLeft,expToCard,memSale,trSheet,incSheet:v=>incMonthHtml(v,true),incInfo,svcInfo,plCell,setExpView,cfGoExp:v=>{const [mm,f]=v.split('|');if(S.months[mm])cur=mm;tab='exp';expSub='list';expFilter=f;render();window.scrollTo(0,0)},flowSplit,devToFin,devDebtInfo,balAtSet,cfInfo,rentFromBank,utilGo:v=>{const md=$('#modal');if(md)md.innerHTML='';billGo(v)},secGo:v=>{const [t,mm]=v.split('|');const md=$('#modal');if(md)md.innerHTML='';if(S.months[mm])cur=mm;if(t==='cf'){tab='reports';repSub='fin'}else tab=t;render();window.scrollTo(0,0)},trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
