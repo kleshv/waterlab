@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261216e">
+<meta name="wl-build" content="20261216f">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -585,7 +585,9 @@ function monthTable(c){
   const rows=c.rows.map((r,i)=>{const o={id:r.id,point:r.point,L:rc.liters[i],rv:rc.revenue[i],rn:rc.rent[i],wa:rc.water[i],el:rc.elec[i],ot:rc.other[i],est:(r.wEst||0)+(r.eEst||0)>0};o.ex=o.rn+o.wa+o.el+o.ot;o.res=o.rv-o.ex;return o});
   const T={L:0,rv:0,rn:0,wa:0,el:0,ot:0,ex:0,res:0};for(const o of rows)for(const k in T)T[k]+=o[k];
   const capex=R(c.capex), net=R(c.net), op=net+capex, opex=T.rv-op, central=opex-T.ex;
-  return {rows,T,central,opex,op,capex,net,uEst:c.uEst||0,m:c.m};
+  /* клінінг (з 12.2026): по 150 грн на локацію порівну, 250 грн транспорт — на мережу (за літрами) */
+  let cenEq=0;if((c.m||'')>='2026-12')for(const e of c.exps)if(!e.point&&/клінінг/i.test(e.article||'')&&+e.amount>0)cenEq+=Math.max(0,(+e.amount)-250);cenEq=Math.max(0,Math.min(cenEq,central));
+  return {rows,T,central,cenEq,opex,op,capex,net,uEst:c.uEst||0,m:c.m};
 }
 
 function pmInfo(v){
@@ -660,7 +662,7 @@ function expGroupsHtml(E,m){const known=new Set(EXG.map(g=>g[0]));let h='',tot=0
 function centralInfo(m){
   const L=calc(m).exps.filter(e=>!e.point&&e.cat!=='Розвиток'&&e.auto!=='bank13');
   const g=expGroupsHtml(L,m);
-  infoSheet('Загальні витрати мережі',mLabel(m)+' · розподілено на точки '+(cenByL(m)?'за проданими літрами':'за виручкою'),g.h+`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(g.tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі. Еквайринг сюди не входить — він у «Інше» кожної точки за її виручкою карткою.</p>`);
+  infoSheet('Загальні витрати мережі',mLabel(m)+' · розподілено на точки '+(cenByL(m)?'за проданими літрами':'за виручкою'),g.h+`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(g.tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі. Еквайринг сюди не входить — він у «Інше» кожної точки за її виручкою карткою.${m>='2026-12'?' Клінінг: по 150 грн на кожну працюючу локацію порівну, 250 грн транспорт — на мережу за літрами.':''}</p>`);
 }
 const css_frz=`<style>.frz table{border-collapse:separate;border-spacing:0}.frz thead tr.grp th{font-size:11px;letter-spacing:.06em;color:#8a93a3;border-bottom:none;padding-bottom:0;text-align:center}
 .frz thead tr.grp th.g{border-bottom:2px solid var(--link);color:var(--link)}
@@ -789,7 +791,7 @@ function dHtml(cur,prev,goodUp){if(!cur||!prev)return '';const d=cur/prev-1;if(M
 /* загальні витрати мережі (без локації) ділимо між точками: відкриті місяці — за проданими літрами, закриті — як було, за виручкою */
 const cenByL=m=>!isClosed(m);
 const cenW=(t,o)=>cenByL(t.m)?(o.L||0):(o.rv||0), cenTot=t=>cenByL(t.m)?(t.T.L||0):(t.T.rv||0);
-const cenSplit=t=>{const tot=cenTot(t);return roundTo(t.rows.map(o=>tot?t.central*cenW(t,o)/tot:0))};
+const cenSplit=t=>{const tot=cenTot(t), eq=t.cenEq||0, act=t.rows.filter(o=>(o.L||0)>0||(o.rv||0)>0).length||1;return roundTo(t.rows.map(o=>(tot?(t.central-eq)*cenW(t,o)/tot:0)+((o.L||0)>0||(o.rv||0)>0?eq/act:0)))};
 function viewMonth(m){
   const c=calc(m), closed=isClosed(m), ed=editable(m), t=monthTable(c);
   const margin=t.T.rv?t.op/t.T.rv*100:0, gw=(S.months[m]||{}).gwThru, gwL=gw&&gw<monthEnd(m)?` <span class="gwd">по ${dmy(gw).slice(0,5)}</span>`:'';
