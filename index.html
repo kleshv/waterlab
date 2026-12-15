@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261216j">
+<meta name="wl-build" content="20261216k">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -989,8 +989,8 @@ function stkIn(k){const mem=k!=='kit';
   openSheet(kitStock().any?'Надходження на склад':'Мембрани на склад','',f,async fd=>{const q=parseNum(String(fd.qty||''));if(!q)return 'Вкажіть кількість';
     if(!await w(()=>db.doc('svc/'+db.collection('svc').doc().id).set({type:fd.kind==='kit'?'kitst':'memst',date:fd.date||todayISO2(),qty:q,note:(fd.note||'').trim(),by:window.WL_NAME||me||''})))return 'Не збереглося';toast('Записано')})}
 function addMemSt(){stkIn('mem')}
-function stkHist(){const L=Object.entries(S.svc).filter(([,e])=>e.type==='memst'||e.type==='memsale').map(([id,e])=>({id,...e})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id.localeCompare(a.id)), eco=role!=='tech'&&role!=='accountant';
-  infoSheet('Склад мембран · рух','натисніть рядок, щоб змінити або видалити',L.length?L.map(e=>{const sale=e.type==='memsale';
+function stkHist(){const L=Object.entries(S.svc).filter(([,e])=>(e.type==='memst'||e.type==='memsale')&&(e.date||'').slice(0,7)===cur).map(([id,e])=>({id,...e})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id.localeCompare(a.id)), eco=role!=='tech'&&role!=='accountant';
+  infoSheet('Склад мембран · '+mLabel(cur).toLowerCase(),'натисніть рядок, щоб змінити або видалити',L.length?L.map(e=>{const sale=e.type==='memsale';
     return `<div class="kv click" data-act="stkEdit" data-id="${e.id}" style="cursor:pointer;align-items:flex-start"><span>${dmy(e.date)} · ${sale?'Продаж'+(e.buyer?' · '+esc(e.buyer):''):'Надходження'}${e.by?`<span class="note" style="display:block">${esc(e.by)}${sale&&eco?' · гроші: '+esc(e.to==='bank'?'рахунок ФОП':e.to||''):''}</span>`:''}</span><b class="${sale?'neg':''}">${sale?'−':'+'}${e.qty} к-т${sale&&eco?`<span class="note" style="display:block;font-weight:400">${f0(e.price)} грн</span>`:''}</b></div>`}).join(''):'<p class="note">Записів ще немає</p>')}
 function stkEdit(id){const e=S.svc[id];if(!e)return;const sale=e.type==='memsale';
   openSheet(sale?'Продаж мембран':'Надходження мембран',dmy(e.date)+(e.by?' · вніс '+e.by:''),fld('date','Дата',e.date,{type:'date'})+fld('qty','Комплектів',e.qty)+(sale?fld('price','Сума, грн',e.price)+fld('buyer','Кому',e.buyer||'',{type:'text'})+sel('to','Гроші отримав',e.to||'Влад',[['Влад','Влад'],['Даниїл','Даниїл'],['bank','Рахунок ФОП']],true):'')+fld('note','Коментар',e.note||'',{type:'text',full:true}),
