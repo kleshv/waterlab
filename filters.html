@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261215q">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}.sect>h2{margin:-12px -12px 10px;padding:10px 12px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--line);border-left:3px solid transparent}.s-prod>h2{background:#f1f6ff;border-left-color:#7aa2e8}.s-raw>h2{background:#f6f4ef;border-left-color:#c4ae7c}</style>
+<meta name="wl-build" content="20261216a">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}.sect>h2{margin:-12px -12px 10px;padding:10px 12px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--line);border-left:3px solid transparent}.s-prod>h2{background:#f1f6ff;border-left-color:#7aa2e8}.s-raw>h2{background:#f6f4ef;border-left-color:#c4ae7c}.fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.fbar .fsel{flex:1 1 0;min-width:0;max-width:200px;font-size:16px;padding:4px 6px;border-radius:8px}.fbar .fsel.on{border-color:var(--acc,#3d6fc9);font-weight:600}.fbar .fclr{border:0;background:none;color:var(--muted);font-size:15px;padding:2px 6px;cursor:pointer}.fsum{margin:-2px 0 8px}
+</style>
 <title>WaterLab · Фільтри</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap">
@@ -306,7 +307,7 @@ header .tab[aria-selected="true"],.tab[aria-selected="true"]{background:var(--ac
 const COLS=['f_items','f_moves','f_months'];
 const S={f_items:{},f_moves:{},f_months:{}};
 const loaded=new Set();
-let db=null, me=null, canWrite=true, tab='home', fatal='', mvFilter='all';
+let db=null, me=null, canWrite=true, tab='home', fatal='', mvFilter='all', mvMon='', mvCp='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:0});
@@ -619,13 +620,20 @@ function mvTable(L,E){
     return `<tr class="click" data-act="editMove" data-id="${m.id}"><td>${dmy(m.date)}</td><td><span class="mvt ${m.type}">${TYPES[m.type]||m.type}</span>${mvDesc(m)}</td><td class="num">${f0(amt)}${sub}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 let mvPart='';
+const cpOf=m=>m.type==='sale'?(m.client||''):m.type==='buy'?(m.supplier||m.payer||''):['exp','eq'].includes(m.type)?(m.payer||''):['take','contrib','cash'].includes(m.type)?(m.partner||''):'';
+const monOk=m=>!mvMon||(m.date||'').slice(0,7)===mvMon;
+function fbar(L0,o){/* рядок фільтрів: o.type, o.cp (підпис) */
+  const ms=[...new Set(moves().map(m=>(m.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  const cps=o.cp?[...new Set(L0.map(cpOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk')):[];
+  const sel=(id,cur,opts)=>`<select id="${id}" class="fsel ${cur&&cur!=='all'?'on':''}">${opts.map(([k,v])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
+  return `<div class="fbar">${sel('mvMon',mvMon,[['','Усі місяці'],...ms.map(x=>[x,mLabel(x)])])}${o.type?sel('mvFilter',mvFilter,[['all','Усі типи'],...Object.entries(TYPES)]):''}${o.cp?sel('mvCp',mvCp,[['',o.cp],...cps.map(x=>[x,x])]):''}${mvMon||mvCp||(o.type&&mvFilter!=='all')?'<button type="button" class="fclr" data-act="mvClr">✕</button>':''}</div>`}
 function partOf(m){/* role of a move for a partner: in / out / hold */
   const contrib=(['buy','eq','exp'].includes(m.type)&&PARTNERS.includes(m.payer))||m.type==='contrib'||(m.type==='cash'&&m.dir==='in');
   if(contrib)return {p:m.payer||m.partner,r:m.init?'init':'after'};
   if(m.type==='take'||(m.type==='cash'&&m.dir==='out'))return {p:m.partner,r:'took'};
   if(m.type==='sale')return {p:m.recv||'Даниїл',r:'hold'};
   return null}
-function viewPartOps(E){const L=moves().map(m=>({m,x:partOf(m)})).filter(o=>o.x&&o.x.p===mvPart);
+function viewPartOps(E){const L=moves().filter(monOk).map(m=>({m,x:partOf(m)})).filter(o=>o.x&&o.x.p===mvPart);
   const val=m=>m.type==='take'?(m.total!=null&&m.total!==''?+m.total:(E.cogs[m.id]||0)):mvTotal(m);
   const isRent=m=>m.type==='exp'&&/оренд/i.test((m.cat||'')+' '+(m.note||''));
   const G={init:[],after:[],rent:[],took:[],hold:[]};for(const o of L)G[(o.x.r==='init'||o.x.r==='after')&&isRent(o.m)?'rent':o.x.r].push(o.m);
@@ -634,18 +642,19 @@ function viewPartOps(E){const L=moves().map(m=>({m,x:partOf(m)})).filter(o=>o.x&
     return `<tr class="grp"><td colspan="2">${t}</td><td class="num">${f0(S[k])}</td></tr>`+(eqA.length?`<tr class="click" data-act="setMvPart" data-id="__eq"><td></td><td>Обладнання · ${eqA.length} поз. <span class="note">окремо →</span></td><td class="num">${f0(sum(eqA))}</td></tr>`:'')+rest.slice().reverse().map(m=>mvTable([m],E).match(/<tbody>([\s\S]*)<\/tbody>/)[1]).join('')};
   return `<div class="rcpt" style="margin-bottom:10px"><div class="ln2"><span>Старт</span><b>${f0(S.init)}</b></div><div class="ln2"><span>Після запуску</span><b>${f0(S.after)}</b></div>${S.rent?`<div class="ln2"><span>Оренда</span><b>${f0(S.rent)}</b></div>`:''}<div class="ln2 tot"><span>Вклав</span><b>${f0(S.init+S.after+S.rent)}</b></div><div class="ln2"><span>− Забрав</span><b>${f0(S.took)}</b></div><div class="ln2 tot"><span>Вкладення</span><b>${f0(S.init+S.after+S.rent-S.took)}</b></div>${S.hold?`<div class="ln2 mut"><span>Гроші проекту від продажів у нього</span><b>${f0(S.hold)}</b></div>`:''}</div>
    <div class="tbl"><table class="pl ut"><thead><tr><th>Дата</th><th>Операція</th><th class="num">Сума</th></tr></thead><tbody>${blk('init','Старт')}${blk('after','Після запуску')}${blk('rent','Оренда')}${blk('took','Забрав')}${blk('hold','Продажі — гроші в нього')}</tbody></table></div>`}
-function viewEq(E){const L=moves().filter(m=>m.type==='eq').slice().reverse(), by={};let tot=0;for(const m of L){const v=mvTotal(m);tot+=v;by[m.payer||'—']=(by[m.payer||'—']||0)+v}
-  return `<h2>Обладнання й інструмент</h2><p class="note" style="margin-top:-4px">Майно проекту, внесене партнерами. Прибуток не зменшує — рахується як внесок того, хто платив.</p>
+function viewEq(E){const L0=moves().filter(m=>m.type==='eq'), L=L0.filter(m=>monOk(m)&&(!mvCp||cpOf(m)===mvCp)).slice().reverse(), by={};let tot=0;for(const m of L){const v=mvTotal(m);tot+=v;by[m.payer||'—']=(by[m.payer||'—']||0)+v}
+  return `<h2>Обладнання й інструмент</h2><p class="note" style="margin-top:-4px">Майно проекту, внесене партнерами. Прибуток не зменшує — рахується як внесок того, хто платив.</p>${fbar(L0,{cp:'Хто платив'})}
    <div class="rcpt" style="margin-bottom:10px">${Object.entries(by).map(([p,v])=>`<div class="ln2"><span>${esc(p)}</span><b>${f0(v)}</b></div>`).join('')}<div class="ln2 tot"><span>Разом</span><b>${f0(tot)}</b></div></div>
    ${L.length?`<div class="tbl"><table class="pl ut"><thead><tr><th>Дата</th><th>Операція</th><th class="num">Сума</th></tr></thead><tbody>${L.map(m=>mvTable([m],E).match(/<tbody>([\s\S]*)<\/tbody>/)[1]).join('')}</tbody></table></div>`:'<p class="note">Ще немає</p>'}`}
 function viewMoves(){
-  const E=engine();let L=moves();if(mvFilter!=='all')L=L.filter(m=>m.type===mvFilter);else L=L.filter(m=>m.type!=='eq');L=L.reverse();
+  const E=engine();let L0=moves();if(mvFilter!=='all')L0=L0.filter(m=>m.type===mvFilter);else L0=L0.filter(m=>m.type!=='eq');let L=L0.filter(m=>monOk(m)&&(!mvCp||cpOf(m)===mvCp)).reverse();
   let h=actBtns();
   const pick=`<div class="seg2 rep" style="margin:0 0 10px">${[['','Усі операції'],...PARTNERS.map(p=>[p,p]),['__eq','Обладнання']].map(([k,l])=>`<button type="button" class="${mvPart===k?'on':''}" data-act="setMvPart" data-id="${k}">${l}</button>`).join('')}</div>`;
   if(mvPart==='__eq')return h+`<section class="card">${pick}${viewEq(E)}</section>`;
-  if(mvPart)return h+`<section class="card">${pick}<h2>${mvPart} — усі операції</h2>${viewPartOps(E)}</section>`;
+  if(mvPart)return h+`<section class="card">${pick}<h2 style="margin:0 0 6px">${mvPart} — ${mvMon?'операції за '+mLabel(mvMon).toLowerCase():'усі операції'}</h2>${fbar([],{})}${viewPartOps(E)}</section>`;
   h+=`<section class="card">${pick}`;
-  h+=`<div class="shead"><h2 style="margin:0">Журнал операцій</h2><select id="mvFilter" style="margin-left:auto">${[['all','Усі'],...Object.entries(TYPES)].map(([k,v])=>`<option value="${k}" ${k===mvFilter?'selected':''}>${v}</option>`).join('')}</select></div>`;
+  h+=`<h2 style="margin:0 0 6px">Журнал операцій</h2>${fbar(L0.filter(monOk),{type:1,cp:'Усі контрагенти'})}`;
+  if(mvMon||mvCp||mvFilter!=='all'){const tt=[...new Set(L.map(m=>m.type))], one=tt.length===1&&!['prod','adj'].includes(tt[0]);h+=`<p class="note fsum">${L.length} опер.${one?' · разом <b>'+f0(L.reduce((a,m)=>a+(MONEY.includes(m.type)?(m.type==='cash'&&m.dir==='out'?-m.total:+m.total):m.type==='take'&&m.total!=null?+m.total:mvTotal(m)),0))+'</b>':''}${tt.length===1&&tt[0]==='sale'?' · прибуток <b>'+f0(L.reduce((a,m)=>a+mvTotal(m)-(E.cogs[m.id]||0),0))+'</b>':''}</p>`}
   let curM='';const rows=[];
   for(const m of L){const mm=m.date.slice(0,7);if(mm!==curM){curM=mm;rows.push({hdr:mm})}rows.push(m)}
   h+=rows.length?`<div class="tbl"><table class="pl ut"><thead><tr><th>Дата</th><th>Операція</th><th class="num">Сума</th></tr></thead><tbody>${rows.map(r=>r.hdr?`<tr class="grp"><td colspan="3">${mLabel(r.hdr)}</td></tr>`:mvTable([r],E).match(/<tbody>([\s\S]*)<\/tbody>/)[1]).join('')}</tbody></table></div>`:'<p class="note">Операцій поки немає.</p>';
@@ -828,9 +837,9 @@ function goTab(t){tab=t;render();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;if(tab==='months')monOpen=null;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
-  ({addMove,editMove,editItem,itemHist,goTab,setPartMon,setHomeMon,openMon,toggleMon,brk,sbGrp:v=>{const [mo,k]=v.split('|');sbGrp=k;salesBrk(engine(),mo)},setMvPart:v=>{mvPart=v||'';render()}})[a.dataset.act]?.(a.dataset.id);
+  ({addMove,editMove,editItem,itemHist,goTab,setPartMon,setHomeMon,openMon,toggleMon,brk,sbGrp:v=>{const [mo,k]=v.split('|');sbGrp=k;salesBrk(engine(),mo)},setMvPart:v=>{mvPart=v||'';mvCp='';render()},mvClr:()=>{mvMon='';mvCp='';mvFilter='all';render()}})[a.dataset.act]?.(a.dataset.id);
 });
-document.addEventListener('change',e=>{if(e.target.id==='mvFilter'){mvFilter=e.target.value;render()}if(e.target.id==='partMon'){partMon=e.target.value;render()}if(e.target.id==='homeMon'){homeMon=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='mvFilter'){mvFilter=e.target.value;render()}if(e.target.id==='mvMon'){mvMon=e.target.value;render()}if(e.target.id==='mvCp'){mvCp=e.target.value;render()}if(e.target.id==='partMon'){partMon=e.target.value;render()}if(e.target.id==='homeMon'){homeMon=e.target.value;render()}});
 
 /* ---------- boot ---------- */
 (async()=>{
