@@ -475,7 +475,7 @@ function partnersCard(E,upTo){const x=invest(E,upTo);const u=upTo||'';const L=['
    <div class="ln2 tot"><span>Вкладення ${x.cum<0?'− збиток':'+ прибуток'}</span><b>${f0(T('own')+x.cum)}</b></div>
    <div class="lnh" style="margin-top:14px">В чому зараз гроші</div>
    <div class="rcpt">${row('Товар і сировина на складі',x.st,'stock',`із закупленого ${f0(x.C.mat)}: продано ${f0(x.soldC)} · забрали ${f0(x.tookC)}${x.adjC?' · списано '+f0(x.adjC):''}`)}
-   ${row('Обладнання',x.eq,'inv:eq')}${(()=>{let R=0,C=0;for(const m of moves())if(m.type==='sale'){R+=mvTotal(m);C+=E.cogs[m.id]||0}return row('Дохід від продажів',x.cash+wlAdv,'rev:all',holders+(R?`<br><span class="sbk">усього продано ${f0(R)} = собівартість ${f0(C)} + прибуток ${f0(R-C)}</span>`:''))})()}
+   ${row('Обладнання',x.eq,'inv:eq')}${(()=>{let R=0,C=0,W=0;const WB=wlBatch();for(const m of moves())if(m.type==='sale'&&(!upTo||m.date.slice(0,7)<=upTo)){const t=mvTotal(m);R+=t;C+=E.cogs[m.id]||0;W+=m.recv==='WaterLab'?t:WB.side[m.id]?WB.side[m.id].c:0}return row('Дохід від продажів',x.cash+wlAdv,'rev:all',holders+(R?`<br><span class="sbk">усього продано ${f0(R)} = собівартість ${f0(C)} + прибуток ${f0(R-C)}</span>${W>.5?`<br><span class="sbk">− мембрани Води ${f0(W)} (зараховано в аванс)</span>`:''}`:''))})()}
    ${Math.abs(wlAdv)>.5?`<div class="ln2"><span>${wlAdv>0?'− Аванс Води за мембрани':'+ Вода винна нам'}<div class="note">зобов’язання: мембрани на складі оплатила Вода</div></span><b class="${wlAdv>0?'neg':''}">${wlAdv>0?'−':''}${f0(Math.abs(wlAdv))}</b></div>`:''}
    <div class="ln2 tot"><span>Разом</span><b>${f0(x.bal)}</b></div></div>
    </section>`}
