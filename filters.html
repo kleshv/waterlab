@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261216i">
+<meta name="wl-build" content="20261216j">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mvl{display:flex;flex-direction:column;gap:1px;margin:3px 0 0;font-size:13px}.mvl div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;align-items:baseline}.mvl span{color:var(--fg)}.mvl b{font-weight:600;text-align:right;min-width:28px}.mvl i{font-style:normal;color:var(--muted);text-align:right;font-size:12px}.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.foldb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--link,#2563eb);color:#fff;font-size:15px;line-height:1;flex:0 0 auto;transition:transform .15s}.fold:not([open]) .foldb{transform:rotate(-90deg)}.sect>h2{margin:-12px -12px 10px;padding:10px 12px;border-radius:9px 9px 0 0;border-bottom:1px solid var(--line);border-left:3px solid transparent}.s-prod>h2{background:#f1f6ff;border-left-color:#7aa2e8}.s-raw>h2{background:#f6f4ef;border-left-color:#c4ae7c}.fbar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.fp{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:46%;padding:3px 9px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--muted);background:transparent;cursor:pointer}.fp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fp i{font-style:normal;font-size:9px;opacity:.7}.fp.on{color:var(--fg);border-color:var(--link,#2563eb);background:rgba(37,99,235,.07);font-weight:600}.fp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.fclr{border:0;background:none;color:var(--link,#2563eb);font-size:12.5px;padding:3px 4px;cursor:pointer}.fsum{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 6px}.fsum b{color:var(--fg)}.fbrk{margin:0 0 10px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.03)}
 </style>
 <title>WaterLab · Фільтри</title>
@@ -436,7 +436,7 @@ function invest(E,upTo){/* upTo = 'YYYY-MM' or null */
     if(m.type==='take'){const v=(m.total!=null&&m.total!==''?+m.total:(E.cogs[m.id]||0));took+=v;if(P[m.partner])P[m.partner].took=(P[m.partner].took||0)+v}
     if(m.type==='cash'&&m.dir==='out'&&P[m.partner])P[m.partner].paid=(P[m.partner].paid||0)+t;
     if(m.type==='cash'&&m.dir==='out'){paid+=t;hold[m.partner]=(hold[m.partner]||0)-t;cash-=t}
-    if(['buy','eq','exp'].includes(m.type)&&m.payer==='Каса проекту'){cash-=t;hold['Каса проекту']=(hold['Каса проекту']||0)-t}}
+    if(['buy','eq','exp'].includes(m.type)&&(m.payer==='Каса проекту'||m.payer==='WaterLab')){cash-=t;hold[m.payer]=(hold[m.payer]||0)-t}}
   const EE=upTo?engine(upTo+'-31'):E;const st=Object.values(EE.V).reduce((a,v)=>a+v,0);
   const eq=moves().filter(m=>m.type==='eq'&&inM(m)).reduce((a,m)=>a+(+m.total||0),0);
   let cum=0;for(const mo of allMons())if(!upTo||mo<=upTo)cum+=plMonth(E,mo).res;
@@ -460,7 +460,7 @@ function partnersCard(E,upTo){const x=invest(E,upTo);const u=upTo||'';const L=['
   const T=k=>L.reduce((a,n)=>a+V[n][k],0);
   const tr=(l,k,f,cls='')=>`<tr class="${cls}"><td>${l}</td>${L.map(n=>`<td class="num">${f(V[n][k],n)}</td>`).join('')}<td class="num tcol">${f(T(k),'')}</td></tr>`;
   const initLocked=fClosed(START_MON);
-  const holders=Object.entries(x.hold).filter(([,v])=>Math.abs(v)>.5).map(([k,v])=>k==='Каса проекту'?'в касі':'у '+k.replace('Даниїл','Даниїла').replace('Анатолій','Анатолія')).join(', ');
+  const holders=Object.entries(x.hold).filter(([,v])=>Math.abs(v)>.5).map(([k,v])=>k==='Каса проекту'?'в касі':k==='WaterLab'?(v<0?'аванс WaterLab за мембрани '+f0(-v):'WaterLab '+f0(v)):'у '+k.replace('Даниїл','Даниїла').replace('Анатолій','Анатолія')).join(', ');
   const row=(l,v,k,note='')=>`<div class="ln2"><span>${l}${note?`<div class="note">${note}</div>`:''}</span><b>${k==='stock'?tap(f0(v),'goTab','stock'):k?tap(f0(v),'brk',k+'|'+u):f0(v)}</b></div>`;
   return `<section class="card"><h2>Баланс${upTo?' · на кінець '+mLabel(upTo).toLowerCase():''}</h2><div class="tbl"><table class="pl ut pb"><thead><tr><th></th>${L.map(k=>`<th class="num">${k}</th>`).join('')}<th class="num tcol">Разом</th></tr></thead><tbody>
    ${tr('Старт','init',(v,n)=>n?tap(f0(v),'brk','p:init:'+n+'|'+u):f0(v))}
@@ -730,13 +730,13 @@ function moveForm(type,m){
   let f=fld('date','Дата',m.date,{type:'date'});
   let sub='';
   if(type==='buy'){sub='Сировина або готові закупні позиції. Ціна — за одиницю.';
-    f+=sel('payer','Хто платив',m.payer||'Даниїл',[...PARTNERS,'Каса проекту'].map(x=>[x,x]))+fld('supplier','Постачальник',m.supplier||'',{type:'text'})+linesBlock('L','Позиція · к-сть · ціна за од.',m.lines,['raw','buy'],true)}
+    f+=sel('payer','Хто платив',m.payer||'Даниїл',[...PARTNERS,'Каса проекту','WaterLab'].map(x=>[x,x]))+fld('supplier','Постачальник',m.supplier||'',{type:'text'})+linesBlock('L','Позиція · к-сть · ціна за од.',m.lines,['raw','buy'],true)}
   if(type==='contrib'){sub='Партнер приносить свій товар чи сировину в проект — це його вклад.';
     f+=sel('partner','Партнер',m.partner||'Анатолій',PARTNERS.map(x=>[x,x]))+linesBlock('L','Позиція · к-сть · оцінка за од.',m.lines,['raw','buy','prod'],true)}
   if(type==='prod'){sub='Вкажіть, що виготовили. Сировина спишеться за рецептурою — її можна поправити.';
     f+=linesBlock('L','Що виготовили · к-сть',m.lines,['prod'],false)+`<div class="full useBox"><div class="lnh">Витрачено сировини</div><div id="useBox"></div><label class="chk" style="margin-top:6px"><input type="checkbox" id="useManual" ${m.useManual?'checked':''}> Змінити витрату вручну</label></div>`}
   if(type==='sale'){sub='Ціна підставляється з прайсу за обраним рівнем — її можна змінити.';
-    f+=fld('client','Покупець',m.client||'',{type:'text',list:'clients'})+`<datalist id="clients">${[...new Set(moves().filter(x=>x.client).map(x=>x.client))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+sel('tier','Ціна',m.tier||'D',TIERS)+sel('recv','Продавець (у кого гроші)',m.recv||'Даниїл',[...PARTNERS,'Каса проекту'].map(x=>[x,x]))+`<div class="full kitbtns"><div class="lnh">Додати комплект</div>${KITS.map(k=>`<button type="button" class="btn sm" data-kit="${k.id}">+ ${esc(k.name.replace('Комплект ',''))}</button>`).join('')}</div>`+linesBlock('L','Позиція · к-сть · ціна',m.lines,['prod','buy'],true)+fld('total','Підсумок, якщо інший (знижка, домовленість)',m.total??'')+`<div class="full tot" id="totBox"></div>`}
+    f+=fld('client','Покупець',m.client||'',{type:'text',list:'clients'})+`<datalist id="clients">${[...new Set(moves().filter(x=>x.client).map(x=>x.client))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+sel('tier','Ціна',m.tier||'D',TIERS)+sel('recv','Продавець (у кого гроші)',m.recv||'Даниїл',[...PARTNERS,'Каса проекту',['WaterLab','WaterLab (з авансу)']].map(x=>Array.isArray(x)?x:[x,x]))+`<div class="full kitbtns"><div class="lnh">Додати комплект</div>${KITS.map(k=>`<button type="button" class="btn sm" data-kit="${k.id}">+ ${esc(k.name.replace('Комплект ',''))}</button>`).join('')}</div>`+linesBlock('L','Позиція · к-сть · ціна',m.lines,['prod','buy'],true)+fld('total','Підсумок, якщо інший (знижка, домовленість)',m.total??'')+`<div class="full tot" id="totBox"></div>`}
   if(type==='take'){sub='Партнер забирає товар собі (для своїх клієнтів чи сервісу). Рахується як вибуття за собівартістю.';
     f+=sel('partner','Партнер',m.partner||'Анатолій',PARTNERS.map(x=>[x,x]))+linesBlock('L','Позиція · к-сть',m.lines,['prod','buy','raw'],false)+fld('total','Сума, якщо домовились інакше',m.total??'')}
   if(type==='adj'){sub='Брак, недостача, інвентаризація. Мінус — списати, плюс — оприбуткувати знайдене.';
