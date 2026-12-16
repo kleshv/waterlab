@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261216s">
+<meta name="wl-build" content="20261216t">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -372,7 +372,7 @@ td.num b,td b{font-weight:650}
 <script src="shim.js?v=20261213j"></script>
 <script>
 const MN=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
-const COLS=['points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
+const COLS=['f_moves','points','months','pm','exp','settle','meta','util','pay','tariffs','inv','bal','mov','radj','expreq','svc','sales','meter','gwday','bankop','devx','mread','inc','gwinc','usheet'];
 const ARTS=[
  {g:'Обслуговування мережі',cat:'ТОіР',items:['Сервіс і заміна фільтрів','Фільтри та мембрани','Ремонт і запчастини','Електрика та монтаж','Інкасація','Пальне','Зв’язок, SIM, CRM','Клінінг','Підключення Водоканал','Доставка','Інше']},
  {g:'Податки і банк',cat:'ФА',items:['Єдиний податок','Військовий збір','Банк і РКО','Банк 1,3% еквайринг','Checkbox','Бухгалтер / юрист']},
@@ -381,7 +381,7 @@ const DEV_OLD=['Нова точка / будівництво','Обладнан�
 const REC=new Set(['Єдиний податок','Військовий збір','Банк і РКО','Checkbox','Бухгалтер / юрист']);
 const CATL={'ТОіР':'обслуговування','ФА':'податки і банк','Розвиток':'капвкладення'};
 const artCat=a=>{for(const g of ARTS) if(g.items.includes(a)) return g.cat; return null};
-const S={points:{},months:{},pm:{},exp:{},settle:{},meta:{},util:{},pay:{},tariffs:{},inv:{},bal:{},mov:{},radj:{},expreq:{},svc:{},sales:{},meter:{},gwday:{},mread:{},inc:{},gwinc:{},usheet:{}};
+const S={f_moves:{},points:{},months:{},pm:{},exp:{},settle:{},meta:{},util:{},pay:{},tariffs:{},inv:{},bal:{},mov:{},radj:{},expreq:{},svc:{},sales:{},meter:{},gwday:{},mread:{},inc:{},gwinc:{},usheet:{}};
 let me=null, userApi=null; const names={};
 const loaded=new Set();
 let role='owner'; const ACCT_TABS=['util','rent','recon','points','myexp','meters'];
@@ -426,12 +426,13 @@ function calc(m){const refs=COLS.map(c=>S[c]);if(!_cRefs||refs.some((r,i)=>r!==_
    у витрати йде собівартість при заміні на точці (svc mem) або продажу (svc memsale). FIFO; старий залишок (до першої закупки на склад) — вже списаний, 0 грн. */
 function stkLedger(){const P=Object.entries(S.exp).filter(([,e])=>e.stock&&+e.stockQty>0).map(([id,e])=>({id,d:e.date||monthEnd(e.month),q:+e.stockQty,c:(+e.amount||0)/(+e.stockQty)})).sort((a,b)=>a.d.localeCompare(b.d));
   const s0=P.length?P[0].d:'9999';let free=0;for(const e of Object.values(S.svc))if(e.type==='memst'&&(e.date||'')<s0)free+=+e.qty||0;
-  const ev=[];for(const [id,e] of Object.entries(S.svc)){if(e.type==='mem'&&e.date>MEM_START)ev.push({id,d:e.date,q:1,pt:e.point||'',sale:false});else if(e.type==='memsale')ev.push({id,d:e.date,q:+e.qty||0,pt:'',sale:true,price:+e.price||0,to:e.to||'Влад',note:[e.buyer,e.note].filter(Boolean).join(' · ')})}
+  const ev=[];for(const [id,e] of Object.entries(S.svc)){if(e.type==='mem'&&e.date>MEM_START)ev.push({id,d:e.date,q:1,pt:e.point||'',sale:false,mc:+e.memCost||0});else if(e.type==='memsale')ev.push({id,d:e.date,q:+e.qty||0,pt:'',sale:true,price:+e.price||0,to:e.to||'Влад',note:[e.buyer,e.note].filter(Boolean).join(' · ')})}
   ev.sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));const L=[{q:free,c:0,id:''}].concat(P.map(x=>({q:x.q,c:x.c,id:x.id})));let i=0;const U=[];
   const kc=((S.meta.settings||{}).memKit||{}).cost||0;
   for(const e of ev){let need=e.q,cost=0;const parts=[];while(need>1e-9&&i<L.length){const t=Math.min(need,L[i].q);if(t>1e-9){cost+=t*L[i].c;if(L[i].id)parts.push({p:L[i].id,q:t,c:t*L[i].c})}L[i].q-=t;need-=t;if(L[i].q<=1e-9)i++}
     /* аванс вичерпано — мембрана від проекту Фільтри за собівартістю, Вода платить за встановлення */
     let fromF=0;if(need>1e-9&&!e.sale&&P.length&&kc){fromF=need*kc;cost+=fromF}
+    if(e.mc&&cost>0&&Math.abs(e.mc-cost)>.005){const k=e.mc/cost;for(const pt of parts)pt.c*=k;fromF*=k;cost=e.mc}
     U.push({...e,cost:Math.round(cost*100)/100,parts,fromF})}
   return {P,U}}
 const fq2=v=>String(Math.round((+v||0)*100)/100).replace('.',',');
@@ -1059,11 +1060,13 @@ function svcForm(pid,e){
    /* мембрани */
    ((!e||e.type==='mem')?`<section class="svs memBox" style="display:${e?'block':'none'}"><h4>Мембрани</h4>
      ${sel('memInt','Наступна заміна через',String((e&&e.memInt)||lastMemInt(pid)),[['60000','60 000 л'],['80000','80 000 л']],true)}
-     ${kc?`<div class="svkv"><span>Вартість комплекту (зі складу)</span><b>${nf2.format(kc)} грн</b></div><div class="note">Списується з авансу у Фільтрах. Робота — окремо.</div>`:''}</section>`:'')+
+     <div class="svr two" style="margin-top:8px">${fld('memCost','Вартість комплекту, грн',kc?String(kc):'')}<div class="kitw"><span class="svl">Склад у Фільтрах</span><b class="memst" style="font-size:15px;padding-top:8px">${(()=>{const q=fMemStock();return q==null?'—':fq2(q)+' к-т'})()}</b></div></div><div class="note">Ціна — зі складу, можна змінити. Списується з авансу у Фільтрах. Робота — окремо.</div></section>`:'')+
    /* оплата */
    (e?'':`<section class="svs payBox"><h4>Оплата Анатолію</h4>${fld('work','За роботу, грн',1000,{full:true})}</section>`)+
    `<div class="svr">${fld('note','Коментар',e?(e.note||''):'',{type:'text',full:true})}</div></div>`;
 }
+/* залишок мембран на складі бази Фільтри (рух позиції mem) */
+function fMemStock(){const F=S.f_moves;if(!F||!Object.keys(F).length)return null;let q=0;for(const m of Object.values(F)){for(const l of m.lines||[])if(l.i==='mem')q+=m.type==='sale'||m.type==='take'?-(+l.q||0):+l.q||0;for(const u of m.use||[])if(u.i==='mem')q-=+u.q||0}return Math.round(q*100)/100}
 function lastMemInt(pid){const L=Object.values(S.svc).filter(x=>x.type==='mem'&&x.point===pid&&x.memInt).sort((a,b)=>a.date.localeCompare(b.date));return L.length?+L[L.length-1].memInt:MEM_INT}
 function rdRef(pid){let r=null;for(const x of Object.values(S.svc))if(x.point===pid&&+x.reading>=10000&&(r==null||x.date>r.d))r={d:x.date,v:+x.reading};for(const x of Object.values(S.meter||{}))if(x.point===pid&&+x.w>0&&(r==null||x.date>r.d))r={d:x.date,v:+x.w};return r?r.v:null}
 /* лічильник: «267» або «472,26» — це тисячі літрів → 267 000 / 472 260; точне число лишається як є */
@@ -1097,7 +1100,7 @@ function addSvc(pid){
     const rd=String(fd.reading||'').trim()===''?null:normRd(parseNum(String(fd.reading)),fd.point), iv=String(fd.interval||'').trim()===''?null:parseNum(String(fd.interval));
     const hasF=types.includes('in')||types.includes('post'), pay=hasF||types.includes('to'), memOnly=!pay;
     const chk={coin:!!fd.c_coin,bill:!!fd.c_bill,lift:!!fd.c_lift};
-    for(const t of types){const d={point:fd.point,type:t,date:fd.date,note:fd.note||'',by:me||''};if(t!=='to'){if(rd!=null)d.reading=rd;if(iv&&t!=='mem')d.interval=iv}if(t==='in'||(t==='post'&&!types.includes('in')))d.chk=chk;if(t==='in'&&fd.fromStock)d.fromStock=true;if(t==='mem'){d.memInt=parseNum(String(fd.memInt||MEM_INT))||MEM_INT;const mc=((S.meta.settings||{}).memKit||{}).cost;if(mc)d.memCost=mc}
+    for(const t of types){const d={point:fd.point,type:t,date:fd.date,note:fd.note||'',by:me||''};if(t!=='to'){if(rd!=null)d.reading=rd;if(iv&&t!=='mem')d.interval=iv}if(t==='in'||(t==='post'&&!types.includes('in')))d.chk=chk;if(t==='in'&&fd.fromStock)d.fromStock=true;if(t==='mem'){d.memInt=parseNum(String(fd.memInt||MEM_INT))||MEM_INT;const mc=parseNum(String(fd.memCost||''))||((S.meta.settings||{}).memKit||{}).cost;if(mc)d.memCost=mc}
       const sid=db.collection('svc').doc().id;if(!await w(()=>db.doc('svc/'+sid).set(d)))return 'Не збереглося';
       if(t==='mem')await memToF(sid,d)}
     const wk=pay?(parseNum(String(fd.work||0))||0):0, fl=!hasF?0:(types.includes('in')||types.includes('post'))&&!fd.fromStock?(parseNum(String(fd.filt||0))||0):0;
@@ -1111,7 +1114,7 @@ function svcGroup(e){return Object.entries(S.svc).filter(([,x])=>x.point===e.poi
 function editSvc(id){const e=S.svc[id];if(!e)return;const G=svcGroup(e), okJob=Object.values(S.svc).some(x=>x.type==='work'&&x.st==='ok'&&x.point===e.point&&x.date===e.date&&x.src!=='anatoliy');
   openSheet('Запис регламенту',((S.points[e.point]||{}).name||'')+' · '+dmy(e.date)+'. «Видалити» прибирає всю заміну цього дня ('+G.filter(i=>SVC_T[S.svc[i].type]).map(i=>SVC_T[S.svc[i].type].toLowerCase()).join(', ')+(G.some(i=>S.svc[i].type==='work')?', непідтверджена оплата':'')+') — лічильники повертаються до попередньої заміни.'+(okJob?' Оплату вже підтверджено — її приберіть у витратах окремо.':''),svcForm(e.point,e),async fd=>{
     const rd=String(fd.reading||'').trim()===''?null:normRd(parseNum(String(fd.reading)),fd.point), iv=String(fd.interval||'').trim()===''?null:parseNum(String(fd.interval));
-    const d={...e,point:fd.point,type:fd.type,date:fd.date,note:fd.note||''};delete d.id;if(rd!=null)d.reading=rd;else delete d.reading;if(iv)d.interval=iv;else delete d.interval;if(fd.type==='mem'&&fd.memInt)d.memInt=parseNum(String(fd.memInt))||MEM_INT;else delete d.memInt;
+    const d={...e,point:fd.point,type:fd.type,date:fd.date,note:fd.note||''};delete d.id;if(rd!=null)d.reading=rd;else delete d.reading;if(iv)d.interval=iv;else delete d.interval;if(fd.type==='mem'&&fd.memInt)d.memInt=parseNum(String(fd.memInt))||MEM_INT;else delete d.memInt;if(fd.type==='mem'&&parseNum(String(fd.memCost||'')))d.memCost=parseNum(String(fd.memCost));
     if(!await w(()=>db.doc('svc/'+id).set(d)))return 'Не збереглося';if(e.type==='mem'||d.type==='mem')await memToF(id,d.type==='mem'?d:null);toast('Збережено')},async()=>{for(const i of G){if(S.svc[i]&&S.svc[i].type==='mem')await memToF(i,null);await w(()=>db.doc('svc/'+i).delete())}toast('Заміну видалено');return true});wireSvc()}
 /* встановлення мембрани → продаж «WaterLab» у базі Фільтри (з 16.12.2026): поки є аванс — «з авансу», далі гроші в Даниїла */
 const MEM_F_FROM='2026-12-16';
