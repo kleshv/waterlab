@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261217d">
+<meta name="wl-build" content="20261217e">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -94,7 +94,7 @@ h2{font-family:var(--f-display);font-size:13px;font-weight:700;text-transform:up
 .tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.tiles.t4 .tile{padding:6px 8px}.tiles.t4 .v{font-size:17px}.tiles.t4 .s{font-size:11px;line-height:1.3}
 @media(max-width:600px){.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a.lnk{color:var(--acc,#2a6fdb);text-decoration:underline;cursor:pointer}
-.gwd{text-transform:none;letter-spacing:0;font-weight:400;opacity:.8}
+.tile.fc{background:#f3f7fe;border-color:#d4e2f8}.gwd{text-transform:none;letter-spacing:0;font-weight:400;opacity:.8}
 .gwthru{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
 .svf{display:flex;flex-direction:column;gap:12px}.svf label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500;margin:0}.svr.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .svf input,.svf select{font-size:16px;height:44px;box-sizing:border-box;text-align:left;color:var(--fg)}.svf input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}.svf input[type=date]::-webkit-date-and-time-value{text-align:left}
@@ -2432,6 +2432,7 @@ function viewHome(m){
     <div class="tile"><div class="l">Прибуток, %</div><div class="v ${sgn(mt.op)}">${pct(mt.op,mt.T.rv)}</div><div class="s">до розподілу ${pct(mt.net,mt.T.rv)}</div></div>
     <div class="tile main"><div class="l">До розподілу</div><div class="v">${f0(mt.net)}</div><div class="s">по ${f0(mt.net/2)} кожному</div></div>
   </div>
+  ${dayFc(m,c,mt)}
   ${homeBridge(m)}
   ${cmpHtml(m)}
   ${ed?`<div class="bigacts one"><button class="btn pri main" data-act="addExp" type="button">+ Витрата</button></div>`:''}
@@ -3420,6 +3421,12 @@ function bankBalBefore(d){const st=bankSts().filter(s=>s.anchor&&s.anchorBal!=nu
 const bankCovered=d=>bankSts().some(s=>s.from<=d&&d<=(s.last||s.to));
 function salesByDay(m){const D={};for(const s of Object.values(S.sales||{}))if(s.month===m)for(const [dd,v] of Object.entries(s.d||{})){const k=m+'-'+dd,o=D[k]||(D[k]={card:0,cash:0,l:0});o.card+=+(v&&v[1])||0;o.cash+=+(v&&v[2])||0;o.l+=+(v&&v[0])||0}return D}
 /* порівняння з минулим місяцем: неповний місяць — з тими самими днями минулого (1–N) */
+/* за день і прогноз на весь місяць (поки місяць не скінчився): середнє за дні з даними × днів у місяці */
+function monthThru(m){let thru=(S.months[m]||{}).gwThru;if(!thru){for(const g of [...Object.values(S.sales||{}),...Object.values(S.gwday||{})])if(g.month===m)for(const k of Object.keys(g.d||{})){const d=m+'-'+k;if(!thru||d>thru)thru=d}}return thru}
+function dayFc(m,c,mt){const thru=monthThru(m), D=+monthEnd(m).slice(8);if(!thru||!mt.T.rv)return '';const N=Math.min(D,+thru.slice(8)), full=N>=D;
+  const lD=mt.T.L/N, rD=mt.T.rv/N, lF=lD*D, rF=rD*D, pF=mt.op+(rF-mt.T.rv)*0.987;
+  const t=(l,v,s,cls='')=>`<div class="tile ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  return `<div class="tiles t4" style="margin-top:8px">${t('Літрів на день',nf1.format(Math.round(lD))+' л',`середнє за ${N} дн.`)}${t('Виручка на день',f0(rD),`середнє за ${N} дн.`)}${full?'':t('Прогноз на місяць',nf1.format(Math.round(lF))+' л',`виручка ≈ ${f0(rF)}`,'fc')+t('Прогноз прибутку',f0(pF),`опер. прибуток на ${D} дн., якщо темп збережеться`,'fc')}</div>`}
 function cmpPrev(m){const pm=addDays(m+'-01',-1).slice(0,7);if(!S.months[pm])return null;
   /* останній день з даними в місяці: gwThru або найпізніший день у продажах (sales/gwday) */
   let thru=(S.months[m]||{}).gwThru;if(!thru){for(const g of [...Object.values(S.sales||{}),...Object.values(S.gwday||{})])if(g.month===m)for(const k of Object.keys(g.d||{})){const d=m+'-'+k;if(!thru||d>thru)thru=d}}
