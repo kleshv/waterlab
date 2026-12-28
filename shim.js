@@ -19,7 +19,7 @@
   .lg .lnk{background:none;color:#565d68;text-transform:none;font-weight:400;margin-top:10px;padding:6px;letter-spacing:0;text-decoration:underline}
   .lg .msg{min-height:18px;margin-top:10px;font-size:13px;color:#c23a2b}.lg .msg.ok{color:#16804a}
   .lg.ch{max-width:380px;text-align:center}
-  .lg.ch .logo{height:52px;margin:0 auto 10px;display:block}
+  .lg.ch .logo{height:52px;margin:0 auto 26px;display:block}
   .lg.ch h1{font-size:14px;color:#565d68;margin:0 0 26px;letter-spacing:.04em}
   .bc{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;gap:36px;margin-top:6px}
   .bc button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:14px;color:#232333;font-family:var(--f-body,Arial,sans-serif);font-size:15px;font-weight:600;letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
@@ -29,7 +29,7 @@
   .bc .ic svg{width:66px;height:66px}
   .bc button:hover .ic,.bc button:focus-visible .ic{transform:translateY(-3px);box-shadow:0 14px 30px rgba(61,111,201,.3)}
   .bc button:active .ic{transform:scale(.96)}
-  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}`;
+  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}.lg.ch .lnk.out{display:flex;width:auto!important;min-width:0;align-self:center;justify-content:center;align-items:center;gap:7px;margin:40px auto 0;padding:10px 20px;border:1px solid #dde3ec;border-radius:999px;background:#fff;color:#4a5361;font-size:14px;font-weight:600;text-decoration:none;letter-spacing:.01em;box-shadow:0 2px 8px rgba(30,45,70,.06);cursor:pointer;transition:background .15s,box-shadow .15s}.lg.ch .lnk.out:hover{background:#f3f6fb;box-shadow:0 3px 10px rgba(30,45,70,.1)}.lg.ch .lnk.out:active{transform:scale(.97)}.lg.ch .lnk.out svg{opacity:.8}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   function logoSvg(){const l=document.querySelector('header .logo');return l?l.outerHTML:''}
   function show(mode){
@@ -67,10 +67,10 @@
     let w=document.getElementById('lgw'); if(!w){w=document.createElement('div');w.id='lgw';w.className='lg-wrap';document.body.appendChild(w)}
     const drop='<svg viewBox="0 0 48 48"><defs><linearGradient id="wac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#9cc9f4"/></linearGradient><linearGradient id="whc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcdcfa"/></linearGradient><linearGradient id="wdc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad8ff"/><stop offset="1" stop-color="#2f8fe8"/></linearGradient></defs><rect x="3" y="40.5" width="20" height="5.5" rx="1.8" fill="url(#wac)"/><path d="M13.5 41V21L29 11" fill="none" stroke="url(#wac)" stroke-width="6.4" stroke-linejoin="round"/><circle cx="13.5" cy="21" r="5" fill="url(#whc)"/><circle cx="13.5" cy="21" r="2.6" fill="#3d82d6"/><rect x="28" y="2.5" width="17" height="10.5" rx="3" fill="url(#whc)"/><rect x="33" y="13" width="7.5" height="4.2" rx="1.2" fill="#d5e9fc"/><path d="M36.75 20.5c-2.8 3.6-5.9 7.4-5.9 11a5.9 5.9 0 0 0 11.8 0c0-3.6-3.1-7.4-5.9-11z" fill="url(#wdc)"/><path d="M34.2 30.5c-.2 1.8.6 3.4 2 4.2" fill="none" stroke="#e6f6ff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></svg>';
     const filt='<svg viewBox="0 0 48 48"><defs><linearGradient id="fac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3fb"/></linearGradient><linearGradient id="fbc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f1fe"/><stop offset="1" stop-color="#9cc9f4"/></linearGradient><linearGradient id="fcc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad8ff"/><stop offset="1" stop-color="#2f8fe8"/></linearGradient></defs><rect x="6" y="8" width="36" height="9" rx="4.5" fill="url(#fac)"/><rect x="6" y="19.5" width="36" height="9" rx="4.5" fill="url(#fbc)"/><rect x="6" y="31" width="36" height="9" rx="4.5" fill="url(#fcc)"/><path d="M11 34.2h14" stroke="#e6f6ff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>';
-    w.innerHTML=`<div class="lg ch">${logoSvg()}<h1>Оберіть базу</h1><div class="bc">
+    w.innerHTML=`<div class="lg ch">${logoSvg()}<div class="bc">
       <button type="button" class="w" data-b="w"><span class="ic">${drop}</span>Вода</button>
       <button type="button" class="f" data-b="f"><span class="ic">${filt}</span>Фільтри</button></div>
-      <button type="button" class="lnk" id="lg_out">Вийти з облікового запису</button></div>`;
+      <button type="button" class="lnk out" id="lg_out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Вийти</button></div>`;
     w.hidden=false;
     w.querySelector('[data-b=w]').onclick=()=>{ss.set('wlBase','w');if(location.search)history.replaceState(null,'',location.pathname);showWait();res()};
     w.querySelector('[data-b=f]').onclick=()=>{ss.set('wlBase','f');location.href='filters.html'};
