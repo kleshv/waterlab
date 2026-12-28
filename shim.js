@@ -29,7 +29,7 @@
   .bc .ic svg{width:66px;height:66px}
   .bc button:hover .ic,.bc button:focus-visible .ic{transform:translateY(-3px);box-shadow:0 14px 30px rgba(61,111,201,.3)}
   .bc button:active .ic{transform:scale(.96)}
-  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}.lg.ch .lnk.out{display:flex;width:40px!important;height:40px;min-width:0;padding:0;align-self:center;justify-content:center;align-items:center;margin:40px auto 0;border:1px solid #dde3ec;border-radius:50%;background:#fff;color:#6b7482;text-decoration:none;box-shadow:0 2px 8px rgba(30,45,70,.06);cursor:pointer;transition:background .15s,box-shadow .15s,color .15s}.lg.ch .lnk.out:hover{background:#f3f6fb;box-shadow:0 3px 10px rgba(30,45,70,.1)}.lg.ch .lnk.out:active{transform:scale(.97)}.lg.ch .lnk.out svg{width:17px;height:17px;margin-left:2px}.lg.ch .lnk.out:hover{color:#c23a2b}`;
+  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}.lg.ch .lnk.out{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;display:flex;width:36px!important;height:36px;min-width:0;padding:0;margin:0;justify-content:center;align-items:center;border:0;border-radius:12px;background:transparent;color:#a3abb7;text-decoration:none;box-shadow:none;cursor:pointer;z-index:5;transition:background .15s,color .15s}.lg.ch .lnk.out:hover{background:rgba(30,45,70,.06)}.lg.ch .lnk.out:active{transform:scale(.97)}.lg.ch .lnk.out svg{width:18px;height:18px;margin-left:2px}.lg.ch .lnk.out:hover{color:#c23a2b}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   function logoSvg(){const l=document.querySelector('header .logo');return l?l.outerHTML:''}
   function show(mode){
