@@ -29,7 +29,7 @@
   .bc .ic svg{width:66px;height:66px}
   .bc button:hover .ic,.bc button:focus-visible .ic{transform:translateY(-3px);box-shadow:0 14px 30px rgba(61,111,201,.3)}
   .bc button:active .ic{transform:scale(.96)}
-  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}.lg.ch .lnk.out{display:flex;width:auto!important;min-width:0;align-self:center;justify-content:center;align-items:center;gap:7px;margin:40px auto 0;padding:10px 20px;border:1px solid #dde3ec;border-radius:999px;background:#fff;color:#4a5361;font-size:14px;font-weight:600;text-decoration:none;letter-spacing:.01em;box-shadow:0 2px 8px rgba(30,45,70,.06);cursor:pointer;transition:background .15s,box-shadow .15s}.lg.ch .lnk.out:hover{background:#f3f6fb;box-shadow:0 3px 10px rgba(30,45,70,.1)}.lg.ch .lnk.out:active{transform:scale(.97)}.lg.ch .lnk.out svg{opacity:.8}`;
+  .lg.ch .lnk{margin-top:34px;color:#565d68;font-size:13px}.lg.ch .lnk.out{display:flex;width:40px!important;height:40px;min-width:0;padding:0;align-self:center;justify-content:center;align-items:center;margin:40px auto 0;border:1px solid #dde3ec;border-radius:50%;background:#fff;color:#6b7482;text-decoration:none;box-shadow:0 2px 8px rgba(30,45,70,.06);cursor:pointer;transition:background .15s,box-shadow .15s,color .15s}.lg.ch .lnk.out:hover{background:#f3f6fb;box-shadow:0 3px 10px rgba(30,45,70,.1)}.lg.ch .lnk.out:active{transform:scale(.97)}.lg.ch .lnk.out svg{width:17px;height:17px;margin-left:2px}.lg.ch .lnk.out:hover{color:#c23a2b}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   function logoSvg(){const l=document.querySelector('header .logo');return l?l.outerHTML:''}
   function show(mode){
@@ -70,7 +70,7 @@
     w.innerHTML=`<div class="lg ch">${logoSvg()}<div class="bc">
       <button type="button" class="w" data-b="w"><span class="ic">${drop}</span>Вода</button>
       <button type="button" class="f" data-b="f"><span class="ic">${filt}</span>Фільтри</button></div>
-      <button type="button" class="lnk out" id="lg_out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Вийти</button></div>`;
+      <button type="button" class="lnk out" id="lg_out" title="Вийти з облікового запису" aria-label="Вийти з облікового запису"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div>`;
     w.hidden=false;
     w.querySelector('[data-b=w]').onclick=()=>{ss.set('wlBase','w');if(location.search)history.replaceState(null,'',location.pathname);showWait();res()};
     w.querySelector('[data-b=f]').onclick=()=>{ss.set('wlBase','f');location.href='filters.html'};
