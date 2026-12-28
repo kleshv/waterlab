@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261228x">
+<meta name="wl-build" content="20261228y">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -4786,15 +4786,11 @@ render();
 <!-- святковий декор: автоматично 15.12–14.01, вимкнути — localStorage wl_xmas=off -->
 <script>(function(){try{const d=new Date(),m=d.getMonth(),dd=d.getDate();if(!((m===11&&dd>=15)||(m===0&&dd<=14)))return;if(localStorage.getItem('wl_xmas')==='off')return}catch(e){}
 const css=`
-header{position:sticky}header::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;
- background:radial-gradient(circle at 10px 4px,#e63946 3px,transparent 3.6px),radial-gradient(circle at 34px 6px,#f4c430 3px,transparent 3.6px),radial-gradient(circle at 58px 4px,#2a9d8f 3px,transparent 3.6px),radial-gradient(circle at 82px 6px,#4c8dff 3px,transparent 3.6px);
- background-size:96px 12px;filter:drop-shadow(0 0 3px rgba(255,220,120,.55));animation:xgl 2.4s ease-in-out infinite}
-header::before{content:'';position:absolute;left:0;right:0;bottom:-2px;height:6px;pointer-events:none;background:radial-gradient(ellipse 50px 7px at 48px -1px,transparent 6px,rgba(60,70,90,.35) 6.6px,transparent 7.4px);background-size:96px 6px}
-@keyframes xgl{0%,100%{opacity:1}50%{opacity:.6}}
+
 .brand{position:relative}.brand .xhat{position:absolute;left:-6px;top:-3px;width:19px;height:17px;transform:rotate(-24deg);pointer-events:none;z-index:2}
 #xsnow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}#xsnow i{position:absolute;top:-20px;color:#a9c9ef;font-style:normal;opacity:.75;animation:xfall linear infinite;text-shadow:0 0 2px rgba(255,255,255,.9)}
 @keyframes xfall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(var(--dx),105vh,0) rotate(220deg)}}
-@media (prefers-reduced-motion:reduce){#xsnow{display:none}header::after{animation:none}}`;
+@media (prefers-reduced-motion:reduce){#xsnow{display:none}}`;
 const st=document.createElement('style');st.id='xmas-css';st.textContent=css;document.head.appendChild(st);
 const hat='<svg class="xhat" viewBox="0 0 44 40" aria-hidden="true"><path d="M6 30 C10 14 22 4 34 6 C30 12 32 20 36 28 Z" fill="#d62839"/><circle cx="35" cy="29" r="4.5" fill="#fff"/><rect x="3" y="27" width="30" height="8" rx="4" fill="#fff"/></svg>';
 const put=()=>{const b=document.querySelector('header .brand');if(b&&!b.querySelector('.xhat'))b.insertAdjacentHTML('afterbegin',hat)};put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});
