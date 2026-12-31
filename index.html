@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20261231g">
+<meta name="wl-build" content="20261231h">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -834,7 +834,7 @@ const vE=c.cexps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), d
     <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>`})()}
    ${Math.abs(c.stkAdj||0)>0.5?`<p class="note" style="margin:6px 0 0">Мембрани: ${c.stkAdj>0?'оплачено на склад':'встановлено зі складу'} ${f0(Math.abs(c.stkAdj))} — у Cash flow за грошима (повертаємо тому, хто платив), у P&L — при встановленні.</p>`:''}
    ${incMonthHtml(m)}
-   ${run?(()=>{const L=Object.entries(S.settle||{}).map(([id,q])=>({id,...q})).filter(q=>q.for!=='dev'&&(q.forM||(q.date||'').slice(0,7))===m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')), FOR={svc:'на сервіс',cap:'на капвкладення'}, tt=L.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
+   ${run?(()=>{const L=Object.entries(S.settle||{}).map(([id,q])=>({id,...q})).filter(q=>q.for!=='dev'&&(q.forM||(q.date||'').slice(0,7))===m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')), FOR={svc:'на сервіс',mem:'за мембрани',cap:'на капвкладення'}, tt=L.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
      const btn=canWrite&&role==='owner'?`<button class="btn" type="button" data-act="addPay" data-id="op" style="white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--link);font-weight:600">Переказати →</button>`:'';
      return `<div class="cfr"><div class="t1"><span>Влад → Даниїлу<small>місяць триває · розрахунок 50/50 — після його закінчення</small></span><b>—</b></div>
       ${L.length?`<div class="trs" style="margin-top:10px">${L.map(q=>`<div><span>${dmy(q.date).slice(0,5)} · ${q.from==='Даниїл'?'Даниїл → Влад · ':''}${FOR[q.for]||esc(q.note||'переказ')}</span><b>−${f0(+q.amount||0)}</b></div>`).join('')}</div>`:''}
@@ -842,7 +842,7 @@ const vE=c.cexps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), d
      const btn=!(canWrite&&role==='owner')?'':Math.abs(lf)>=0.5?`<button class="btn" type="button" data-act="payLeft" data-id="${Math.round(Math.abs(lf)*100)/100}|${lf>0?'Влад':'Даниїл'}|${m}" style="white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--link);font-weight:600">Переказати →</button>`:`<button class="btn sm" type="button" data-act="addPay" data-id="op" style="background:transparent;border:1.5px dashed var(--line);color:var(--muted)">⇄ Переказ</button>`;
      return `<div class="cfr"><div class="t1"><span>${who}<small>щоб у кожного було по ${f0(half)}${closed?'':' · попередньо'}</small></span><b>${f0(need)}</b></div>
       <div class="bar"><i style="width:${pc}%"></i></div>
-      ${X&&X.P.length?`<div class="trs">${X.P.map(q=>`<div><span>${dmy(q.date).slice(0,5)} · ${q.p.for==='svc'?'на сервіс':q.p.for==='cap'?'на капвкладення'+(q.p.note?' · '+esc(q.p.note):''):esc(q.p.note||'переказ')}</span><b>−${f0(Math.abs(q.part))}</b></div>`).join('')}</div>`:''}
+      ${X&&X.P.length?`<div class="trs">${X.P.map(q=>`<div><span>${dmy(q.date).slice(0,5)} · ${q.p.for==='svc'?'на сервіс':q.p.for==='mem'?'за мембрани':q.p.for==='cap'?'на капвкладення'+(q.p.note?' · '+esc(q.p.note):''):esc(q.p.note||'переказ')}</span><b>−${f0(Math.abs(q.part))}</b></div>`).join('')}</div>`:''}
       <div class="t2"><span>${Math.abs(lf)<0.5?'✓ Розраховано':'Залишилось переказати'}</span><b>${Math.abs(lf)<0.5?'0':f0(Math.abs(lf))}</b>${btn}</div></div>`})()}
    ${Math.abs(c.bank+c.cash-t.T.rv)>1?`<p class="note neg">Доходи ${f0(c.bank+c.cash)} ≠ виручка у фінрезі ${f0(t.T.rv)}</p>`:''}
    ${Math.abs(diff)>1?`<p class="note ${Math.abs(diff-(-rd(c.uEst)))>1?'neg':''}">Баланс ${f0(vB+dB)} ≠ до розподілу ${f0(t.net)} на ${f0(diff)}${c.uEst>0.5?`: прогноз комуналки ${f0(c.uEst)} ще ніхто не сплатив`:''}${oE?` · витрати інших платників ${f0(oE)}`:''}.</p>`:''}
@@ -1232,7 +1232,14 @@ async function taskToggle(id){const t=S.svc[id];if(!t||!canWrite)return;const d=
   await w(()=>db.doc('svc/'+id).set(d))}
 const JOBK={stk:'Мембрани на склад · оплатив Даниїл',kit:'Заміна фільтрів',mem:'Заміна мембран',svc:'Сервіс / ремонт',mount:'Монтаж',mat:'Матеріали'};
 const JOBART={kit:'Сервіс і заміна фільтрів',mem:'Сервіс і заміна фільтрів',svc:'Сервіс і заміна фільтрів',mount:'Електрика та монтаж',mat:'Ремонт і запчастини'};
-/* мембрани на склад, оплачені Даниїлом зі своїх — у «Сервіс»: Влад повертає переказом «на сервіс» */
+/* мембрани на склад, оплачені Даниїлом зі своїх: Влад повертає окремим переказом «На що: Мембрани на склад» */
+function memDan(m){const me=monthEnd(m), E=stkDanJobs().filter(j=>j.date<=me), T=Object.entries(S.settle||{}).map(([id,q])=>({id,...q})).filter(q=>q.for==='mem'&&(q.date||'')<=me);
+  const acc=E.reduce((a,j)=>a+j.amount,0), paid=T.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);return {E,T,acc,paid,left:Math.round((acc-paid)*100)/100}}
+function memDanCur(){return memDan(todayISO2().slice(0,7))}
+function memDanInfo(m){const x=memDan(m), kv=(a,b,st='')=>`<div class="kv" style="${st}"><span>${a}</span><b>${b}</b></div>`;
+  const h=x.E.map(j=>kv(dmy(j.date).slice(0,5)+' · оплатив Даниїл · '+esc(j.note),f0(j.amount))).join('')+x.T.map(q=>kv(dmy(q.date).slice(0,5)+' · переказано'+(q.note?' · '+esc(q.note):''),'−'+f0(+q.amount||0))).join('')
+   +kv('<b style="color:var(--fg)">'+(Math.abs(x.left)<0.5?'✓ Повернуто':'Залишилось переказати')+'</b>','<b>'+(Math.abs(x.left)<0.5?'0':f0(x.left))+'</b>','border-top:2px solid var(--fg);border-bottom:0;margin-top:4px');
+  infoSheet('Мембрани · Даниїлу','мембрани на склад, оплачені Даниїлом зі своїх',h+(canWrite&&role==='owner'&&x.left>0.5?`<div style="margin-top:10px"><button class="btn sm" type="button" data-act="addPay" data-id="mem">+ Переказ за мембрани</button></div>`:''))}
 const stkDanJobs=()=>Object.entries(S.exp).filter(([,e])=>e.stock&&e.payer==='Даниїл'&&(e.date||monthEnd(e.month))>=svcStart()).map(([id,e])=>({id:'stk_'+id,expId:id,type:'work',kind:'stk',date:e.date||monthEnd(e.month),amount:+e.amount||0,point:'',note:(+e.stockQty||0)+' к-т'}));
 const jobsAll=()=>Object.entries(S.svc).filter(([,e])=>e.type==='work'||e.type==='pay').map(([id,e])=>({id,...e})).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 /* Сервіс з 23.11: нараховується роботa Анатолію + фільтри; Влад платить окремо (з ФОП через свою картку) */
@@ -1243,11 +1250,11 @@ const svcFiltDebt=()=>Math.round((Object.values(S.svc).filter(j=>filtNew(j)).red
 function svcCo(){const st=svcStart(), L=[];let open=0;const pn_=id=>esc((S.points[id]||{}).name||'');
   for(const j of jobsAll())if((j.date||'')<st){if(j.type==='work')open+=+j.amount||0;else if(j.type==='pay')open-=+j.amount||0}
   open=Math.round(open*100)/100;{const so=(S.meta.settings||{}).svcOpen;if(so!=null)open=+so}if(Math.abs(open)>0.5)L.push(['Залишок на '+dmy(st).slice(0,5)+' (роботи Анатолія до цієї дати)',open]);
-  for(const j of jobsAll().concat(stkDanJobs()))if(j.type==='work'&&(j.date||'')>=st){const v=(+j.amount||0)+(filtNew(j)?+j.filt:0);if(v)L.push([dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn_(j.point):'')+(j.kind==='stk'?' · '+esc(j.note):''),v])}
+  for(const j of jobsAll())if(j.type==='work'&&(j.date||'')>=st){const v=(+j.amount||0)+(filtNew(j)?+j.filt:0);if(v)L.push([dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn_(j.point):'')+(j.kind==='stk'?' · '+esc(j.note):''),v])}
   for(const q of Object.values(S.settle||{}))if(q.for==='svc')L.push([dmy(q.date).slice(0,5)+' · переказ '+(q.from==='Даниїл'?'Даниїл → Влад':'Влад → Даниїл')+(q.src==='bank'?' з ФОП':q.src==='cash'?' з готівки':'')+(q.note?' · '+esc(q.note):''),(q.from==='Даниїл'?1:-1)*(+q.amount||0),q]);
   const acc=L.filter(x=>!x[2]&&!/^Залишок/.test(x[0])).reduce((a,x)=>a+x[1],0), paid=-L.filter(x=>x[2]).reduce((a,x)=>a+x[1],0);return {L,open,acc,paid,tot:Math.round((open+acc-paid)*100)/100}}
 /* сервіс за місяць: залишок з попередніх + роботи місяця − перекази місяця (переказ належить місяцю forM, інакше — місяцю дати) */
-function svcMonth(m){const st=svcStart(), so=(S.meta.settings||{}).svcOpen, J=jobsAll().concat(stkDanJobs()).sort((a,b)=>a.date.localeCompare(b.date)), m0=m+'-01';
+function svcMonth(m){const st=svcStart(), so=(S.meta.settings||{}).svcOpen, J=jobsAll(), m0=m+'-01';
   let carry=so!=null?+so:0;if(so==null)for(const j of J)if((j.date||'')<st){if(j.type==='work')carry+=+j.amount||0;else if(j.type==='pay')carry-=+j.amount||0}
   const val=j=>(+j.amount||0)+(filtNew(j)?+j.filt:0), pm=q=>q.forM||(q.date||'').slice(0,7), sg=q=>(q.from==='Даниїл'?-1:1)*(+q.amount||0);
   for(const j of J)if(j.type==='work'&&(j.date||'')>=st&&(j.date||'')<m0)carry+=val(j);
@@ -1273,7 +1280,7 @@ function svcMonthHtml(m){if(m<svcStart().slice(0,7))return '';const x=svcMonth(m
   const ln=(a,b)=>`<div class="kv" style="padding-left:16px;font-size:13px"><span>${a}</span><b style="font-weight:500">${b}</b></div>`;
   return `<section class="card"><div class="shead"><h2>Сервіс · ${mLabel(m).toLowerCase()}</h2></div>
    ${Math.abs(x.carry)>0.5?kv(x.carry>0?'Залишок з попередніх місяців':'Передоплата з попередніх місяців',f0(Math.abs(x.carry))):''}
-   ${sub('Нараховано · роботи Анатолія'+(x.W.some(j=>j.kind==='stk')?' і мембрани':''),f0(x.acc),x.W.map(j=>ln(dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn(j.point):'')+(j.kind==='stk'?' · '+esc(j.note):''),f0(x.val(j)))).join(''))}
+   ${sub('Нараховано · роботи Анатолія',f0(x.acc),x.W.map(j=>ln(dmy(j.date).slice(0,5)+' · '+esc(JOBK[j.kind]||'робота')+(j.point?' · '+pn(j.point):'')+(j.kind==='stk'?' · '+esc(j.note):''),f0(x.val(j)))).join(''))}
    ${sub('Переказано',(x.paid?'−':'')+f0(x.paid),x.P.map(q=>ln(dmy(q.date).slice(0,5)+(q.src==='bank'?' · з ФОП':'')+(q.note?' · '+esc(q.note):''),f0(+q.amount||0))).join(''))}
    ${kv(Math.abs(x.left)<0.5?'<b>✓ Закрито повністю</b>':x.left>0?'<b>Залишилось переказати</b>':'<b>Передоплата на наступний місяць</b>','<b>'+(Math.abs(x.left)<0.5?'0':f0(Math.abs(x.left)))+'</b>','border-top:2px solid var(--fg);margin-top:4px')}
   </section>`}
@@ -1368,7 +1375,7 @@ function viewExp(m){
     return `<div class="whob">${R.map(([w,l])=>{const L=pS(w), dv=sm(L.filter(e=>e.cat==='Розвиток'));
       const sx=w==='Даниїл'&&m>=svcStart().slice(0,7)?svcMonth(m):null, sv=sx&&(sx.W.length||sx.P.length||Math.abs(sx.carry)>0.5)?`<span class="svt" data-act="svcInfo" data-id="${m}"><span>Сервіс · ${Math.abs(sx.left)<0.5?'закрито':sx.left>0?'переказати':'передоплата'} ▸</span><b>${Math.abs(sx.left)<0.5?'✓':f0(Math.abs(sx.left))}</b></span>`:'';
       const TR=w==='Даниїл'?trMonth(m):[], ts=TR.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0), tv=TR.length?`<span class="svt trt" data-act="trSheet" data-id="${m}"><span>Перекази від Влада ▸</span><b>${f0(ts)}</b></span>`:'';
-      const mv='';
+      const md=w==='Даниїл'?memDan(m):null, mv=md&&md.E.length?`<span class="svt" data-act="memDanInfo" data-id="${m}"><span>Мембрани · ${Math.abs(md.left)<0.5?'повернуто':'переказати'} ▸</span><b>${Math.abs(md.left)<0.5?'✓':f0(md.left)}</b></span>`:'';
       return `<button type="button" class="wr ${w==='all'?'tot':''} ${expFilter===w?'on':''}" data-act="setFilter" data-id="${w}"><span>${l}</span><b>${f0(sm(L))}</b>${sv}${mv}</button>`}).join('')}
     ${(()=>{const ma=memAdvSum(m);if(!ma)return '';const kc=((S.meta.settings||{}).memKit||{}).cost;
       return `<button type="button" class="wr oth" data-act="memAdv" data-id="${m}"><span>Склад мембран<small>${kc?'≈ '+fq2(Math.round(ma.left/kc*10)/10)+' к-т · ':''}у витрати при встановленні</small></span><b>${f0(ma.left)}</b></button>`})()}
@@ -1619,7 +1626,7 @@ function viewSettle(inCF){
     if(canWrite)R.push(`<span style="grid-column:1/-1;margin:2px 0 4px"><button class="btn sm pri" type="button" data-act="addPay" data-id="op">+ Переказ</button></span>`);
     for(const x of olM){hd(cap(mLabel(x.m).toLowerCase())+(x.closed?' · закрито':' · попередньо, місяць відкритий'));
       row('Розподіл 50/50 · '+(x.owed>=0?'Влад → Даниїлу':'Даниїл → Владу')+lnkTo('month',x.m,'у Фінрез'),f0(Math.abs(x.owed)),'note');
-      for(const q of x.P)R.push(`<span class="inrow ${canWrite?'click':''}" data-act="${canWrite?'editPay':''}" data-id="${q.id}">${dmy(q.date).slice(0,5)} · переказ ${esc(q.p.from)} → ${q.p.from==='Влад'?'Даниїл':'Влад'}${q.p.for==='svc'?' на сервіс':''}${q.p.src==='bank'?' з ФОП':''}${q.p.note?' · '+esc(q.p.note):''}${Math.abs(q.part)<Math.abs(q.a)-0.5?' · частина з '+f0(Math.abs(q.a)):''}${q.over?' · <span class="pos">понад розрахунок</span>':''}</span><span class="num inrow">−${f0(Math.abs(q.part))}</span>`);
+      for(const q of x.P)R.push(`<span class="inrow ${canWrite?'click':''}" data-act="${canWrite?'editPay':''}" data-id="${q.id}">${dmy(q.date).slice(0,5)} · переказ ${esc(q.p.from)} → ${q.p.from==='Влад'?'Даниїл':'Влад'}${q.p.for==='svc'?' на сервіс':q.p.for==='mem'?' за мембрани':''}${q.p.src==='bank'?' з ФОП':''}${q.p.note?' · '+esc(q.p.note):''}${Math.abs(q.part)<Math.abs(q.a)-0.5?' · частина з '+f0(Math.abs(q.a)):''}${q.over?' · <span class="pos">понад розрахунок</span>':''}</span><span class="num inrow">−${f0(Math.abs(q.part))}</span>`);
       const lf=x.owed-x.paid;row('<b>'+(Math.abs(lf)<0.5?'✓ Розраховано':'Залишилось')+'</b>','<b>'+(Math.abs(lf)<0.5?'0':f0(Math.abs(lf)))+'</b>')}
     if(olM.length>1)row('<b>'+(Math.abs(OL.left)<0.5?'Разом: розраховано':OL.left>0?'Разом Влад винен Даниїлу':'Разом Даниїл винен Владу')+'</b>','<b>'+f0(Math.abs(OL.left))+'</b>');
     if(OL.prev.length)R.push(`<span class="note" style="grid-column:1/-1;margin-top:6px">Жовтень і раніше розраховано в нуль${OL.prev.map(q=>' · '+dmy(q.date).slice(0,5)+' '+f0(Math.abs(q.part))).join('')}.</span>`);
@@ -1977,7 +1984,7 @@ function editExp(id){const e=S.exp[id];
     infoSheet(esc(e.article||'Сервіс'),dmy(e.date)+(pn?' · '+esc(pn):''),`<div class="kv"><span>Сума</span><b>${f0(e.amount)}</b></div><p class="note">${esc(e.note||'')}</p><p class="note">Це робота з «Сервісу». Щоб змінити суму чи фільтри — відкрийте її там, і «Витрати» оновляться самі.</p>${canWrite?`<button class="btn pri" type="button" data-act="${j.type==='work'?'editJob':'editSvc'}" data-id="${jid}" style="margin-top:8px">Відкрити в Сервісі</button>`:''}`);return}
 if(!e){const v=(calc(cur).exps||[]).find(x=>x.id===id);if(v)infoSheet(v.article,dmy(v.date),`<p>${esc(v.note||'')}</p><p class="note">Рахується автоматично зі складу мембран (Сервіс). Щоб змінити — виправте заміну або продаж там.</p>`);return}openSheet('Витрата',mLabel(e.month),expForm({...e,id}),saveExp(id,e),async()=>{const ok=await w(()=>db.doc('exp/'+id).delete());if(ok)toast('Видалено');return ok});wireStk()}
 
-const PAYFOR=[['op','Операційна діяльність і прибуток'],['cap','Капвкладення з доходу'],['svc','Сервіс'],['dev','Інвестиційний внесок']];
+const PAYFOR=[['op','Операційна діяльність і прибуток'],['cap','Капвкладення з доходу'],['svc','Сервіс'],['mem','Мембрани на склад'],['dev','Інвестиційний внесок']];
 function payForm(p){
   const today=new Date().toISOString().slice(0,10);
   return fld('date','Дата',p.date||today,{type:'date'})+fld('amount','Сума, грн',p.amount??'')+
@@ -1986,7 +1993,7 @@ function payForm(p){
     sel('for','На що',p.for||'op',PAYFOR,true)+fld('note','Коментар',p.note||'',{type:'text',full:true});
 }
 function savePay(id,extra){return async fd=>{let a=parseNum(fd.amount);if(!fd.date)return 'Вкажіть дату';
-  const old=S.settle[id]||{}, fr=['svc','dev','cap'].includes(fd.for)?fd.for:'op';
+  const old=S.settle[id]||{}, fr=['svc','mem','dev','cap'].includes(fd.for)?fd.for:'op';
   if(a===null||!a)return 'Вкажіть суму';
   /* прибрати старі пов'язані записи */
   for(const x of old.links||[]){const [c,i2]=x.split('/');await w(()=>db.doc(c+'/'+i2).delete())}
@@ -1995,12 +2002,12 @@ function savePay(id,extra){return async fd=>{let a=parseNum(fd.amount);if(!fd.da
     if(!await w(()=>db.doc('inv/'+iid).set({investor:own?(fd.from==='Даниїл'?'Даниїл':'Влад'):'Інше джерело',hrn:a,usd:0,date:fd.date,holder:fd.from==='Даниїл'?'Влад':'Даниїл',via:fd.src==='bank'?'bank':'cash',note:own?'переказ на розвиток':'з доходу ('+(fd.src==='bank'?'ФОП':'готівка')+') — переказ на розвиток',set:id})))return 'Не збереглося';links.push('inv/'+iid)}
   if(!await w(()=>db.doc('settle/'+id).set({date:fd.date,amount:a,from:fd.from,note:fd.note||'',...(fd.src==='bank'||fd.src==='cash'?{src:fd.src}:{}),...(fr!=='op'?{for:fr}:{}),...(links.length?{links}:{}),...(extra||(old.bankop?{bankop:old.bankop}:{}))})))return 'Не збереглося';toast('Переказ збережено')}}
 function payFormBind(){const f=$('#sf select[name=for]'), am=$('#f_amount');if(!f||!am)return;let touched=!!am.value;am.addEventListener('input',()=>touched=true);
-  const pre=()=>{if(touched)return;let v=0;if(f.value==='svc')v=Math.max(0,svcCo().tot);else if(f.value==='dev')v=danDevOwed();am.value=v>0?String(Math.round(v*100)/100).replace('.',','):''};
+  const pre=()=>{if(touched)return;let v=0;if(f.value==='svc')v=Math.max(0,svcCo().tot);else if(f.value==='mem')v=Math.max(0,memDanCur().left);else if(f.value==='dev')v=danDevOwed();am.value=v>0?String(Math.round(v*100)/100).replace('.',','):''};
   f.addEventListener('change',pre);pre()}
-const PAYT={op:'Переказ · операційна діяльність і прибуток',cap:'Переказ · капвкладення з доходу',svc:'Переказ · сервіс',dev:'Переказ · інвестиційний внесок'};
+const PAYT={op:'Переказ · операційна діяльність і прибуток',cap:'Переказ · капвкладення з доходу',svc:'Переказ · сервіс',mem:'Переказ · мембрани на склад',dev:'Переказ · інвестиційний внесок'};
 /* перекази між партнерами, здійснені в цьому місяці (за датою) */
 const trMonth=m=>Object.entries(S.settle||{}).map(([id,q])=>({id,...q})).filter(q=>(q.date||'').slice(0,7)===m).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-function trSheet(m){const L=trMonth(m), FOR={svc:'на сервіс',cap:'на капвкладення',dev:'інвестиційний внесок'};
+function trSheet(m){const L=trMonth(m), FOR={svc:'на сервіс',mem:'за мембрани',cap:'на капвкладення',dev:'інвестиційний внесок'};
   const kv=(a,b,st='')=>`<div class="kv ${canWrite?'click':''}" ${st}><span>${a}</span><b>${b}</b></div>`;
   let h=L.map(q=>`<div class="kv ${canWrite?'click':''}" data-act="${canWrite?'editPay':''}" data-id="${q.id}" style="cursor:pointer"><span>${dmy(q.date).slice(0,5)} · ${esc(q.from)} → ${q.from==='Влад'?'Даниїл':'Влад'}<div class="note">${[FOR[q.for]||'операційна діяльність',q.src==='bank'?'з ФОП':q.src==='cash'?'з готівки':'',q.forM&&q.forM!==m?'за '+mLabel(q.forM).toLowerCase():'',q.note].filter(Boolean).map(esc).join(' · ')}</div></span><b>${f0(+q.amount||0)}</b></div>`).join('');
   const t=L.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
@@ -3531,7 +3538,7 @@ function flowBase(m,k){const it=[],add=(date,amt,label,kind,ref)=>{if(Math.abs(a
       add(ed,-(+e.amount||0),e.article+(e.cp?' · '+e.cp:e.purpose?' · '+e.purpose:'')+(e.point?' · '+pn(e.point):'')+(e.month!==m?' · за '+mLabel(e.month).toLowerCase():''),e.auto==='bank13'?'acqfee':/Банк і РКО/.test(e.article)?'fee':'exp','exp/'+id)}}
     /* перекази між партнерами з рахунку ФОП — шукаємо у виписці */
     for(const [id,q] of Object.entries(S.settle||{}))if(q.src==='bank'){const d=(q.bankop&&(S.bankop||{})[q.bankop]&&S.bankop[q.bankop].date)||q.date||'';if(d.slice(0,7)!==m)continue;
-      add(d,(q.from==='Даниїл'?1:-1)*(+q.amount||0),'Переказ '+(q.from==='Даниїл'?'Даниїл → ФОП':'Влад → Даниїл')+' · '+(q.for==='svc'?'сервіс':q.for==='dev'?'розвиток':'операційна')+(q.note?' · '+q.note:''),'mov','settle/'+id)}
+      add(d,(q.from==='Даниїл'?1:-1)*(+q.amount||0),'Переказ '+(q.from==='Даниїл'?'Даниїл → ФОП':'Влад → Даниїл')+' · '+(q.for==='svc'?'сервіс':q.for==='mem'?'мембрани':q.for==='dev'?'розвиток':'операційна')+(q.note?' · '+q.note:''),'mov','settle/'+id)}
     for(const [id,p] of Object.entries(S.pay)){
       if(p.rentPaid){const d=p.rentDate||monthEnd(p.month),a=(+p.rentPaid)-(+p.rentCash||0);if(d.slice(0,7)===m)add(d,-a,'Оренда '+mLabel(p.month).toLowerCase()+' · '+pn(p.point),'rent','pay/'+id)}
       rentX(p).forEach(x=>{const d=x.d||monthEnd(p.month);if(d.slice(0,7)===m)add(d,-(+x.a),'Оренда '+mLabel(p.month).toLowerCase()+' · '+pn(p.point)+' · ще платіж','rent','pay/'+id)});
@@ -3923,7 +3930,7 @@ function moneyCard(){
   const fopT=Object.values(S.settle||{}).filter(q=>q.src==='bank'&&!q.for&&(q.date||'')>=B0+'-01').reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
   const fopX=Object.values(S.settle||{}).filter(q=>q.src==='bank'&&q.for&&(q.date||'')>=B0+'-01').reduce((a,q)=>a+(+q.amount||0),0);
   const cashX=Object.values(S.settle||{}).filter(q=>q.src==='cash'&&q.for&&(q.date||'')>=B0+'-01').reduce((a,q)=>a+(+q.amount||0),0);
-  oth.bank-=fopT+fopX;oth.cash+=fopT-cashX;for(const q of Object.values(S.settle||{}))if(q.src==='cash'&&q.for&&(q.date||'')>=B0+'-01')(D.oth=D.oth||[]).push([dd(q.date)+' · з готівки на '+(q.for==='svc'?'сервіс':'розвиток'),-(+q.amount)]);for(const q of Object.values(S.settle||{}))if(q.src==='bank'&&(q.date||'')>=B0+'-01')(D.oth=D.oth||[]).push([dd(q.date)+' · переказ з ФОП '+(q.from==='Даниїл'?'Даниїл → Влад':'Даниїлу')+(q.for==='svc'?' на сервіс':q.for==='dev'?' на розвиток':'')+(q.note?' · '+esc(q.note):''),+q.amount]);
+  oth.bank-=fopT+fopX;oth.cash+=fopT-cashX;for(const q of Object.values(S.settle||{}))if(q.src==='cash'&&q.for&&(q.date||'')>=B0+'-01')(D.oth=D.oth||[]).push([dd(q.date)+' · з готівки на '+(q.for==='svc'?'сервіс':q.for==='mem'?'мембрани':'розвиток'),-(+q.amount)]);for(const q of Object.values(S.settle||{}))if(q.src==='bank'&&(q.date||'')>=B0+'-01')(D.oth=D.oth||[]).push([dd(q.date)+' · переказ з ФОП '+(q.from==='Даниїл'?'Даниїл → Влад':'Даниїлу')+(q.for==='svc'?' на сервіс':q.for==='mem'?' за мембрани':q.for==='dev'?' на розвиток':'')+(q.note?' · '+esc(q.note):''),+q.amount]);
   const expB2=expB+exK.bank, expC2=expC+exK.cash;
   const calcB=(+op.bank||0)+revB+tail-notYet-expB2-rent-util+prof.bank+reimb.bank+oth.bank;
   const calcC=(+op.cash||0)+revC-expC2+prof.cash+reimb.cash+oth.cash;
@@ -4763,7 +4770,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();return}
   const a=e.target.closest('[data-act]');if(!a||!a.dataset.act)return;
   const id=a.dataset.id;
-  ({fcInfo,memAdv,incPts,payLeft,expToCard,memSale,stkIn,stkList,kitPriceEdit,stkHist,stkEdit,trSheet,incSheet:v=>incMonthHtml(v,true),incInfo,svcInfo,plCell,setExpView,cfGoExp:v=>{const [mm,f]=v.split('|');if(S.months[mm])cur=mm;tab='exp';expSub='list';expFilter=f;render();window.scrollTo(0,0)},flowSplit,devToFin,devDebtInfo,balAtSet,cfInfo,rentFromBank,utilGo:v=>{const md=$('#modal');if(md)md.innerHTML='';billGo(v)},secGo:v=>{const [t,mm]=v.split('|');const md=$('#modal');if(md)md.innerHTML='';if(S.months[mm])cur=mm;if(t==='cf'){tab='reports';repSub='fin'}else tab=t;render();window.scrollTo(0,0)},trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
+  ({fcInfo,memAdv,incPts,payLeft,expToCard,memSale,stkIn,stkList,kitPriceEdit,stkHist,stkEdit,trSheet,incSheet:v=>incMonthHtml(v,true),incInfo,svcInfo,memDanInfo,plCell,setExpView,cfGoExp:v=>{const [mm,f]=v.split('|');if(S.months[mm])cur=mm;tab='exp';expSub='list';expFilter=f;render();window.scrollTo(0,0)},flowSplit,devToFin,devDebtInfo,balAtSet,cfInfo,rentFromBank,utilGo:v=>{const md=$('#modal');if(md)md.innerHTML='';billGo(v)},secGo:v=>{const [t,mm]=v.split('|');const md=$('#modal');if(md)md.innerHTML='';if(S.months[mm])cur=mm;if(t==='cf'){tab='reports';repSub='fin'}else tab=t;render();window.scrollTo(0,0)},trPt:id=>{if(id==='all')trPts.clear();else if(trPts.has(id))trPts.delete(id);else trPts.add(id);render()},addInc,editInc,stmtSet,setHomeSub,utilEstInfo,utilDebtInfo,utilPaidInfo,svcClose,mrEdit,mrPhoto,mrApply,mrSend,mrGo:()=>{mrView=true;render();window.scrollTo(0,0)},mrBack:()=>{mrView=false;render();window.scrollTo(0,0)},goMeters:v=>{mrT=v;tab='util';mrView=true;render();window.scrollTo(0,0)},setFlowAcc,flowCards,flowOpen,flowAddFees,flowOwn,flowFind,flowLink,flowAddExp,flowAddMov,setUtilMode,setUtilCMode,setUtilHMode,taskArch:toggleTaskArch,backupJson,addMemSt,taskToggle,editTask,addTask:v=>{const [k,p]=String(v||'task').split('|');addTask(k,p)},setSvcSub,addJob,addJobPay,editJob,jobOk,editPM,addPM,editMoney,addExp,editExp,addPay,editPay,addPoint,editPoint,toggleClose,setFilter,editUtil,bulkUtil,editTariffs,exportXlsx,editTariffEntry,editRent,editBill,setRep,setExpSub,editPrice,setInv,payPct,editPctPay,goTab,selMonth,addRent,addAllRent,addRec,addAllRec,setRecon,reconXlsx,editInv,addInv,toggleGap,invPick,toggleDD,setSetOpen,balTog,expGrpSheet,ilPick,ilType,editDevx,reconInfo,balInfo,addMov,editMov,editBalOpen,crmApply,billOk,billGo,billAdj,utilFromBank,pmInfo,centralInfo,capexInfo,addRadj,addReconPay,addReconBill,addReq,editReq,reqOk,reqNo,utilInfo,billInfo,utilTot,svcPoint,addSvc,editSvc})[a.dataset.act]?.(id);
 });
 $('#monthSel').addEventListener('change',e=>{cur=e.target.value;render()});
 $('#yearSel').addEventListener('change',e=>{cur=pickInYear(e.target.value,cur);render()});
