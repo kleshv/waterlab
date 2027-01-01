@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101m">
+<meta name="wl-build" content="20270101n">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -804,6 +804,10 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
       h+=`<div class="kv" style="margin-top:16px;padding:7px 10px;background:var(--chip,#f2f5f9);border-radius:8px"><span style="color:var(--fg);font-weight:700">Платив: ${esc(k)}</span><b>${f0(gg.tot)}</b></div>`+gg.h}
     tot+=gt;var pgUsed=1}
   else{const g=expGroupsHtml(E,m);h+=g.h;tot+=g.tot}
+  if(only==='rent'||only==='util'){const PY=Object.values(S.pay).filter(x=>x.month===m), rP=PY.reduce((a,py)=>a+(+py.rentPaid||0)+rentX(py).reduce((b,x)=>b+(+x.a||0),0),0), uP=PY.filter(py=>!(S.util[m+'_'+py.point]||{}).noCharge).reduce((a,py)=>a+(+py.utilPaid||0)+(+py.utilPaidW||0)+utilX(py).reduce((b,x)=>b+(+x.a||0),0),0);
+    const acc=only==='rent'?c.rent:c.water+c.elec+(c.uEst||0), pd=only==='rent'?rP:uP, est=only==='util'?(c.uEst||0):0, r_=(a,b,st='')=>`<div class="kv" style="${st}"><span>${a}</span><b>${b}</b></div>`;
+    h+=`<div style="margin-top:12px;padding:8px 10px;background:var(--chip,#f2f5f9);border-radius:8px">`+r_('Нараховано за місяць',f0(acc))+(est>0.5?r_('<span class="note">з них прогноз (показників ще немає)</span>','≈ '+f0(est)):'')+r_('Сплачено',f0(pd))+(Math.abs(acc-pd)<1?r_('<b>Сплачено повністю</b>','<b>✓</b>'):r_(pd<acc?'<b style="color:#b45309">Не сплачено</b>':'<b>Сплачено наперед</b>','<b style="color:'+(pd<acc?'#b45309':'inherit')+'">'+f0(Math.abs(acc-pd))+'</b>'))+`</div>`;
+    infoSheet(only==='rent'?'Оренда':'Комуналка',mLabel(m),h);return}
   h+=(typeof pgUsed!=='undefined'?`<div class="kv" style="margin-top:16px;padding:7px 10px;background:var(--chip,#f2f5f9);border-radius:8px;border:0"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div>`:`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div>`)+`<p class="note">Натисніть статтю, щоб побачити окремі платежі.${who==='dan'?' Сервіс Анатолія рахується у витратах Даниїла.':''}</p>`;
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
 /* імпорт продажів з Gwaters: сторінка water.net.ua (вкладка того ж браузера) надсилає зведення по днях через postMessage.
@@ -851,7 +855,8 @@ const vE=c.cexps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), d
      /* сплачено фактично (вкладки Оренда/Комуналка) — щоб Cash flow і баланс говорили одне */
      const PY=Object.values(S.pay).filter(x=>x.month===m), rP=PY.reduce((a,py)=>a+(+py.rentPaid||0)+rentX(py).reduce((b,x)=>b+(+x.a||0),0),0), uP=PY.filter(py=>!(S.util[m+'_'+py.point]||{}).noCharge).reduce((a,py)=>a+(+py.utilPaid||0)+(+py.utilPaidW||0)+utilX(py).reduce((b,x)=>b+(+x.a||0),0),0);
      const pn=(acc,pd,lbl,est=0)=>Math.abs(acc-pd)<1?'':`<div style="font-size:11px;color:${pd<acc?'#b45309':'#8a93a3'};font-weight:400">${pd<acc?(pd>0.5?'сплачено '+f0(pd)+', ':'')+'не сплачено '+f0(acc-pd)+(est>0.5?' (з них прогноз ≈'+f0(est)+')':''):'сплачено '+f0(pd)+(lbl?' · '+lbl:'')}</div>`;
-     const tpn=(v,act,note)=>v||note?`<td class="num tap" ${act} style="color:var(--link)">${v?f0(v):'—'}${note}</td>`:'<td class="num mut">—</td>';
+     /* примітки «не сплачено / прогноз» — лише в розшифровці (тап), щоб таблиця не розтягувалась */
+     const tpn=(v,act,note)=>v||note?`<td class="num tap" ${act} style="color:var(--link)">${v?f0(v):'—'}${note?'<sup style="color:#b45309">●</sup>':''}</td>`:'<td class="num mut">—</td>';
      const tp=(v,act)=>v?`<td class="num tap" ${act} style="color:var(--link)">${f0(v)}</td>`:'<td class="num mut">—</td>', cf=w=>`data-act="cfInfo" data-id="${m}|${w}"`, nd='<td class="num mut">—</td>';
      const pG=(S.meta||{}).gwcash||{}, pC=pG.pre&&pG.pre.month===m?+pG.pre.v||0:0, hasI=!!incFact(m), TRm=Object.values(S.settle||{}).filter(q=>q.for!=='dev'&&(q.forM||(q.date||'').slice(0,7))===m), tr=TRm.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
      const trc=(v)=>v?`<td class="num">${v>0?'+':'−'}${f0(Math.abs(v))}</td>`:'<td class="num mut">—</td>';
@@ -864,7 +869,7 @@ const vE=c.cexps.filter(e=>isVlad(e.payer)).reduce((a,e)=>a+(+e.amount||0),0), d
     <tr><td><b>Влад</b></td>${tp(c.bank,`data-act="incInfo" data-id="${m}|k"`)}${tp(vX,cf('vladx'))}${tpn(rn,cf('rent'),pn(rn,rP,'наперед'))}${tpn(ut,cf('util'),pn(ut,uP,'',uE))}${td(vB)}${td(half)}<td class="num dif"><b class="${vB-half>0.5?'neg':''}">${f0(vB-half)}</b></td></tr>
     <tr><td><b>Даниїл</b></td>${tp(c.cash,`data-act="incInfo" data-id="${m}|c"`)}${tp(dX,cf('danx'))}${nd}${nd}${td(dB)}${td(half)}<td class="num dif"><b class="${dB-half>0.5?'neg':''}">${f0(dB-half)}</b></td></tr>
     <tr class="final"><td>Разом</td>${tp(c.bank+c.cash,`data-act="incInfo" data-id="${m}|a"`)}${tp(vX+dX,cf('allx'))}${tp(rn,cf('rent'))}${tp(ut,cf('util'))}${td(vB+dB)}${td(t.net)}<td></td></tr></tbody></table></div>`})()}
-   ${Math.abs(c.stkAdj||0)>0.5?`<p class="note" style="margin:6px 0 0">Мембрани: ${c.stkAdj>0?'оплачено на склад':'встановлено зі складу'} ${f0(Math.abs(c.stkAdj))} — у Cash flow за грошима (повертаємо тому, хто платив), у P&L — при встановленні.</p>`:''}
+   
    ${incMonthHtml(m)}
    ${run?(()=>{const L=Object.entries(S.settle||{}).map(([id,q])=>({id,...q})).filter(q=>q.for!=='dev'&&(q.forM||(q.date||'').slice(0,7))===m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')), FOR={svc:'на сервіс',mem:'за мембрани',cap:'на капвкладення'}, tt=L.reduce((a,q)=>a+(q.from==='Даниїл'?-1:1)*(+q.amount||0),0);
      const btn=canWrite&&role==='owner'?`<button class="btn" type="button" data-act="addPay" data-id="op" style="white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--link);font-weight:600">Переказати →</button>`:'';
