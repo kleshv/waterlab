@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101e">
+<meta name="wl-build" content="20270101f">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -4242,7 +4242,8 @@ function viewBalStmt(M){const sts=bankSts(), lastTo=sts.length?sts[sts.length-1]
       else if(x.bank<0&&x.st==='bank')b.push(`<button class="btn sm" type="button" data-act="flowAddExp" data-id="${esc(x.op)}">+ Витрата</button>`);
       b.push(`<button class="btn sm" type="button" data-act="flowFind" data-id="${esc(x.op)}">Знайти серед внесених</button>`)}
     return b.length?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">${b.join('')}</div>`:''};
-  const row=(x,act)=>`<tr class="${!act&&x.ref&&canWrite?'click':''}" ${!act&&x.ref&&canWrite?`data-act="flowOpen" data-id="${esc(x.ref)}"`:''}><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}${x.note&&(act||x.st==='diff')?`<div class="note">${esc(x.note)}</div>`:''}${act?btns(x):''}</td><td class="num">${nf2.format(x.bank)}</td></tr>`;
+  const rest=x=>x.op&&x.base!=null&&x.bank!=null&&Math.abs(x.bank)-Math.abs(x.base)>0.01?Math.abs(x.bank)-Math.abs(x.base):0;
+  const row=(x,act)=>`<tr class="${!act&&x.ref&&canWrite?'click':''}" ${!act&&x.ref&&canWrite?`data-act="flowOpen" data-id="${esc(x.ref)}"`:''}><td><span class="mut">${dmy(x.date).slice(0,5)}</span> ${esc(cut(x.label))}${x.note&&(act||x.st==='diff')&&!rest(x)?`<div class="note">${esc(x.note)}</div>`:''}${act?btns(x):''}</td><td class="num">${nf2.format(x.bank)}${rest(x)?`<div class="note" style="color:#b45309;white-space:nowrap">залишок ${nf2.format(rest(x))}</div>`:''}</td></tr>`;
   /* картки в «розподілено» — одним рядком */
   const C=ok.filter(x=>x.card), O=ok.filter(x=>!x.card), cs=C.reduce((a,x)=>a+(x.bank||0),0);
   const okRows=(C.length?`<tr><td><span class="mut">${dmy(C[0].date).slice(0,5)}–${dmy(C[C.length-1].date).slice(0,5)}</span> Оплати карткою · ${C.length} дн. — звірено з CRM</td><td class="num">${nf2.format(cs)}</td></tr>`:'')+O.map(x=>row(x,false)).join('');
@@ -4259,7 +4260,7 @@ function fsRecalc(x,ev){if(!x)return;x=x.closest?x.closest('.fsx')||x:x;const A=
   if(ev&&ev.target===a1)a1.dataset.man='1';
   if(a1&&!a1.dataset.man&&ev&&ev.target&&ev.target.classList&&ev.target.classList.contains('fsa')){const oth=as.filter(a=>a!==a1).reduce((s,a)=>s+fsNum(a.value),0);a1.value=String(Math.round((A-oth)*100)/100).replace('.',',')}
   const sm=Math.round(as.reduce((s,a)=>s+fsNum(a.value),0)*100)/100, left=Math.round((A-sm)*100)/100, t=x.querySelector('.fstot');
-  if(t)t.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Платіж</span><b>${nf2.format(A)}</b></div><div style="display:flex;justify-content:space-between"><span>Розподілено (${as.filter(a=>fsNum(a.value)).length} ч.)</span><b>${nf2.format(sm)}</b></div><div style="display:flex;justify-content:space-between;color:${Math.abs(left)<0.01?'var(--good,#1a7f37)':'var(--neg,#c23a2b)'}"><span>${Math.abs(left)<0.01?'✓ Розподілено повністю':'Залишок для розподілу'}</span><b>${nf2.format(left)}</b></div>`}
+  if(t)t.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Платіж</span><b>${nf2.format(A)}</b></div><div style="display:flex;justify-content:space-between"><span>Розподілено (${as.filter(a=>fsNum(a.value)).length} ч.)</span><b>${nf2.format(sm)}</b></div><div style="display:flex;justify-content:space-between;color:${Math.abs(left)<0.01?'var(--good,#1a7f37)':'var(--neg,#c23a2b)'}"><span>${Math.abs(left)<0.01?'✓ Розподілено повністю':left>0?'Залишок — можна рознести пізніше':'Більше за платіж'}</span><b>${nf2.format(left)}</b></div>`}
 function fsPick(sel){const o=JSON.parse(sel.dataset.outs||'{}'), p=sel.closest('.fsp'), a=p.querySelector('.fsa'), x=sel.closest('.fsx');if(o[sel.value]==null||!a)return;
   a.value=String(o[sel.value]).replace('.',',');if(a.name==='a1')a.dataset.man='1';fsRecalc(x,{target:a})}
 function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math.abs(+o.amt), own=/КЛЕЩИНСЬК/i.test(o.name||'');
@@ -4310,7 +4311,7 @@ function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math
   openSheet('Рознести операцію',dmy(o.date)+' · '+nf2.format(o.amt)+' · '+(o.name||'').slice(0,40),f,async fd=>{
     const P=[];for(let i=1;i<=8;i++){const t=String(fd['a'+i]??'').trim();if(!t)continue;const a=parseNum(t);if(a===null||a<=0)return 'Частина '+i+': не зрозумів суму';P.push({a,t:fd['t'+i],m:fd['m'+i],x:fd['x'+i],f:fd['f'+i],pt:fd['p'+i]||'',n:(fd['n'+i]||'').trim()})}
     if(!P.length)return 'Вкажіть суму';const sm=Math.round(P.reduce((s,p)=>s+p.a,0)*100)/100;
-    if(Math.abs(sm-A)>0.01)return `Сума частин ${nf2.format(sm)} ≠ ${nf2.format(A)} (різниця ${nf2.format(A-sm)})`;
+    if(sm-A>0.01)return `Сума частин ${nf2.format(sm)} більша за платіж ${nf2.format(A)} (на ${nf2.format(sm-A)})`;/* менше — можна: залишок рознесемо пізніше */
     for(const p of P)if((p.t==='rent'||p.t==='util')&&!p.pt)return (p.t==='rent'?'Оренда':'Комуналка')+': оберіть точку';
     if(P.some(p=>p.t==='ret')){if(P.length>1)return '«Повернення» — тільки для всієї суми однією частиною';const pid=fd.pair, b=(S.bankop||{})[pid];if(!pid||!b)return 'Немає зустрічної операції (оплата ↔ повернення на ту саму суму)';
       const nt=(P[0].n?P[0].n+' · ':'')+(o.name||'').slice(0,40), mk=(op,x)=>({date:x.date,amount:Math.abs(+x.amt),from:+x.amt<0?'bank':'ext',to:+x.amt<0?'ext':'bank',kind:'refund',bankop:op,pair:op===opId?pid:opId,note:(+x.amt<0?'Оплата, повернено ':'Повернення оплати від ')+dmy(+x.amt<0?(op===opId?b.date:o.date):(op===opId?b.date:o.date))+' · '+nt});
