@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101d">
+<meta name="wl-build" content="20270101e">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -4253,6 +4253,15 @@ function viewBalStmt(M){const sts=bankSts(), lastTo=sts.length?sts[sts.length-1]
    ${todo.length?tbl(todo.map(x=>row(x,true)).join('')):''}
    <details id="bsDet" ${bsOpen?'open':''}><summary class="note" style="cursor:pointer;margin-top:10px">Розподілено · ${ok.length}</summary>${tbl(okRows)}</details></section>`}
 /* розподіл однієї операції виписки на кілька частин: прибуток за місяць / витрата / компенсація */
+/* рознесення: живий підсумок (платіж · розподілено · залишок); частина 1 сама бере залишок, поки її не правили руками */
+function fsNum(v){const n=parseNum(String(v||'').trim());return n==null?0:n}
+function fsRecalc(x,ev){if(!x)return;x=x.closest?x.closest('.fsx')||x:x;const A=+x.dataset.a||0, as=[...x.querySelectorAll('.fsa')].filter(a=>a.offsetParent!==null||a.name==='a1'), a1=x.querySelector('[name=a1]');
+  if(ev&&ev.target===a1)a1.dataset.man='1';
+  if(a1&&!a1.dataset.man&&ev&&ev.target&&ev.target.classList&&ev.target.classList.contains('fsa')){const oth=as.filter(a=>a!==a1).reduce((s,a)=>s+fsNum(a.value),0);a1.value=String(Math.round((A-oth)*100)/100).replace('.',',')}
+  const sm=Math.round(as.reduce((s,a)=>s+fsNum(a.value),0)*100)/100, left=Math.round((A-sm)*100)/100, t=x.querySelector('.fstot');
+  if(t)t.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Платіж</span><b>${nf2.format(A)}</b></div><div style="display:flex;justify-content:space-between"><span>Розподілено (${as.filter(a=>fsNum(a.value)).length} ч.)</span><b>${nf2.format(sm)}</b></div><div style="display:flex;justify-content:space-between;color:${Math.abs(left)<0.01?'var(--good,#1a7f37)':'var(--neg,#c23a2b)'}"><span>${Math.abs(left)<0.01?'✓ Розподілено повністю':'Залишок для розподілу'}</span><b>${nf2.format(left)}</b></div>`}
+function fsPick(sel){const o=JSON.parse(sel.dataset.outs||'{}'), p=sel.closest('.fsp'), a=p.querySelector('.fsa'), x=sel.closest('.fsx');if(o[sel.value]==null||!a)return;
+  a.value=String(o[sel.value]).replace('.',',');if(a.name==='a1')a.dataset.man='1';fsRecalc(x,{target:a})}
 function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math.abs(+o.amt), own=/КЛЕЩИНСЬК/i.test(o.name||'');
   const linked=[...Object.entries(S.exp).filter(([,e])=>e.bankop===opId).map(([id,e])=>({ref:'exp/'+id,t:e.article+(e.purpose?' · '+e.purpose:'')+' · за '+mLabel(e.month).toLowerCase(),a:+e.amount||0})),
     ...Object.entries(S.settle||{}).filter(([,q])=>q.bankop===opId).map(([id,q])=>({ref:'settle/'+id,t:'Переказ Даниїлу · '+(PAYT[q.for||'op']||'').replace('Переказ · ','')+(q.note?' · '+q.note:''),a:+q.amount||0})),
@@ -4278,8 +4287,8 @@ function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math
      <div class="fsr"><select name="m${i}" title="За місяць">${ML.map(m=>`<option value="${m}" ${m===m0?'selected':''}>${mLabel(m)}</option>`).join('')}</select>
       <select name="p${i}" class="fs-pt" title="Точка"><option value="">Без точки (мережа)</option>${PT.map(p=>`<option value="${p.id}" ${p.id===pt?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
      <div class="fsr fs-x"><select name="x${i}" title="Стаття">${arts.map(a=>`<option ${a==='Інше'?'selected':''}>${esc(a)}</option>`).join('')}</select></div>
-     <div class="fsr fs-f"><select name="f${i}" title="Переказ на що" data-outs='${JSON.stringify(OUT)}' onchange="const o=JSON.parse(this.dataset.outs||'{}'),a=this.closest('.fsp').querySelector('.fsa');if(o[this.value]!=null&&a)a.value=String(o[this.value]).replace('.',',')">${Object.entries(PAYT).map(([k,l])=>`<option value="${k}" ${k===(own&&!OUT.svc&&OUT.mem?'mem':own?'svc':'op')?'selected':''}>${esc(l.replace('Переказ · ',''))}${OUT[k]!=null?' · залишок '+f0(OUT[k]):''}</option>`).join('')}</select></div>
-     ${Object.keys(OUT).length?`<div class="fsr fs-f note" style="font-size:12px">${OUT.svc!=null?'Сервіс — не закрито '+f0(OUT.svc):''}${OUT.svc!=null&&OUT.mem!=null?' · ':''}${OUT.mem!=null?'Мембрани — не закрито '+f0(OUT.mem):''} · сума підставляється, можна змінити</div>`:''}
+     <div class="fsr fs-f"><select name="f${i}" title="Переказ на що" data-outs='${JSON.stringify(OUT)}' onchange="fsPick(this)">${Object.entries(PAYT).map(([k,l])=>`<option value="${k}" ${k===(own&&!OUT.svc&&OUT.mem?'mem':own?'svc':'op')?'selected':''}>${esc(l.replace('Переказ · ',''))}${OUT[k]!=null?' · залишок '+f0(OUT[k]):''}</option>`).join('')}</select></div>
+
      ${i===1?`<div class="fsr fs-r"><select name="pair" title="Пара">${PR.length?PR.map(([id,b])=>`<option value="${id}">${(+b.amt>0?'повернення ':'оплата ')+dmy(b.date)+' · '+nf2.format(b.amt)+' · '+esc((b.name||'').slice(0,28))}</option>`).join(''):'<option value="">Немає зустрічної операції на ту саму суму</option>'}</select></div>`:''}
      <input name="n${i}" placeholder="Коментар" class="fsn" autocomplete="off"></div>`};
   const css=`<style>.fsx{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}.fsp{border:1px solid var(--line,#e3e8ef);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px;background:#fff}
@@ -4291,10 +4300,13 @@ function flowSplit(opId){const o=(S.bankop||{})[opId];if(!o)return;const A0=Math
    .fsp:has(input[value=profit]:checked) .fs-pt,.fsp:has(input[value=tr]:checked) .fs-pt,.fsp:has(input[value=reimb]:checked) .fs-pt{display:none}
    .fsd>summary{list-style:none;cursor:pointer;color:var(--link,#2563eb);font-size:13px;padding:2px 0}.fsd>summary::-webkit-details-marker{display:none}.fsd[open]>summary{display:none}.fsd{display:flex;flex-direction:column;gap:8px}
    .fst{display:flex;justify-content:space-between;font-size:13px;color:#5b6475}.fst b{color:#1f2a3d}</style>`;
-  const f=css+`<div class="fsx"><div class="fst"><span>${done?'Розподілено '+nf2.format(done)+' з '+nf2.format(A0):'Сума операції'}</span><b>${done?'залишилось '+nf2.format(A):nf2.format(A0)}</b></div>
+  const f=css+`<div class="fsx" data-a="${A}" oninput="fsRecalc(this,event)"><div class="fst"><span>${done?'Розподілено '+nf2.format(done)+' з '+nf2.format(A0):'Сума операції'}</span><b>${done?'залишилось '+nf2.format(A):nf2.format(A0)}</b></div>
     ${done?`<div class="note">${linked.map(x=>esc(x.t)+' — '+nf2.format(x.a)).join('<br>')}</div>`:''}
+    ${Object.keys(OUT).length?`<div class="note" style="font-size:12px">Не закрито Даниїлу: ${[OUT.svc!=null?'сервіс '+f0(OUT.svc):'',OUT.mem!=null?'мембрани '+f0(OUT.mem):''].filter(Boolean).join(' · ')} — у «Даниїлу» сума підставляється, можна змінити</div>`:''}
     ${part(1)}${[2,3,4,5,6,7,8].map(i=>`<div class="fsmore" style="display:none">${part(i)}</div>`).join('')}
-    <button type="button" class="btn sm" style="align-self:flex-start" onclick="const h=[...this.parentNode.querySelectorAll('.fsmore')].find(x=>x.style.display==='none');if(h){h.style.display='';h.querySelector('.fsa').focus()}if(![...this.parentNode.querySelectorAll('.fsmore')].some(x=>x.style.display==='none'))this.remove()">+ додати частину</button></div>`;
+    <button type="button" class="btn sm" style="align-self:flex-start" onclick="const h=[...this.parentNode.querySelectorAll('.fsmore')].find(x=>x.style.display==='none');if(h){h.style.display='';h.querySelector('.fsa').focus();fsRecalc(this)}if(![...this.parentNode.querySelectorAll('.fsmore')].some(x=>x.style.display==='none'))this.remove()">+ додати частину</button>
+    <div class="fstot" style="border-top:1px solid var(--line,#e3e8ef);padding-top:8px;font-size:13px;display:flex;flex-direction:column;gap:3px"></div></div>`;
+  setTimeout(()=>{const x=document.querySelector('.fsx');if(x)fsRecalc(x)},0);
   openSheet('Рознести операцію',dmy(o.date)+' · '+nf2.format(o.amt)+' · '+(o.name||'').slice(0,40),f,async fd=>{
     const P=[];for(let i=1;i<=8;i++){const t=String(fd['a'+i]??'').trim();if(!t)continue;const a=parseNum(t);if(a===null||a<=0)return 'Частина '+i+': не зрозумів суму';P.push({a,t:fd['t'+i],m:fd['m'+i],x:fd['x'+i],f:fd['f'+i],pt:fd['p'+i]||'',n:(fd['n'+i]||'').trim()})}
     if(!P.length)return 'Вкажіть суму';const sm=Math.round(P.reduce((s,p)=>s+p.a,0)*100)/100;
