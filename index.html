@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101s">
+<meta name="wl-build" content="20270101t">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -669,7 +669,12 @@ const _seC={};function elecSeason(from,to){const k=from+'>'+to;if(k in _seC)retu
 function utilEst(pid,m){const u=S.util[m+'_'+pid];if(u&&(u.noCharge||+u.wSum||+u.eSum||u.w1!=null||u.e1!=null))return null;
   const cur=S.pm[m+'_'+pid]||{}, L=+cur.liters||0;if(!(L>0))return null;
   for(const pm of monthsList().filter(x=>x<m).sort().reverse().slice(0,3)){const r=S.pm[pm+'_'+pid];if(!r)continue;if((S.util[pm+'_'+pid]||{}).noCharge)return null;const w=+r.water||0,e=+r.elec||0;if(w+e<=0)continue;
-    const k=(+r.liters>0&&L>0)?L/(+r.liters):1, se=elecSeason(pm,m);return {w:Math.round(w*k*100)/100,e:Math.round(e*k*se*100)/100,from:pm,se}}
+    const k=(+r.liters>0&&L>0)?L/(+r.liters):1, se=elecSeason(pm,m);let wv=Math.round(w*k*100)/100, wm=null;
+    /* вода: м³ на проданий літр за останні 3 місяці з показниками × продано × чинний тариф (+ абонплата) */
+    {let U=0,LL=0;const ms=[];for(const x of monthsList().filter(y=>y<m).sort().reverse()){const uu=S.util[x+'_'+pid]||{}, rr=S.pm[x+'_'+pid]||{};if(+uu.wUse>0&&+rr.liters>0){U+=+uu.wUse;LL+=+rr.liters;ms.push(x)}if(ms.length>=3)break}
+     const T=+tariffOf(pid,m).wT||0, P=S.points[pid]||{}, fee=+P.wFee&&(!P.wFeeFrom||m>=P.wFeeFrom)?+P.wFee:0;
+     if(U>0&&LL>0&&T>0){const use=U/LL*L;wv=Math.round((use*T+fee)*100)/100;wm={U,LL,ms,T,fee,use}}}
+    return {w:wv,e:Math.round(e*k*se*100)/100,from:pm,se,wm}}
   return null}
 function utilEstInfo(m){const c=calc(m);const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;let h='';
   for(const r of c.rows){const v=(r.wEst||0)+(r.eEst||0);if(v<0.5)continue;const e=utilEst(r.point,m);h+=kv(esc(S.points[r.point]?.name||r.point)+'','≈ '+f0(v))}
@@ -2654,6 +2659,17 @@ function utilInfo(v){
   const [m,pid,k]=v.split('|'), u=S.util[m+'_'+pid]||{}, r=S.pm[m+'_'+pid]||{}, p=S.points[pid]||{}, lit=+r.liters||0;
   /* немає показників — показуємо, як порахований прогноз (форма з прочерками не потрібна) */
   if((k==='w'||k==='e')&&!isClosed(m)){const e=utilEst(pid,m);if(e){const pr=S.pm[e.from+'_'+pid]||{}, pL=+pr.liters||0, base=k==='w'?+pr.water||0:+pr.elec||0, v=k==='w'?e.w:e.e, kv=(x,y,st='')=>`<div class="kv" style="${st}"><span>${x}</span><b>${y}</b></div>`;
+    if(k==='w'&&e.wm){const W=e.wm;const h=`<p class="note" style="margin:0 0 8px">Показників за ${mLabel(m).toLowerCase()} ще немає — це прогноз для фінрезу. Щойно внесуть показники або рахунок, прогноз заміниться фактом.</p>`
+        +kv('Вода за '+W.ms.length+' міс. ('+W.ms.slice().reverse().map(x=>mLabel(x).toLowerCase().split(' ')[0]).join(', ')+')',nf1.format(W.U)+' м³')
+        +kv('Продано за ці місяці',nf1.format(W.LL)+' л')
+        +kv('Витрата на 1 проданий літр',nf2.format(W.U/W.LL*1000)+' л')
+        +kv(`Продано за ${mLabel(m).toLowerCase()}`,nf1.format(lit)+' л')
+        +kv('Очікувана витрата води',nf1.format(W.use)+' м³')
+        +kv('Чинний тариф',String(W.T).replace('.',',')+' грн/м³')
+        +(W.fee?kv('Абонплата лічильника',nf2.format(W.fee)):'')
+        +kv('<b style="color:var(--fg)">Прогноз</b>','<b>≈ '+f0(v)+'</b>','border-top:2px solid var(--fg);border-bottom:0;margin-top:4px')
+        +`<p class="note">Вода = ${nf1.format(W.U)} м³ ÷ ${nf1.format(W.LL)} л × ${nf1.format(lit)} л × ${String(W.T).replace('.',',')} грн${W.fee?' + '+nf2.format(W.fee)+' абонплата':''}.</p>`;
+      infoSheet('Вода · '+esc(p.name||pid),mLabel(m)+' · прогноз',h);return}
     let h=`<p class="note" style="margin:0 0 8px">Показників за ${mLabel(m).toLowerCase()} ще немає — це прогноз для фінрезу. Щойно внесуть показники або рахунок, прогноз заміниться фактом.</p>`
       +kv(`${k==='w'?'Вода':'Світло'} за ${mLabel(e.from).toLowerCase()}`,f0(base))
       +kv(`Продано за ${mLabel(e.from).toLowerCase()}`,nf1.format(pL)+' л')
