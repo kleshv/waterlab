@@ -605,7 +605,7 @@ const editable=m=>canWrite&&!isClosed(m);
 /* ---------- render ---------- */
 /* 1–5 числа база відкривається на попередньому місяці (ще закриваємо його) */
 function defMonth(ms){const t=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Kyiv'}).slice(0,10), last=ms[ms.length-1]||null;
-  if(+t.slice(8,10)<=5){const pm=prevMonth(t.slice(0,7));if(ms.includes(pm))return pm}return last}
+  if(+t.slice(8,10)<=5){let [yy,mo]=t.slice(0,7).split('-').map(Number);mo--;if(!mo){mo=12;yy--}const pm=yy+'-'+String(mo).padStart(2,'0');if(ms.includes(pm))return pm}return last}
 function render(){
   const ms=monthsList();
   if(!cur||!S.months[cur]) cur=defMonth(ms);
