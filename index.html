@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101g">
+<meta name="wl-build" content="20270101h">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -731,8 +731,12 @@ function pmInfo(v){
 function capexInfo(m){
   const L=Object.values(S.exp).filter(e=>e.month===m&&e.cat==='Розвиток').sort((a,b)=>(+b.amount||0)-(+a.amount||0));
   const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
-  infoSheet('Капвкладення',mLabel(m),L.map(e=>{const r=kv(esc(e.article)+`<div class="note">${esc([e.purpose,e.note,e.point?(S.points[e.point]||{}).name:'',e.payer].filter(Boolean).join(' · '))}</div>`+(e.devDebt?'<div class="note" style="color:var(--acc,#3d6fc9)">розшифровка ▸</div>':''),f0(+e.amount||0));
-    return e.devDebt?`<div class="click" data-act="devDebtInfo" data-id="${e.devDebt}" style="cursor:pointer">${r}</div>`:r}).join('')+kv('Разом','<b>'+f0(L.reduce((a,e)=>a+(+e.amount||0),0))+'</b>'));
+  const one=e=>{const r=kv(esc(e.article)+`<div class="note">${esc([e.purpose,e.note,e.point?(S.points[e.point]||{}).name:''].filter(Boolean).join(' · '))}</div>`+(e.devDebt?'<div class="note" style="color:var(--acc,#3d6fc9)">розшифровка ▸</div>':''),f0(+e.amount||0));
+    return e.devDebt?`<div class="click" data-act="devDebtInfo" data-id="${e.devDebt}" style="cursor:pointer">${r}</div>`:r};
+  const PAY=e=>isVlad(e.payer)?'Влад':(e.payer||'—'), G={};for(const e of L)(G[PAY(e)]=G[PAY(e)]||[]).push(e);const K=Object.keys(G).sort((a,b)=>a==='Влад'?-1:b==='Влад'?1:a.localeCompare(b));
+  const sm=X=>X.reduce((a,e)=>a+(+e.amount||0),0);
+  infoSheet('Капвкладення',mLabel(m),K.map(k=>`<div class="kv" style="margin-top:12px;padding:7px 10px;background:var(--chip,#f2f5f9);border-radius:8px"><span style="color:var(--fg);font-weight:700">Платив: ${esc(k)}</span><b>${f0(sm(G[k]))}</b></div>`+G[k].map(one).join('')).join('')
+    +(K.length>1?K.map(k=>kv(esc(k),f0(sm(G[k])))).join(''):'')+kv('<b style="color:var(--fg)">Разом</b>','<b>'+f0(sm(L))+'</b>'));
 }
 const lnkTo=(t,m,l)=>`<span class="tap" data-act="secGo" data-id="${t}|${m}" style="font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--link);margin-left:8px">→ ${l}</span>`;
 const mNext=m=>{const y=+m.slice(0,4),mo=+m.slice(5,7);return mo===12?(y+1)+'-01':y+'-'+String(mo+1).padStart(2,'0')};
@@ -769,7 +773,9 @@ function incInfo(v){const [m,k]=v.split('|'), c=calc(m), kv=(a,b,st='')=>`<div c
   else h=kv('Картка',f0(c.bank))+kv('Готівка',f0(c.cash))+kv('<b style="color:var(--fg)">Разом</b>','<b>'+f0(c.bank+c.cash)+'</b>','border-top:2px solid var(--fg);border-bottom:0');
   infoSheet(k==='k'?'Доходи · картка':k==='c'?'Доходи · готівка':'Доходи',mLabel(m),h)}
 function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all)(x|o|k)$/.exec(who), only=who==='rent'||who==='util'?who:sfx?'exp':'', kd=sfx?sfx[2]:'';if(sfx)who=sfx[1];
-  const E=only&&only!=='exp'?[]:c.cexps.filter(e=>(kd==='o'?e.cat!=='Розвиток':kd==='k'?e.cat==='Розвиток':true)).filter(e=>who==='vlad'?isVlad(e.payer):who==='dan'?(e.payer==='Даниїл'||e.payer==='Сервіс'):who==='op'?e.cat!=='Розвиток':true);
+  /* з таблиці фінрезу (allo/op/all) — як у P&L; з Cash flow (…x, Влад/Даниїл) — за грошима */
+  const plB=(who==='all'&&kd!=='x')||who==='op';
+  const E=only&&only!=='exp'?[]:(plB?c.exps:c.cexps).filter(e=>(kd==='o'?e.cat!=='Розвиток':kd==='k'?e.cat==='Розвиток':true)).filter(e=>who==='vlad'?isVlad(e.payer):who==='dan'?(e.payer==='Даниїл'||e.payer==='Сервіс'):who==='op'?e.cat!=='Розвиток':true);
   let h='',tot=0;const g0=expGroupsHtml([]).grp, it=(t,v)=>`<div class="kv" style="padding-left:12px"><span>${t}</span><b style="font-weight:500">${f0(v)}</b></div>`;
   if(who!=='dan'&&only!=='exp'){const ue=c.uEst||0, pn=id=>esc((S.points[id]||{}).name||id), R=c.rows.slice().sort((x,y)=>pn(x.point).localeCompare(pn(y.point),'uk'));
     const sub=(t,v,rows)=>`<details class="exgd"><summary class="kv" style="padding-left:12px;cursor:pointer;list-style:none"><span>▸ ${t}</span><b style="font-weight:500">${f0(v)}</b></summary>${rows}</details>`;
@@ -785,7 +791,13 @@ function cfInfo(v){let [m,who]=v.split('|'), c=calc(m);const sfx=/^(vlad|dan|all
     h+=sub('Світло',c.elec,R.filter(r=>+r.elec).map(r=>ut(r,'e')).join(''));
     if(ue>0.5&&who!=='vlad'&&!only)h+=sub('Прогноз ≈ (показників ще немає)',ue,R.filter(r=>(r.wEst||0)+(r.eEst||0)>0.5).map(r=>pr(pn(r.point),(r.wEst||0)+(r.eEst||0))).join(''))}
     tot+=(only==='util'?0:c.rent)+(only==='rent'?0:c.water+c.elec+(who==='vlad'||only?0:ue))}
-  const g=expGroupsHtml(E,m);h+=g.h;tot+=g.tot;
+  const PAY=e=>e.virt&&/мембран/i.test((e.article||'')+(e.note||''))?'Мембрани зі складу (оплачено раніше)':e.auto==='bank13'?'Банк утримав (еквайринг)':isVlad(e.payer)?'Влад':e.payer==='Сервіс'?'Даниїл · сервіс Анатолія':(e.payer||'—');
+  const PG={};for(const e of E)(PG[PAY(e)]=PG[PAY(e)]||[]).push(e);const PK=Object.keys(PG);
+  if(PK.length>1){const ord=['Влад','Даниїл','Даниїл · сервіс Анатолія','Банк утримав (еквайринг)','Мембрани зі складу (оплачено раніше)'];PK.sort((a,b)=>(ord.indexOf(a)+1||9)-(ord.indexOf(b)+1||9));let gt=0,sumL='';
+    for(const k of PK){const gg=expGroupsHtml(PG[k],m);gt+=gg.tot;sumL+=`<div class="kv" style="padding-left:12px"><span>${esc(k)}</span><b style="font-weight:500">${f0(gg.tot)}</b></div>`;
+      h+=`<div class="kv" style="margin-top:16px;padding:7px 10px;background:var(--chip,#f2f5f9);border-radius:8px"><span style="color:var(--fg);font-weight:700">Платив: ${esc(k)}</span><b>${f0(gg.tot)}</b></div>`+gg.h}
+    h+=`<div class="kv" style="margin-top:14px;font-weight:700;color:var(--fg)"><span>Хто скільки заплатив</span></div>`+sumL;tot+=gt}
+  else{const g=expGroupsHtml(E,m);h+=g.h;tot+=g.tot}
   h+=`<div class="kv final" style="margin-top:10px;border-top:2px solid var(--fg)"><span style="color:var(--fg);font-weight:700">Разом</span><b>${f0(tot)}</b></div><p class="note">Натисніть статтю, щоб побачити окремі платежі.${who==='dan'?' Сервіс Анатолія рахується у витратах Даниїла.':''}</p>`;
   infoSheet(only==='rent'?'Оренда':only==='util'?'Комуналка':'Витрати · '+({vlad:'Влад',dan:'Даниїл',op:'операційні',all:'разом'}[who]||'')+(kd==='o'?' · операційні, без оренди й комуналки':kd==='k'?' · капвкладення':only==='exp'?' · без оренди й комуналки':''),mLabel(m),h)}
 /* імпорт продажів з Gwaters: сторінка water.net.ua (вкладка того ж браузера) надсилає зведення по днях через postMessage.
