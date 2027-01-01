@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="wl-build" content="20270101o">
+<meta name="wl-build" content="20270101p">
 <style>.form:has(input[name=payer][value="Даниїл"]:checked) .srcBox,.form:has(select[name=payer] option[value="Даниїл"]:checked) .srcBox{display:none!important}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.mrbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(135deg,#2b6cb0,#3d8fd6);box-shadow:0 4px 14px rgba(43,108,176,.28)}
 .mrbtn:active{transform:scale(.99)}.mrico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
 .mrtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mrtx b{font-size:16px;letter-spacing:.01em}.mrtx span{font-size:12.5px;opacity:.88}.mrar{font-size:26px;opacity:.8;line-height:1}
@@ -3519,7 +3519,8 @@ function balState(){
 function balSub(r){if(!r)return '';if(r.fact!=null)return 'факт на кінець '+mLabel(r.m).toLowerCase();if(!isClosed(r.m)&&!r.rev)return mLabel(r.m).toLowerCase()+': виручку ще не внесено, лише оплати';return 'розрахунок на кінець '+mLabel(r.m).toLowerCase()}
 /* ---------- рух по рахунку: розрахунок бази + звірка з випискою ПриватБанку ---------- */
 let flowAcc='bank';
-const BANK_FEE_RE=/ОБСЛУГ|ДЕБЕТУВАННЯ|Комiсiя|Комісія/i;
+/* комісії банку; «обслуговування» — лише рахунку/РКО, а не оплати постачальникам (напр. Водоканал «абонентське обслуговування») */
+const BANK_FEE_RE={test:t=>{t=String(t||'');if(/водоканал|водовiдвед|водовідвед|водопост|теплоенерго|енергозбут|ОСББ|оренд/i.test(t))return false;return /ДЕБЕТУВАННЯ|Комiсiя|Комісія/i.test(t)||/ОБСЛУГ[^ ]* рахун|РКО|розрахунково-касов/i.test(t)}};
 const isAcq=o=>o.name==='Розрахунки з еквайрингу';
 const bankOps=()=>Object.entries(S.bankop||{}).filter(([,o])=>o.type!=='st').map(([id,o])=>({id,...o}));
 const bankSts=()=>Object.entries(S.bankop||{}).filter(([,o])=>o.type==='st').map(([id,o])=>({id,...o})).sort((a,b)=>(a.to||'').localeCompare(b.to||''));
